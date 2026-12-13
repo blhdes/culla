@@ -16,6 +16,11 @@ struct CullaApp: App {
     @AppStorage("statusBarVisible") private var statusBarVisible = false
 
     init() {
+        #if DEBUG
+        // Copies every print to a file on the phone for the device test
+        // script (scripts/device-test). Debug builds only.
+        DeviceTestLog.start()
+        #endif
         do {
             container = try ModelContainer(
                 for: Gallery.self, SortedPhoto.self, DismissedPhoto.self, DailyStats.self

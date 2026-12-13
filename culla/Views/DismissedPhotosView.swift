@@ -80,6 +80,7 @@ struct DismissedPhotosView: View {
                                     .onLongPressGesture {
                                         previewIdentifier = photo.assetIdentifier
                                     }
+                                    .deviceTestElement("trash.photo")
                                     .matchedTransitionSource(id: photo.assetIdentifier, in: heroNamespace)
                                     .id(photo.assetIdentifier)
                                 }
@@ -138,6 +139,7 @@ struct DismissedPhotosView: View {
                         .font(.system(.footnote, design: .rounded).weight(.medium))
                         .monospacedDigit()
                         .foregroundStyle(.secondary)
+                        .accessibilityIdentifier("trash.frees")
                         .padding(.top, 10)
                         .transition(.opacity)
                 }

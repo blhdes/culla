@@ -36,7 +36,15 @@ final class SubscriptionManager {
     // verbatim in the commented blocks — to restore freemium, swap each return for
     // the commented body.
 
-    var isPro: Bool { true }
+    var isPro: Bool {
+        #if DEBUG
+        // The device test's free-user check (Q5) launches with
+        // `-DeviceTestFreeUser YES`. It only looks at the Pro badge: opening
+        // the paywall would crash while RevenueCat is left unconfigured.
+        if UserDefaults.standard.bool(forKey: "DeviceTestFreeUser") { return false }
+        #endif
+        return true
+    }
     // var isPro: Bool { revenueIsPro || isLegacyGranted }
 
     /// True if the user has ever activated Culla Pro (trial or paid) but it is now inactive.

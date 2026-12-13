@@ -76,6 +76,7 @@ struct GalleriesView: View {
                     }
                 }
             )
+            .accessibilityIdentifier("galleries.stats")
             .listRowSeparator(.hidden)
             .listRowBackground(Color.clear)
             .listRowInsets(EdgeInsets(top: 12, leading: 16, bottom: 6, trailing: 16))

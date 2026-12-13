@@ -27,6 +27,7 @@ struct SwipeTopStatus: View {
                         Text("\(processedCount + 1) / \(totalCount)")
                     }
                 }
+                    .accessibilityIdentifier("swipe.counter")
                     .font(.caption)
                     .fontWeight(.medium)
                     .foregroundStyle(.secondary)

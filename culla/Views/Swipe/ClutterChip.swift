@@ -20,5 +20,6 @@ struct ClutterChip: View {
         .padding(.vertical, 6)
         .background(.ultraThinMaterial, in: Capsule())
         .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("swipe.chip")
     }
 }

@@ -41,6 +41,7 @@ struct HomeActionButtons: View {
                 .foregroundStyle(.primary)
             }
             .controlSize(.large)
+            .accessibilityIdentifier("home.start")
             .animation(.easeInOut(duration: 0.2), value: selectedMode)
         }
         .tourTarget(.startButton)

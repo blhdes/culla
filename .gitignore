@@ -27,3 +27,6 @@ Packages/
 *.swp
 *~
 xcuserdata/
+
+# Device test runs (scripts/device-test): screens of the real photo library
+test-results/

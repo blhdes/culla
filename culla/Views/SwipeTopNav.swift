@@ -25,6 +25,7 @@ struct SwipeTopNavButtons: ViewModifier {
                 .padding(10)
                 .background(.ultraThinMaterial, in: Circle())
         }
+        .accessibilityIdentifier("swipe.back")
     }
 }
 

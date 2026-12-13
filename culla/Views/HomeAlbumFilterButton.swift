@@ -29,6 +29,7 @@ struct HomeAlbumFilterButton: View {
                         Image(systemName: "xmark.circle.fill")
                             .foregroundStyle(.secondary)
                     }
+                    .accessibilityIdentifier("home.albumClear")
                 } else {
                     Text("All Photos")
                     Spacer()
@@ -41,6 +42,7 @@ struct HomeAlbumFilterButton: View {
             .modifier(GlassOrQuaternaryRounded())
         }
         .buttonStyle(.plain)
+        .accessibilityIdentifier("home.albumFilter")
         .padding(.horizontal)
     }
 }

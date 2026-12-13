@@ -213,6 +213,7 @@ struct DatePickerView: View {
                 } label: {
                     Image(systemName: "gear")
                 }
+                .accessibilityIdentifier("home.settings")
             }
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
@@ -254,6 +255,7 @@ struct DatePickerView: View {
                             }
                     }
                     .buttonStyle(.plain)
+                    .accessibilityIdentifier("home.trash")
                 }
             }
         }
