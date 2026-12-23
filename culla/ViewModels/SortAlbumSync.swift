@@ -4,7 +4,8 @@ import SwiftData
 /// Carries the swipe deck's sorts, and their undos, over to the iPhone albums.
 ///
 /// One at a time and in the order the user made them, even when undo is tapped
-/// before the sort has reached Photos.
+/// before the sort has reached Photos. Leaving the app right after a sort
+/// doesn't cut it short: iOS gives it time to finish.
 final class SortAlbumSync {
 
     private let photoService: PhotoLibraryService
@@ -12,6 +13,8 @@ final class SortAlbumSync {
     /// The real iPhone album photos are moved out of. Nil when sorting copies.
     private let sourceAlbum: String?
     private var lastWrite: Task<Void, Never>?
+    private var pendingWrites = 0
+    private let extraTime = ExtraBackgroundTime("Sort into albums")
 
     init(photoService: PhotoLibraryService, modelContext: ModelContext, sourceAlbum: String?) {
         self.photoService = photoService
@@ -121,9 +124,13 @@ final class SortAlbumSync {
     /// Queues a write behind any write still in flight.
     private func enqueue(_ write: @escaping @MainActor () async -> Void) {
         let previous = lastWrite
+        pendingWrites += 1
+        extraTime.begin()
         lastWrite = Task {
             await previous?.value
             await write()
+            pendingWrites -= 1
+            if pendingWrites == 0 { extraTime.end() }
         }
     }
 }
