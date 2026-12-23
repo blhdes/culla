@@ -129,34 +129,20 @@ extension PhotoLibraryService {
 
     /// Returns asset identifiers for photos taken on or after `startDate`,
     /// sorted by creation date ascending, excluding identifiers in `excludedIDs`.
-    /// If `albumIdentifier` is provided, only fetches photos from that album.
-    /// The special sentinel `PhoneAlbum.unsortedIdentifier` fetches only unsorted photos.
+    /// `albumIdentifier` narrows it to one album or one of Culla's own sources
+    /// (see `scopedAssets`); an album that no longer exists gives no photos.
     nonisolated func fetchAssetIdentifiers(
         from startDate: Date,
         excluding excludedIDs: Set<String>,
         inAlbum albumIdentifier: String? = nil
     ) -> [String] {
-        // Handle virtual albums
-        if albumIdentifier == PhoneAlbum.favoritesIdentifier {
-            return fetchFavoritesAssetIdentifiers(from: startDate, excluding: excludedIDs)
-        }
-
         let fetchOptions = PHFetchOptions()
-        fetchOptions.predicate = Self.mediaPredicate(
-            and: NSPredicate(format: "creationDate >= %@", startDate as NSDate)
-        )
         fetchOptions.sortDescriptors = [NSSortDescriptor(key: "creationDate", ascending: true)]
-
-        let result: PHFetchResult<PHAsset>
-
-        if let albumIdentifier,
-           let collection = PHAssetCollection.fetchAssetCollections(
-               withLocalIdentifiers: [albumIdentifier], options: nil
-           ).firstObject {
-            result = PHAsset.fetchAssets(in: collection, options: fetchOptions)
-        } else {
-            result = PHAsset.fetchAssets(with: fetchOptions)
-        }
+        let result = Self.scopedAssets(
+            inAlbum: albumIdentifier,
+            matching: NSPredicate(format: "creationDate >= %@", startDate as NSDate),
+            options: fetchOptions
+        )
 
         var identifiers: [String] = []
         identifiers.reserveCapacity(result.count)
@@ -181,20 +167,8 @@ extension PhotoLibraryService {
         let currentYear = calendar.component(.year, from: .now)
 
         let fetchOptions = PHFetchOptions()
-        fetchOptions.predicate = Self.mediaPredicate()
         fetchOptions.sortDescriptors = [NSSortDescriptor(key: "creationDate", ascending: true)]
-
-        let result: PHFetchResult<PHAsset>
-
-        if let albumIdentifier,
-           albumIdentifier != PhoneAlbum.unsortedIdentifier,
-           let collection = PHAssetCollection.fetchAssetCollections(
-               withLocalIdentifiers: [albumIdentifier], options: nil
-           ).firstObject {
-            result = PHAsset.fetchAssets(in: collection, options: fetchOptions)
-        } else {
-            result = PHAsset.fetchAssets(with: fetchOptions)
-        }
+        let result = Self.scopedAssets(inAlbum: albumIdentifier, options: fetchOptions)
 
         var identifiers: [String] = []
 
@@ -232,30 +206,5 @@ extension PhotoLibraryService {
             withLocalIdentifiers: Array(excludedIDs), options: options
         ).count
         return max(total - excludedStillInLibrary, 0)
-    }
-
-    // MARK: - Favorites Fetching
-
-    /// Returns identifiers for favorited photos, filtered by start date and exclusion set.
-    private nonisolated func fetchFavoritesAssetIdentifiers(
-        from startDate: Date,
-        excluding excludedIDs: Set<String>
-    ) -> [String] {
-        let fetchOptions = PHFetchOptions()
-        fetchOptions.predicate = Self.mediaPredicate(and: NSPredicate(
-            format: "creationDate >= %@ AND isFavorite == YES",
-            startDate as NSDate
-        ))
-        fetchOptions.sortDescriptors = [NSSortDescriptor(key: "creationDate", ascending: true)]
-
-        let allAssets = PHAsset.fetchAssets(with: fetchOptions)
-
-        var identifiers: [String] = []
-        allAssets.enumerateObjects { asset, _, _ in
-            if !excludedIDs.contains(asset.localIdentifier) {
-                identifiers.append(asset.localIdentifier)
-            }
-        }
-        return identifiers
     }
 }

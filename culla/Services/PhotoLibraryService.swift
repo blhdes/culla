@@ -82,10 +82,20 @@ final class PhotoLibraryService: NSObject, PHPhotoLibraryChangeObserver {
 
     // MARK: - Album Scope
 
+    /// The real iPhone album behind an identifier. Nil when it was deleted in
+    /// the Photos app, or when limited access hides it.
+    nonisolated static func album(withIdentifier identifier: String) -> PHAssetCollection? {
+        PHAssetCollection.fetchAssetCollections(
+            withLocalIdentifiers: [identifier], options: nil
+        ).firstObject
+    }
+
     /// Fetches sortable assets in one album scope: Favorites, a real album, or
     /// the whole library (`nil`, the "unsorted" sentinel, whose sorted photos
     /// the caller filters out, or the clutter deck, which picks its photos
     /// while swiping). `extra` narrows the search, e.g. a date range.
+    /// An album that can't be found gives no photos, never the whole library:
+    /// a gallery linked to it would otherwise fill up with every photo.
     /// Sets `options.predicate`; set sorting and limits before calling.
     nonisolated static func scopedAssets(
         inAlbum albumIdentifier: String?,
@@ -102,13 +112,13 @@ final class PhotoLibraryService: NSObject, PHPhotoLibraryChangeObserver {
         }
 
         options.predicate = mediaPredicate(and: extra)
-        if let albumIdentifier,
-           !PhoneAlbum.isVirtual(albumIdentifier),
-           let collection = PHAssetCollection.fetchAssetCollections(
-               withLocalIdentifiers: [albumIdentifier], options: nil
-           ).firstObject {
-            return PHAsset.fetchAssets(in: collection, options: options)
+        guard let albumIdentifier, !PhoneAlbum.isVirtual(albumIdentifier) else {
+            return PHAsset.fetchAssets(with: options)
         }
-        return PHAsset.fetchAssets(with: options)
+        guard let album = album(withIdentifier: albumIdentifier) else {
+            print("culla: Album not found, showing no photos for it")
+            return PHAsset.fetchAssets(withLocalIdentifiers: [], options: nil)
+        }
+        return PHAsset.fetchAssets(in: album, options: options)
     }
 }
