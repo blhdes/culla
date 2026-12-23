@@ -168,7 +168,7 @@ culla/
 - **@Observable** (iOS 17 Observation framework) drives reactive UI updates.
 - **Vision framework** powers duplicate detection via `VNGenerateImageFeaturePrintRequest`.
 - **AVFoundation** plays videos in the swipe stack — a single looping `AVQueuePlayer` owned by `VideoCardPlayer`, so at most one video ever plays at a time.
-- **RevenueCat** and the custom paywall aren't in the current build: `SubscriptionManager.isPro` returns `true` for everyone, the app has no networking code of its own and App Privacy is *Data Not Collected*. Both are kept in `archive/revenuecat`, with the steps to bring them back.
+- **RevenueCat** and the custom paywall aren't in the current build: `SubscriptionManager.isPro` returns `true` for everyone, the app never sends anything (it only asks iOS whether it's on Wi-Fi) and App Privacy is *Data Not Collected*. Both are kept in `archive/revenuecat`, with the steps to bring them back.
 - **Living-Glass design system** — shared glass surfaces in `Helpers/` (Liquid Glass on iOS 26, `.thinMaterial` fallback on iOS 18). Two tiers: *calm* (`SettingsCard`) for utility screens, *loud* (`GlassPanel`) for destination sheets; per-gallery color carries the selected state instead of a generic accent.
 - **Tour anchoring** uses SwiftUI `PreferenceKey` so spotlights track real on-screen elements through layout changes.
 - **Localization** via String Catalogs (`Localizable.xcstrings` + `InfoPlist.xcstrings`). Display text flows through `LocalizedStringKey` / `String(localized:)`; persisted identifiers (enum raw values, storage keys) stay English so translations never affect logic.

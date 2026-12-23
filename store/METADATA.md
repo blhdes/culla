@@ -128,8 +128,8 @@ Thanks for using Culla. Questions or ideas? Email agomezurrea@gmail.com.
 
 ## Privacy (App Store Connect → App Privacy)
 
-RevenueCat is **not in the app** (kept in `archive/revenuecat`), so there is no third-party code
-and the app has no networking code of its own. Nothing leaves the device — which matches the
+RevenueCat is **not in the app** (kept in `archive/revenuecat`), so there is no third-party code.
+The app never sends anything: it only asks iOS whether it's on Wi-Fi before downloading iCloud photos to look for clutter. Nothing leaves the device — which matches the
 published privacy policy at `culla.app/#privacy` ("no third-party SDKs, nothing leaves your
 device").
 
