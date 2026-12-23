@@ -519,6 +519,52 @@
         }
       }
     },
+    "Culla can't open its data" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Culla kann seine Daten nicht öffnen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Culla no puede abrir sus datos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Culla ne peut pas ouvrir ses données"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Culla non riesce ad aprire i suoi dati"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cullaのデータを開けません"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Culla não consegue abrir seus dados"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Culla 无法打开其数据"
+          }
+        }
+      }
+    },
     "Deleting frees %@" : {
       "localizations" : {
         "de" : {
@@ -1536,6 +1582,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "导入在“%@”处停止。之前的相册已导入。"
+          }
+        }
+      }
+    },
+    "Your photos are safe in the Photos app. Close Culla and open it again. If this keeps happening, look for an update in the App Store." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Fotos sind in der App „Fotos“ sicher. Schließe Culla und öffne die App erneut. Wenn das weiterhin passiert, suche im App Store nach einem Update."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus fotos están a salvo en la app Fotos. Cierra Culla y vuelve a abrirla. Si sigue pasando, busca una actualización en el App Store."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vos photos sont en sécurité dans l’app Photos. Fermez Culla et rouvrez-la. Si le problème persiste, cherchez une mise à jour dans l’App Store."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le tue foto sono al sicuro nell’app Foto. Chiudi Culla e riaprila. Se continua a succedere, cerca un aggiornamento nell’App Store."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "写真は「写真」アプリに安全に保存されています。Cullaを閉じて、もう一度開いてください。問題が続く場合は、App Storeでアップデートを確認してください。"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suas fotos estão seguras no app Fotos. Feche o Culla e abra de novo. Se continuar acontecendo, procure uma atualização na App Store."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的照片安全地保存在“照片”App 中。请关闭 Culla 后重新打开。如果问题仍然出现，请在 App Store 中查看更新。"
           }
         }
       }

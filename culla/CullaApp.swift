@@ -8,7 +8,8 @@ struct CullaApp: App {
     private static let sessionRandomHex: String = Color.neonHexes.randomElement()!
 
     /// Single container created once at launch — shared by every view, including sheets.
-    let container: ModelContainer
+    /// Nil when the data can't be opened: the app then explains it instead of closing.
+    @State private var container: ModelContainer?
 
     @AppStorage("accentColorMode") private var accentMode = "random"
     @AppStorage("customAccentHex") private var customAccentHex = ""
@@ -21,13 +22,7 @@ struct CullaApp: App {
         // script (scripts/device-test). Debug builds only.
         DeviceTestLog.start()
         #endif
-        do {
-            container = try ModelContainer(
-                for: Gallery.self, SortedPhoto.self, DismissedPhoto.self, DailyStats.self
-            )
-        } catch {
-            fatalError("Failed to create ModelContainer: \(error)")
-        }
+        _container = State(initialValue: CullaStore.open())
         // MARK: - FREEMIUM HIDDEN — restore in vNext
         // RevenueCat is left un-configured while freemium is disabled. `isPro` is
         // hard-coded to `true`, so the SDK's result is never read, yet `configure()`
@@ -41,13 +36,19 @@ struct CullaApp: App {
 
     var body: some Scene {
         WindowGroup {
-            SplashGate()
-                .modelContainer(container)
-                .tint(.primary)
-                .environment(\.appAccent, currentAccent)
-                .environment(SubscriptionManager.shared)
-                .preferredColorScheme(preferredScheme)
-                .statusBarHidden(!statusBarVisible)
+            Group {
+                if let container {
+                    SplashGate()
+                        .modelContainer(container)
+                } else {
+                    StoreErrorView { container = CullaStore.open() }
+                }
+            }
+            .tint(.primary)
+            .environment(\.appAccent, currentAccent)
+            .environment(SubscriptionManager.shared)
+            .preferredColorScheme(preferredScheme)
+            .statusBarHidden(!statusBarVisible)
         }
     }
 
