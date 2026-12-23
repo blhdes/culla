@@ -99,7 +99,7 @@ struct GalleriesView: View {
                                 color: tint(gallery),
                                 isEditing: editMode == .active,
                                 onToggleSelection: { toggleSelection(gallery) },
-                                onSubmitName: { try? modelContext.save() }
+                                onSubmitName: { saveEditedNames() }
                             )
                         }
                         .listRowBackground(Color.clear)
@@ -229,20 +229,16 @@ struct GalleriesView: View {
         }
         .onChange(of: editMode) { _, newMode in
             if newMode == .active {
-                namesBeforeEdit = Dictionary(uniqueKeysWithValues: galleries.map { ($0.id, $0.name) })
+                namesBeforeEdit = viewModel?.currentNames() ?? [:]
             } else if newMode == .inactive {
-                try? modelContext.save()
-                for gallery in galleries {
-                    if let oldName = namesBeforeEdit[gallery.id],
-                       gallery.name != oldName,
-                       let albumID = gallery.albumIdentifier {
-                        Task { await PhotoLibraryService.shared.renameAlbum(identifier: albumID, to: gallery.name) }
-                    }
-                }
-                namesBeforeEdit = [:]
+                saveEditedNames()
             }
         }
         } // NavigationStack
+        // Closed while still editing, without tapping Done.
+        .onDisappear {
+            if editMode == .active { saveEditedNames() }
+        }
         .onChange(of: galleries.map(\.id)) { oldIDs, newIDs in
             // During the tour a new gallery is switched on for swiping right away,
             // so the first session has somewhere to put photos.
@@ -255,6 +251,14 @@ struct GalleriesView: View {
             // "Continue" on the banner moved the tour on. Close the sheet so the Start button shows.
             if oldStep == .galleries, newStep == .start { dismiss() }
         }
+    }
+
+    // MARK: - Rename
+
+    private func saveEditedNames() {
+        guard let viewModel else { return }
+        viewModel.saveNames(editedFrom: namesBeforeEdit)
+        namesBeforeEdit = viewModel.currentNames()
     }
 
     // MARK: - Selection

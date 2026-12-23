@@ -40,6 +40,30 @@ final class GalleryViewModel {
         Task { await GalleryAlbumLinker.shared.albumIdentifier(for: gallery, in: modelContext) }
     }
 
+    // MARK: - Rename
+
+    /// The names as they are now, to tell later which ones were edited.
+    func currentNames() -> [UUID: String] {
+        fetchGalleries()
+        return Dictionary(uniqueKeysWithValues: galleries.map { ($0.id, $0.name) })
+    }
+
+    /// Saves the names edited in the list and gives the changed ones to the
+    /// iPhone albums too. A name left empty goes back to what it was.
+    func saveNames(editedFrom oldNames: [UUID: String]) {
+        fetchGalleries()
+        for gallery in galleries {
+            let oldName = oldNames[gallery.id]
+            let edited = gallery.name.trimmingCharacters(in: .whitespacesAndNewlines)
+            let name = edited.isEmpty ? (oldName ?? String(localized: "Untitled")) : edited
+            if gallery.name != name { gallery.name = name }
+
+            guard name != oldName, let albumID = gallery.albumIdentifier else { continue }
+            Task { await PhotoLibraryService.shared.renameAlbum(identifier: albumID, to: name) }
+        }
+        save()
+    }
+
     // MARK: - Delete
 
     /// Unlinks the gallery from Culla only. iPhone album and photos stay untouched.

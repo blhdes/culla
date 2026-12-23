@@ -150,9 +150,8 @@ extension PhotoLibraryService {
 
     /// Renames an iPhone Photos album.
     func renameAlbum(identifier: String, to newName: String) async {
-        guard let album = PHAssetCollection.fetchAssetCollections(
-            withLocalIdentifiers: [identifier], options: nil
-        ).firstObject else { return }
+        guard let album = Self.album(withIdentifier: identifier),
+              album.localizedTitle != newName else { return }
 
         do {
             try await PHPhotoLibrary.shared().performChanges {
