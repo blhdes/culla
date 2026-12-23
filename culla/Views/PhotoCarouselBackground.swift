@@ -181,6 +181,7 @@ struct PhotoCarouselBackground: View {
     @AppStorage("backgroundBlur") private var backgroundBlur = 7.0
     @AppStorage("monochromeBackground") private var monochrome = false
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(SubscriptionManager.self) private var subscriptions
     @State private var manager = PhotoBackgroundManager()
     @State private var noiseImage: UIImage?
@@ -189,6 +190,10 @@ struct PhotoCarouselBackground: View {
     @State private var revealOpacity: Double = 0
 
     private var effectiveMode: String { subscriptions.isPro ? backgroundMode : "off" }
+
+    /// The wall holds still: something covers it, or the iPhone asks for less
+    /// motion (Settings → Accessibility → Motion). The photos stay visible.
+    private var isStill: Bool { isPaused || reduceMotion }
 
     // Duplicates pre-entry empties the foreground, so the wall steps forward:
     // always a fraction of the user's chosen blur, never blurrier than it
@@ -217,7 +222,7 @@ struct PhotoCarouselBackground: View {
                         // One treatment chain for both styles so they can never drift apart.
                         Group {
                             if backgroundStyle == "mosaic" {
-                                MosaicBackground(images: manager.images, isPaused: isPaused) {
+                                MosaicBackground(images: manager.images, isPaused: isStill) {
                                     await manager.nextThumbnail()
                                 }
                             } else {
@@ -255,9 +260,10 @@ struct PhotoCarouselBackground: View {
                 revealOpacity = 1
             }
         }
-        .onChange(of: isPaused) { _, paused in
-            if paused {
-                pausedAt = Date()
+        // `initial`: with Reduce Motion on, the wall starts out still.
+        .onChange(of: isStill, initial: true) { _, still in
+            if still {
+                pausedAt = pausedAt ?? Date()
             } else if let p = pausedAt {
                 timeOffset += Date().timeIntervalSince(p)
                 pausedAt = nil
@@ -272,7 +278,7 @@ struct PhotoCarouselBackground: View {
     /// Y and X offsets are fully decoupled — no coupling between row speed and vertical speed.
     /// Each row uses a unique slice of the image pool so no photo repeats across visible rows.
     private var photoCanvas: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: isPaused)) { timeline in
+        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: isStill)) { timeline in
             Canvas { context, size in
                 // Read the observable array once per frame, not per cell; also guards the modulo below.
                 let images = manager.images
@@ -286,7 +292,9 @@ struct PhotoCarouselBackground: View {
                 // drops into its cell with no clipping.
                 let resolved = images.map { context.resolve(Image(uiImage: $0)) }
 
-                let tRaw = timeline.date.timeIntervalSinceReferenceDate - timeOffset
+                // While still, a redraw (new photos, light/dark) must not move the wall.
+                let now = pausedAt ?? timeline.date
+                let tRaw = now.timeIntervalSinceReferenceDate - timeOffset
 
                 // Vertical: whole wall drifts upward, resets seamlessly at tileSize
                 let verticalOffset = -CGFloat(tRaw * verticalSpeed)
