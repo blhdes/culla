@@ -145,15 +145,12 @@ extension PhotoLibraryService {
 
         let count = assets.count
         // Measure freed space BEFORE deletion — the assets are gone afterwards.
-        var freedBytes: Int64 = 0
-        var unknownSizes = 0
-        assets.enumerateObjects { asset, _, _ in
-            if let bytes = Self.assetByteSize(asset) {
-                freedBytes += bytes
-            } else {
-                unknownSizes += 1
-            }
-        }
+        // Off the main thread: sizes are read one by one, which can hold the
+        // screen up with a big trash. Callers must not let these photos be
+        // recovered meanwhile (they check `isDeleting`).
+        let (freedBytes, unknownSizes) = await Task.detached(priority: .userInitiated) {
+            Self.totalByteSize(of: identifiers)
+        }.value
         if unknownSizes > 0 {
             print("[storage] \(unknownSizes) of \(count) deleted photos had no known size; the Storage card undercounts them")
         }

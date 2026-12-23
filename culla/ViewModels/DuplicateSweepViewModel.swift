@@ -171,8 +171,9 @@ final class DuplicateSweepViewModel {
         } catch {
             print("culla: Failed to clear deleted duplicates from the trash: \(error)")
         }
-        // Nothing is marked any more, which also hides the "Delete N" button.
-        markedIdentifiers.removeAll()
+        // Nothing is marked any more, which also hides the "Delete N" button
+        // (unless another sweep marked more while iOS was getting ready to ask).
+        markedIdentifiers.removeAll { marked.contains($0) }
         lastAction = nil
 
         return deletedCount

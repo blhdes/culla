@@ -34,6 +34,9 @@ struct SwipeView: View {
     @State var fingerLocation: CGPoint?
     /// The top card is fading into a gallery (see `flyOff`).
     @State private var isDropping = false
+    /// The top card is on its way out (see `flyOff`). Until the next photo
+    /// takes its place, a new gesture would act on a photo not seen yet.
+    @State var isFlyingOff = false
     /// Galleries the current photo is already in, read once per photo.
     /// Their panel rows show a check.
     @State var memberGalleryIDs: Set<UUID> = []
@@ -433,6 +436,7 @@ struct SwipeView: View {
     private func dragGesture(viewModel: SwipeViewModel) -> some Gesture {
         DragGesture(coordinateSpace: .global)
             .onChanged { value in
+                guard !isFlyingOff else { return }
                 if isShowingHint { dismissHints() }
                 cardOffset = value.translation
                 fingerLocation = value.location
@@ -440,6 +444,7 @@ struct SwipeView: View {
                 setTarget(target.row, armed: target.armed)
             }
             .onEnded { value in
+                guard !isFlyingOff else { return }
                 handleSwipeEnd(value, viewModel: viewModel)
             }
     }
@@ -526,6 +531,7 @@ struct SwipeView: View {
 
     /// Double-tap: skip without dismissing — it will reappear next session.
     func skip(viewModel: SwipeViewModel) {
+        guard !isFlyingOff else { return }
         viewModel.skipCurrent()
         totalSkippedPhotos += 1
         DailyStats.upsert(in: modelContext, skippedDelta: 1)
@@ -535,7 +541,11 @@ struct SwipeView: View {
         Task {
             guard let identifier = viewModel.currentIdentifier else { return }
             let isFavorite = await photoService.toggleFavorite(identifier: identifier)
-            viewModel.currentPhotoIsFavorite = isFavorite
+            // Photos takes a moment to save it. If the next card is already
+            // up, its heart is its own.
+            if viewModel.currentIdentifier == identifier {
+                viewModel.currentPhotoIsFavorite = isFavorite
+            }
             Haptics.swipeUp()
             if isFavorite {
                 totalFavouritedPhotos += 1
@@ -567,6 +577,8 @@ struct SwipeView: View {
     /// `dropping`: the photo goes into a gallery. Docked beside the panel it
     /// barely moves with the offset, so it fades out instead.
     private func flyOff(x: CGFloat, y: CGFloat = 0, dropping: Bool = false, action: @escaping () -> Void) {
+        guard !isFlyingOff else { return }
+        isFlyingOff = true
         withAnimation(.easeIn(duration: 0.25)) {
             cardOffset = CGSize(width: x, height: y)
             if dropping { isDropping = true }
@@ -575,6 +587,7 @@ struct SwipeView: View {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
             cardOffset = .zero
             isDropping = false
+            isFlyingOff = false
             highlightedGalleryID = nil
             isArmed = false
             isLongPressing = false

@@ -80,6 +80,7 @@ final class DismissedPhotosViewModel {
 
     /// Removes DismissedPhoto records from SwiftData. Photos stay in the library.
     func recoverSelected() {
+        guard !isDeleting else { return }   // they may already be on the delete list
         for photo in dismissedPhotos where selectedIdentifiers.contains(photo.assetIdentifier) {
             modelContext.delete(photo)
         }
@@ -89,6 +90,7 @@ final class DismissedPhotosViewModel {
     }
 
     func recoverAll() {
+        guard !isDeleting else { return }   // they may already be on the delete list
         for photo in dismissedPhotos {
             modelContext.delete(photo)
         }

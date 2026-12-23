@@ -167,6 +167,8 @@ struct DuplicateSweepView: View {
             // Bottom controls
             VStack(spacing: 12) {
                 Button {
+                    // A kept photo is still animating: its choice would land on the next pair.
+                    guard keptID == nil else { return }
                     viewModel.skip()
                 } label: {
                     Text("Skip")
@@ -175,6 +177,7 @@ struct DuplicateSweepView: View {
                 }
 
                 Button {
+                    guard keptID == nil else { return }
                     withAnimation(.easeInOut(duration: 0.3)) {
                         viewModel.undo()
                     }

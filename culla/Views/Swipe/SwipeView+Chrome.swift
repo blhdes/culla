@@ -157,6 +157,9 @@ extension SwipeView {
     // MARK: - Undo
 
     func performUndo(viewModel: SwipeViewModel) {
+        // Not while a card flies off (its action would hit the restored photo),
+        // nor while a delete is under way (the photo may be on its list).
+        guard !isFlyingOff, !isDeleting else { return }
         if case .skipped = viewModel.actionHistory.last {
             totalSkippedPhotos = max(0, totalSkippedPhotos - 1)
             DailyStats.upsert(in: modelContext, skippedDelta: -1)

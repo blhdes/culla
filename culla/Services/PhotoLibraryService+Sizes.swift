@@ -34,6 +34,22 @@ extension PhotoLibraryService {
 
     // MARK: - Many Photos
 
+    /// What these photos take together, and how many have no known size (they
+    /// add nothing to the total). Slow for big lists: call it off the main thread.
+    nonisolated static func totalByteSize(of identifiers: [String]) -> (bytes: Int64, unknown: Int) {
+        var bytes: Int64 = 0
+        var unknown = 0
+        PHAsset.fetchAssets(withLocalIdentifiers: identifiers, options: lookupOptions())
+            .enumerateObjects { asset, _, _ in
+                if let size = assetByteSize(asset) {
+                    bytes += size
+                } else {
+                    unknown += 1
+                }
+            }
+        return (bytes, unknown)
+    }
+
     /// Bytes each photo takes, keyed by identifier (iOS 27 only). A photo that
     /// no longer exists counts as 0, since deleting it frees nothing. A photo
     /// whose size Photos doesn't report is left out, so callers can tell

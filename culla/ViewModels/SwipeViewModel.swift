@@ -350,10 +350,22 @@ final class SwipeViewModel {
                 modelContext.delete(record)
             }
             try? modelContext.save()
-            dismissedCount = 0
+            // Counted again, not set to 0: more photos may have been
+            // dismissed while iOS was getting ready to ask.
+            dismissedCount = Self.fetchDismissedCount(modelContext: modelContext)
+            forgetDismissals(of: Set(identifiers))
         }
 
         return deletedCount
+    }
+
+    /// Deleted photos can't come back, so Undo must skip them. Otherwise it
+    /// brought back an empty card and still counted them in "Undo (N)".
+    private func forgetDismissals(of deleted: Set<String>) {
+        actionHistory.removeAll { action in
+            guard case .dismissed(let identifier, _) = action else { return false }
+            return deleted.contains(identifier)
+        }
     }
 
     // MARK: - Private
@@ -463,6 +475,8 @@ final class SwipeViewModel {
     }
 
     private func pushBackToFront(identifier: String) {
+        // Deleted in the Photos app meanwhile: there is no photo to bring back.
+        guard let info = photoService.assetInfo(for: identifier) else { return }
         #if DEBUG
         PhotoQualitySpike.shared.undo(identifier)
         #endif
@@ -473,9 +487,8 @@ final class SwipeViewModel {
         }
         nextIdentifier = currentIdentifier
         currentIdentifier = identifier
-        let info = photoService.assetInfo(for: identifier)
-        currentPhotoDate = info?.creationDate
-        currentPhotoIsFavorite = info?.isFavorite ?? false
+        currentPhotoDate = info.creationDate
+        currentPhotoIsFavorite = info.isFavorite
         isEmpty = false
     }
 
