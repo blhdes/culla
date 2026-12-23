@@ -133,15 +133,60 @@ actor MissingPhotoCleaner {
             let staleDismissed = try modelContext.fetch(FetchDescriptor<DismissedPhoto>(
                 predicate: #Predicate { ids.contains($0.assetIdentifier) }
             ))
+            let galleries = unlink(staleSorted)
             staleSorted.forEach { modelContext.delete($0) }
             staleDismissed.forEach { modelContext.delete($0) }
-            if modelContext.hasChanges { try modelContext.save() }
+            if modelContext.hasChanges { try save(keepingEditsTo: galleries) }
             return staleSorted.count + staleDismissed.count
         } catch {
             // Drop the half-made deletes so nothing partial is saved later by accident.
             modelContext.rollback()
             print("[cleanup] failed to remove records for deleted photos: \(error)")
             return nil
+        }
+    }
+
+    /// Takes the records off their galleries' lists, handing over each list once.
+    /// Returns those galleries.
+    ///
+    /// Deleting the records alone makes SwiftData go through the whole list for every
+    /// one of them: 1,000 photos gone from a gallery of 5,000 took 7 s (0.3 s this way),
+    /// and with 20,000 it took minutes.
+    private func unlink(_ records: [SortedPhoto]) -> [Gallery] {
+        let gone = Set(records.map(\.persistentModelID))
+        let galleries = Set(records.compactMap(\.gallery))
+        for gallery in galleries {
+            gallery.sortedPhotos = gallery.sortedPhotos.filter { !gone.contains($0.persistentModelID) }
+        }
+        return Array(galleries)
+    }
+
+    private struct GalleryGone: Error {}
+
+    /// Saves without undoing what the user has just changed in these galleries.
+    ///
+    /// Saving a gallery also writes its name, color and order as this context read them,
+    /// maybe a moment ago. So the main thread, where those are edited, waits while the
+    /// newest ones are copied over and saved: about 0.01 s, or 0.2 s with thousands of
+    /// photos gone at once.
+    private func save(keepingEditsTo galleries: [Gallery]) throws {
+        let copyAndSave: () throws -> Void = {
+            let newest = ModelContext(self.modelContainer)
+            for gallery in galleries {
+                let id = gallery.id
+                guard let current = try newest.fetch(
+                    FetchDescriptor<Gallery>(predicate: #Predicate { $0.id == id })
+                ).first else { throw GalleryGone() } // Deleted meanwhile: start over next time.
+                gallery.copyDetails(from: current)
+            }
+            try self.modelContext.save()
+        }
+        if galleries.isEmpty {
+            try modelContext.save()
+        } else if Thread.isMainThread {
+            try copyAndSave()
+        } else {
+            try DispatchQueue.main.sync(execute: copyAndSave)
         }
     }
 }

@@ -44,6 +44,18 @@ nonisolated final class Gallery {
         self.sortedPhotos = []
     }
 
+    /// Copies everything the user can change, but not the photos. For another
+    /// context's copy of this same gallery (see `MissingPhotoCleaner`): a new
+    /// property that can change must be added here too.
+    func copyDetails(from other: Gallery) {
+        name = other.name
+        iconName = other.iconName
+        colorHex = other.colorHex
+        displayOrder = other.displayOrder
+        colorIndex = other.colorIndex
+        albumIdentifier = other.albumIdentifier
+    }
+
     /// The neon a new gallery gets when no color is chosen: one per position,
     /// in palette order. The import screen uses it too, so each album's
     /// progress shows in the color its gallery is about to get.
