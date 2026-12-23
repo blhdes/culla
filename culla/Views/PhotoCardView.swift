@@ -16,6 +16,11 @@ struct PhotoCardView: View {
     var dockProgress: CGFloat = 0
 
     @State private var loader: PhotoImageLoader
+    /// The photo is taking a while (usually an iCloud download).
+    @State private var isSlow = false
+
+    /// How long to wait before trying again to load a photo that failed.
+    private static let retryDelay: Duration = .seconds(3)
 
     init(
         assetIdentifier: String,
@@ -56,6 +61,8 @@ struct PhotoCardView: View {
                 }
                 .animation(.easeOut(duration: 0.35), value: loader.image != nil)
 
+                missingPhotoNotice
+
                 // Video layer above the poster frame — the poster shows
                 // instantly and doubles as the loading state while an
                 // iCloud video streams in.
@@ -76,7 +83,57 @@ struct PhotoCardView: View {
             .offset(x: cardOffsetX, y: offset.height * 0.4)
         }
         .ignoresSafeArea()
-        .task { await loader.load() }
+        .task { await loadUntilShown() }
+        .task {
+            do {
+                try await Task.sleep(for: .seconds(1))
+                isSlow = true
+            } catch {
+                return // The card left first.
+            }
+        }
+    }
+
+    // MARK: - Photo that doesn't show
+
+    /// Loads the photo, and keeps trying while the card is up: once the
+    /// connection is back, a photo that's only in iCloud shows by itself.
+    private func loadUntilShown() async {
+        await loader.load()
+        while loader.image == nil, !Task.isCancelled {
+            do {
+                try await Task.sleep(for: Self.retryDelay)
+            } catch {
+                return // The card left while waiting.
+            }
+            await loader.load()
+        }
+    }
+
+    /// Says why the card is empty, so no photo gets dismissed without being seen.
+    @ViewBuilder
+    private var missingPhotoNotice: some View {
+        let isShowingVideo = videoPlayer?.player != nil && videoPlayer?.activeIdentifier == assetIdentifier
+        if loader.image == nil, !isShowingVideo {
+            if loader.hasFailed {
+                VStack(spacing: 16) {
+                    Image(systemName: "photo.badge.exclamationmark")
+                        .font(.system(size: 48))
+                        .foregroundStyle(.secondary)
+                    Text("Can't show this photo")
+                        .font(.title3)
+                        .fontWeight(.semibold)
+                    Text("It may be in iCloud. Check your connection, or double-tap to skip it.")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal, 32)
+                }
+            } else if isSlow {
+                ProgressView()
+                    .controlSize(.large)
+            }
+        }
     }
 
     // MARK: - Docking beside the panel

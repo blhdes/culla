@@ -472,6 +472,52 @@
         }
       }
     },
+    "Can't show this photo" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Foto kann nicht angezeigt werden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se puede mostrar esta foto"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’afficher cette photo"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile mostrare questa foto"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この写真を表示できません"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não é possível mostrar esta foto"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法显示这张照片"
+          }
+        }
+      }
+    },
     "Clutter" : {
       "comment" : "Name of the deck of clutter photos (screenshots, documents, blurry shots), shown in the album list and on the home screen's album button.",
       "localizations" : {
@@ -932,6 +978,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在导入相册"
+          }
+        }
+      }
+    },
+    "It may be in iCloud. Check your connection, or double-tap to skip it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vielleicht liegt es in iCloud. Prüfe deine Verbindung oder tippe doppelt, um es zu überspringen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puede que esté en iCloud. Comprueba tu conexión o toca dos veces para saltarla."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elle est peut-être dans iCloud. Vérifiez votre connexion ou touchez deux fois pour la passer."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Potrebbe essere su iCloud. Controlla la connessione o tocca due volte per saltarla."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloudにある可能性があります。接続を確認するか、ダブルタップでスキップしてください。"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ela pode estar no iCloud. Verifique sua conexão ou toque duas vezes para pular."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它可能在 iCloud 中。请检查网络连接，或双击跳过。"
           }
         }
       }

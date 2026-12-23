@@ -7,6 +7,9 @@ final class PhotoImageLoader {
     /// True once a load attempt has started, even if it returned nil.
     /// Used to distinguish "still pending" from "finished with no image".
     var loadAttempted = false
+    /// The last attempt found no image. Stays on while another one is made,
+    /// so the notice on screen doesn't blink.
+    private(set) var hasFailed = false
 
     private let service: PhotoLibraryService
     private let assetIdentifier: String
@@ -24,6 +27,7 @@ final class PhotoImageLoader {
         isLoading = true
         loadAttempted = true
         image = await service.loadImage(for: assetIdentifier, targetSize: targetSize)
+        hasFailed = image == nil
         isLoading = false
     }
 }
