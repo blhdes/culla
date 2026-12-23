@@ -51,6 +51,7 @@ LOG_PARTS = [
     ("Part Q0/Q/Q5 · clutter", "[quality]", [r"spike summary", r"loaded \d+ cached", r"clutter deck"], 14),
     ("Part C · cleanup", "[cleanup]", [r"full scan", r"no deletions", r"photos gone", r"library change"], 12),
     ("Part B · album import", "[import]", [r"photos/s", r"background task", r"stopped at"], 10),
+    ("Part G · gallery suggestion", "[suggest]", [r"photos in \d+ galleries", r"looks of", r"backtest"], 24),
     ("Part H0 · video highlights", "[video]", [r"spike summary", r"#\d+"], 14),
     ("Part S0 · shared album", "[shared]", [r"."], 14),
     ("Part R0 · star ratings", "[rating]", [r"set 3", r"predicate", r"crash"], 10),
@@ -70,7 +71,7 @@ def log_sections(lines):
         picked, in_summary = [], 0
         for line in mine:
             if "spike summary" in line or "── " in line:
-                in_summary = 6
+                in_summary = 10 if prefix == "[suggest]" else 6   # its block is longer
             if in_summary or any(re.search(p, line) for p in wanted):
                 picked.append(line)
                 in_summary = max(in_summary - 1, 0)

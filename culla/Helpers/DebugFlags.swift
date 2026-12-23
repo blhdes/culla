@@ -16,9 +16,14 @@ nonisolated enum DebugFlags {
     /// Part H0: run MediaIntelligence's highlight and key-frame analysis on
     /// every video card and log the times (`[video]`). Remove once H1 is decided.
     static let logVideoHighlights = true
+    /// Gallery suggestion, step 1: guess each card's gallery in silence and
+    /// log whether he chose the same one (`[suggest]`). Nothing shows on
+    /// screen. Remove once the device session says whether to build it.
+    static let logGallerySuggestions = true
     #else
     static let logDuplicateDistances = false
     static let logPhotoQuality = false
     static let logVideoHighlights = false
+    static let logGallerySuggestions = false
     #endif
 }

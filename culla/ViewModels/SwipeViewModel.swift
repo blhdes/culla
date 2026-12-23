@@ -13,6 +13,7 @@ final class SwipeViewModel {
             if let currentIdentifier, currentIdentifier != oldValue {
                 PhotoQualitySpike.shared.cardShown(currentIdentifier)
                 VideoHighlightSpike.shared.cardShown(currentIdentifier)
+                GallerySuggestionSpike.shared.cardShown(currentIdentifier)
             }
             #endif
         }
@@ -199,6 +200,7 @@ final class SwipeViewModel {
         actionHistory.append(.dismissed(assetIdentifier: identifier, record: dismissed))
         #if DEBUG
         PhotoQualitySpike.shared.record(.dismissed, for: identifier)
+        GallerySuggestionSpike.shared.record(.dismissed, for: identifier)
         #endif
         dismissedCount += 1
         sessionDismissedCount += 1
@@ -212,6 +214,7 @@ final class SwipeViewModel {
         actionHistory.append(.skipped(assetIdentifier: identifier))
         #if DEBUG
         PhotoQualitySpike.shared.record(.skipped, for: identifier)
+        GallerySuggestionSpike.shared.record(.skipped, for: identifier)
         #endif
         advance()
     }
@@ -229,6 +232,7 @@ final class SwipeViewModel {
         actionHistory.append(.sorted(assetIdentifier: identifier, gallery: gallery, change: change))
         #if DEBUG
         PhotoQualitySpike.shared.record(.sorted, for: identifier)
+        GallerySuggestionSpike.shared.record(.sorted(gallery.id), for: identifier)
         #endif
         sessionSortedCount += 1
         sessionGalleries.insert(gallery.id)
@@ -479,6 +483,7 @@ final class SwipeViewModel {
         guard let info = photoService.assetInfo(for: identifier) else { return }
         #if DEBUG
         PhotoQualitySpike.shared.undo(identifier)
+        GallerySuggestionSpike.shared.undo(identifier)
         #endif
         processedCount = max(processedCount - 1, 0)
         // Move next → back to queue front, current → next, restored → current

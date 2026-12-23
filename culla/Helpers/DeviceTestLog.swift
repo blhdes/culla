@@ -7,7 +7,7 @@ import Darwin
 /// console. `scripts/device-test/device-test.sh collect` copies that file to
 /// the Mac and pulls out the lines the fresh-install test pass asks for
 /// (`[storage]`, `[dupes]`, `[quality]`, `[cleanup]`, `[import]`, `[video]`,
-/// `[shared]`), so nobody copies them by hand.
+/// `[shared]`, `[suggest]`), so nobody copies them by hand.
 ///
 /// Each launch appends under a `── launch … ──` line. A launch with
 /// `-DeviceTestFreshLog YES` (the UI tests' first launch) starts a new file,

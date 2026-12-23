@@ -202,7 +202,16 @@ struct SwipeView: View {
         .onDisappear {
             videoPlayer.teardown()
             viewModel?.stopClutterSearch()
+            #if DEBUG
+            GallerySuggestionSpike.shared.deckClosed()
+            #endif
         }
+        #if DEBUG
+        // Gallery suggestion, step 1: learns the panel's galleries in silence.
+        .task(id: sidebarGalleries.map(\.id)) {
+            GallerySuggestionSpike.shared.prepare(galleries: sidebarGalleries, container: modelContext.container)
+        }
+        #endif
         .onChange(of: clutterPrefetchIDs, initial: true) { _, identifiers in
             clutterFlags.prefetch(identifiers)
         }
