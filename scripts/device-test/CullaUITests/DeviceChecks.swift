@@ -400,14 +400,14 @@ nonisolated final class DeviceChecks: XCTestCase {
     @MainActor
     func test10_clutterDeck() throws {
         // Free user: the row is there with a Pro badge. Not tapped: the
-        // paywall would crash while RevenueCat is left unconfigured.
+        // paywall is switched off (see archive/revenuecat).
         let free = launch(arguments: ["-DeviceTestFreeUser", "YES"])
         if openAlbumPicker(in: free) {
             let row = free.buttons.containing(NSPredicate(format: "label CONTAINS 'Prescindibles'")).firstMatch
             let badge = row.exists && row.label.contains("Pro")
             snap("C10.Q5.1", "free-picker")
             check("C10.Q5.1", "As a free user: «Prescindibles» under Favoritos with a 🔒 Pro badge", row.exists && badge,
-                  "Row: \"\(row.exists ? row.label : "not found")\". Tapping it (the paywall) is skipped: RevenueCat isn't configured, it would crash")
+                  "Row: \"\(row.exists ? row.label : "not found")\". Tapping it is skipped: the paywall is switched off")
         }
         free.terminate()
 

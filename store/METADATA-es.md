@@ -80,7 +80,7 @@ HAZLA TUYA
 • Disponible en 8 idiomas: inglés, español, alemán, francés, italiano, japonés, portugués de Brasil y chino simplificado.
 
 PRIVADA POR DISEÑO
-Tus fotos nunca salen de tu dispositivo. Culla solo guarda referencias ligeras a ellas, nunca copias de las imágenes, sin anuncios y sin rastreo.
+Tus fotos nunca salen de tu dispositivo. Culla solo guarda referencias ligeras a ellas, nunca copias de los originales, sin anuncios y sin rastreo.
 
 Funciona en iPhone y iPad.
 ```

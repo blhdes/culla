@@ -14,7 +14,7 @@ app record. ✅ = already done in the repo. 👉 = you do it.
 - ✅ App localized into 8 languages in-app.
 - ✅ Listing text ready in `store/METADATA.md` (English) and `store/METADATA-es.md` (Spanish).
 - ✅ Website live at `culla.app` (the `culla-web` project) — privacy policy at `culla.app/#privacy`.
-- ✅ RevenueCat `configure()` disabled this build → no network calls → **Data Not Collected** (matches the policy).
+- ✅ RevenueCat is not in the app (kept in `archive/revenuecat`) → no third-party code, no network calls → **Data Not Collected** (matches the policy).
 - ⚠️ Paywall is **dormant** this release — everyone is unlocked. The listing is written as a free app.
 
 ## 1. Confirm the website is live 👉
@@ -24,8 +24,9 @@ URLs already wired into both `METADATA.md` files:
 - **Privacy Policy**: `https://culla.app/#privacy`
 - **Support**: `https://culla.app`  •  **Marketing**: `https://culla.app`
 
-Just confirm those load. The published policy ("no third-party SDKs, nothing leaves your
-device") is now accurate because RevenueCat is disabled — keep it that way.
+Just confirm those load. The policy ("no third-party SDKs, nothing leaves your device") is accurate
+because RevenueCat is out of the app. Version 3.5.0 still has it inside, switched off, so publish the
+updated policy (`culla-web`, branch `fix/privacidad`) together with the next version.
 
 ## 2. Screenshots 👉
 
@@ -53,7 +54,7 @@ the exact pixels.)
 4. Set/confirm **Support URL** and **Privacy Policy URL** (from step 1).
 5. Category: **Photo & Video**. Re-confirm the age rating questionnaire → **4+**.
 6. **App Privacy**: answer **No** to data collection → label becomes **Data Not Collected**,
-   **tracking = No** (RevenueCat is disabled this build — see the Privacy section in `METADATA.md`).
+   **tracking = No** (RevenueCat is not in the app, see the Privacy section in `METADATA.md`).
    Set the Privacy Policy URL (`https://culla.app/#privacy`) here too.
 7. Upload the **iPhone 6.9"** and **iPad 13"** screenshots.
 8. **Build**: select build `7` once it finishes processing (~15 min after upload).
@@ -80,6 +81,6 @@ the exact pixels.)
 - Bundle ID: `agu.culla` • Team: `56BK7T2JG7` • Version/build: `3.5.0 (7)`
 - Devices: iPhone + iPad • Orientation: Portrait • Min iOS: 18.0
 - Category: Photo & Video • Age: 4+ • Price: Free (paywall dormant)
-- Privacy: **Data Not Collected** • Tracking: No • RevenueCat disabled this build
+- Privacy: **Data Not Collected** • Tracking: No • RevenueCat not in the app
 - Languages in listing: English (U.S.) + Spanish
 - App Store ID: `6761316914` (existing record — this is an update)

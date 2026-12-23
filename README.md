@@ -6,7 +6,7 @@ A native iOS app for organizing your photo library. Swipe through your photos an
 
 Most photo organizer apps let you keep or delete. Culla's core experience is **multi-gallery sorting** — drag a photo toward any of your galleries and it's instantly saved there. Your galleries sync with real iPhone Photos albums, so everything stays organized across your device.
 
-- 100% native Swift/SwiftUI — RevenueCat is the only third-party dependency, and it's left dormant (never configured) in the current build
+- 100% native Swift/SwiftUI, with no third-party dependencies
 - Privacy-first — no analytics and zero network calls at launch; App Privacy is *Data Not Collected*, declared via a bundled privacy manifest
 - Freemium model on the App Store — free tier with limits, one-time unlock for everything (**temporarily disabled in the current build — ships fully unlocked**)
 - Syncs with your iPhone Photos library
@@ -64,11 +64,11 @@ Most photo organizer apps let you keep or delete. Culla's core experience is **m
 
 ### Onboarding & monetization
 
-> **Note:** Freemium gating and the paywall are **temporarily disabled** in the current build — every user is treated as Pro (fully unlocked). The code is retained, and the items below describe the intended model.
+> **Note:** Freemium gating and the paywall are **temporarily disabled** in the current build — every user is treated as Pro (fully unlocked). The paywall and RevenueCat are kept in [`archive/revenuecat`](archive/revenuecat/README.md), out of the build, and the items below describe the intended model.
 
 - **In-app spotlight tour** — anchored, auto-advancing walkthrough that introduces sorting, galleries, color picking, and swipe directions
 - **Two-phase review prompt** — `AppStore.requestReview(in:)`, asked once after the first sorting milestone and once more later
-- **Custom paywall** — staggered animations, soft + hard gating via RevenueCat
+- **Custom paywall** — staggered animations, soft + hard gating via RevenueCat (archived)
 - **Freemium gates** — free tier limits enforced for unauthenticated users; trial reminders for lapsing trials
 
 ## Requirements
@@ -96,8 +96,7 @@ culla/
 ├── Services/
 │   ├── PhotoLibraryService.swift       # PhotoKit wrapper — auth, fetch, cache, sync
 │   ├── DuplicateScannerService.swift   # Vision-based duplicate finder
-│   ├── SubscriptionManager.swift       # RevenueCat entitlement state
-│   ├── TrialReminderService.swift      # Local notifications for trial lifecycle
+│   ├── SubscriptionManager.swift       # Who is Pro (everyone, for now) and the free plan's limits
 │   └── ReviewManager.swift             # Two-phase App Store review prompt
 │
 ├── ViewModels/
@@ -169,7 +168,7 @@ culla/
 - **@Observable** (iOS 17 Observation framework) drives reactive UI updates.
 - **Vision framework** powers duplicate detection via `VNGenerateImageFeaturePrintRequest`.
 - **AVFoundation** plays videos in the swipe stack — a single looping `AVQueuePlayer` owned by `VideoCardPlayer`, so at most one video ever plays at a time.
-- **RevenueCat** handles entitlements and the paywall UI is fully custom — but in the current build it's **never configured** (gating is disabled, `SubscriptionManager.isPro` returns `true` for everyone), so the app makes no network calls and App Privacy is *Data Not Collected*.
+- **RevenueCat** and the custom paywall aren't in the current build: `SubscriptionManager.isPro` returns `true` for everyone, the app has no networking code of its own and App Privacy is *Data Not Collected*. Both are kept in `archive/revenuecat`, with the steps to bring them back.
 - **Living-Glass design system** — shared glass surfaces in `Helpers/` (Liquid Glass on iOS 26, `.thinMaterial` fallback on iOS 18). Two tiers: *calm* (`SettingsCard`) for utility screens, *loud* (`GlassPanel`) for destination sheets; per-gallery color carries the selected state instead of a generic accent.
 - **Tour anchoring** uses SwiftUI `PreferenceKey` so spotlights track real on-screen elements through layout changes.
 - **Localization** via String Catalogs (`Localizable.xcstrings` + `InfoPlist.xcstrings`). Display text flows through `LocalizedStringKey` / `String(localized:)`; persisted identifiers (enum raw values, storage keys) stay English so translations never affect logic.
@@ -201,7 +200,7 @@ DuplicateScannerService ──→ DuplicateSweepVM ──→ DuplicateSweepView
        │
        ├──→ iPhone Albums (sync)
        │
-SubscriptionManager (RevenueCat) ──→ PaywallSheet / freemium gates
+SubscriptionManager ──→ PaywallSheet (placeholder) / freemium gates
 ```
 
 ### Swipe Gesture Design

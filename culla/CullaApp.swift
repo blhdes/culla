@@ -24,13 +24,9 @@ struct CullaApp: App {
         #endif
         _container = State(initialValue: CullaStore.open())
         // MARK: - FREEMIUM HIDDEN — restore in vNext
-        // RevenueCat is left un-configured while freemium is disabled. `isPro` is
-        // hard-coded to `true`, so the SDK's result is never read, yet `configure()`
-        // would still phone home and create an anonymous user ID — which contradicts
-        // our "nothing leaves your device, no third-party SDKs" privacy policy. Every
-        // `Purchases.shared` access lives inside the (unreachable) paywall flow, so
-        // skipping configuration is behaviour-identical. Restore this line when the
-        // paywall comes back.
+        // RevenueCat isn't in the app while freemium is disabled, so that the privacy
+        // policy's "no third-party SDKs" is true. The paywall and everything needed to
+        // bring it back are in `archive/revenuecat`. Restore this line with them.
         // SubscriptionManager.shared.configure()
     }
 

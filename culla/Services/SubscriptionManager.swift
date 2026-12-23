@@ -1,30 +1,21 @@
 import Foundation
-import RevenueCat
 import Observation
-import StoreKit
 
+/// Who is Pro, and the free plan's limits.
+///
+/// The full version, with RevenueCat, purchases and the free Pro for people who
+/// bought the first paid builds, is kept in `archive/revenuecat`.
 @Observable
 final class SubscriptionManager {
     static let shared = SubscriptionManager()
 
-    static let entitlementID = "pro"
-    private static let apiKey = "appl_qkEOEHhjiUplXNbPkjEwMTflFDQ"
-
     static let dailySwipeLimit = 20
     static let freeGalleryLimit = 3
 
-    /// Builds 1 and 2 shipped as a paid app. Anyone who purchased then keeps Pro for life.
-    private static let legacyPaidBuildCutoff = 2
-
     private static let swipeCountKey  = "dailySwipeCount"
     private static let swipeDateKey   = "dailySwipeDate"
-    private static let legacyGrantKey = "isLegacyPaidUser"
 
-    private(set) var customerInfo: CustomerInfo?
     private(set) var todaySwipeCount: Int = 0
-
-    private var revenueIsPro: Bool = false
-    private(set) var isLegacyGranted: Bool = UserDefaults.standard.bool(forKey: SubscriptionManager.legacyGrantKey)
 
     // MARK: - FREEMIUM HIDDEN — restore in vNext
     //
@@ -32,74 +23,26 @@ final class SubscriptionManager {
     // no paywalls are gated, no daily swipe limit applies. Each property below
     // is hard-coded to the "unlocked" branch so every `if !isPro` / `if hasReachedDailyLimit`
     // / `if subscriptionExpired` check across the codebase resolves to the unlocked path
-    // without having to touch every call site. The original logic is preserved
-    // verbatim in the commented blocks — to restore freemium, swap each return for
-    // the commented body.
+    // without having to touch every call site. The original logic is in
+    // `archive/revenuecat/SubscriptionManager.swift`.
 
     var isPro: Bool {
         #if DEBUG
         // The device test's free-user check (Q5) launches with
-        // `-DeviceTestFreeUser YES`. It only looks at the Pro badge: opening
-        // the paywall would crash while RevenueCat is left unconfigured.
+        // `-DeviceTestFreeUser YES`. It only looks at the Pro badge: there's
+        // no paywall to open while it's switched off.
         if UserDefaults.standard.bool(forKey: "DeviceTestFreeUser") { return false }
         #endif
         return true
     }
-    // var isPro: Bool { revenueIsPro || isLegacyGranted }
 
     /// True if the user has ever activated Culla Pro (trial or paid) but it is now inactive.
-    /// Legacy paid-app users are excluded — their entitlement never expires.
     var subscriptionExpired: Bool { false }
-    // var subscriptionExpired: Bool {
-    //     guard !isLegacyGranted else { return false }
-    //     guard let entitlement = customerInfo?.entitlements[Self.entitlementID] else { return false }
-    //     return !entitlement.isActive
-    // }
 
     /// True when a free user has used all 20 swipes for today.
     var hasReachedDailyLimit: Bool { false }
-    // var hasReachedDailyLimit: Bool {
-    //     !isPro && todaySwipeCount >= Self.dailySwipeLimit
-    // }
-
-    private var streamTask: Task<Void, Never>?
-    /// The expiration date we've already scheduled a reminder for — prevents re-prompting
-    /// the user every time the customerInfo stream emits.
-    private var scheduledReminderFor: Date?
 
     private init() {}
-
-    func configure() {
-        Purchases.logLevel = .info
-        Purchases.configure(withAPIKey: Self.apiKey)
-        refreshDailyCount()
-
-        streamTask = Task { [weak self] in
-            for await info in Purchases.shared.customerInfoStream {
-                await MainActor.run {
-                    self?.customerInfo = info
-                    self?.revenueIsPro = info.entitlements[Self.entitlementID]?.isActive == true
-                }
-                await self?.reconcileTrialReminder(info: info)
-            }
-        }
-
-        Task { await checkLegacyPaidUser() }
-    }
-
-    /// Grants lifetime Pro to anyone who originally purchased Culla as a paid app
-    /// (builds 1–2). Result is cached in UserDefaults so we only verify the App Store
-    /// receipt once per device.
-    private func checkLegacyPaidUser() async {
-        guard !isLegacyGranted else { return }
-        guard let result = try? await AppTransaction.shared else { return }
-        guard case .verified(let transaction) = result else { return }
-        guard let originalBuild = Int(transaction.originalAppVersion) else { return }
-        guard originalBuild <= Self.legacyPaidBuildCutoff else { return }
-
-        UserDefaults.standard.set(true, forKey: Self.legacyGrantKey)
-        await MainActor.run { isLegacyGranted = true }
-    }
 
     /// Syncs `todaySwipeCount` with UserDefaults, resetting it if the calendar day has rolled over.
     func refreshDailyCount() {
@@ -135,28 +78,6 @@ final class SubscriptionManager {
         return formatter.string(from: Date())
     }
 
-    private func reconcileTrialReminder(info: CustomerInfo) async {
-        guard
-            let entitlement = info.entitlements[Self.entitlementID],
-            entitlement.isActive,
-            entitlement.periodType == .trial,
-            let expires = entitlement.expirationDate
-        else {
-            TrialReminderService.cancelReminder()
-            scheduledReminderFor = nil
-            return
-        }
-
-        guard scheduledReminderFor != expires else { return }
-        scheduledReminderFor = expires
-        await TrialReminderService.scheduleReminder(for: expires)
-    }
-
-    @MainActor
-    func restorePurchases() async throws {
-        let info = try await Purchases.shared.restorePurchases()
-        customerInfo = info
-        revenueIsPro = info.entitlements[Self.entitlementID]?.isActive == true
-        await checkLegacyPaidUser()
-    }
+    /// Nothing to restore while the paywall is switched off.
+    func restorePurchases() async throws {}
 }

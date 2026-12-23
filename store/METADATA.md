@@ -85,7 +85,7 @@ MAKE IT YOURS
 • Available in 8 languages: English, Spanish, German, French, Italian, Japanese, Brazilian Portuguese, and Simplified Chinese.
 
 PRIVATE BY DESIGN
-Your photos never leave your device. Culla only stores lightweight references to them — never copies of the images — with no ads and no tracking.
+Your photos never leave your device. Culla only stores lightweight references to them, never copies of the originals, with no ads and no tracking.
 
 Works on iPhone and iPad.
 ```
@@ -128,8 +128,8 @@ Thanks for using Culla. Questions or ideas? Email agomezurrea@gmail.com.
 
 ## Privacy (App Store Connect → App Privacy)
 
-RevenueCat's `configure()` is **disabled** in this build (`CullaApp.swift`), so the app makes
-no network calls and creates no anonymous ID. Nothing leaves the device — which matches the
+RevenueCat is **not in the app** (kept in `archive/revenuecat`), so there is no third-party code
+and the app has no networking code of its own. Nothing leaves the device — which matches the
 published privacy policy at `culla.app/#privacy` ("no third-party SDKs, nothing leaves your
 device").
 
@@ -138,7 +138,7 @@ device").
 - **Photos**: accessed read/write, but images never leave the device → not "collected."
 - **Tracking** → **No** (matches the in-app `PrivacyInfo.xcprivacy`: `NSPrivacyTracking = false`).
 
-> When freemium returns (a later version re-enables `configure()`), revisit this: that build
+> When freemium returns (a later version brings RevenueCat back), revisit this: that build
 > *will* run RevenueCat, so it would need a "Data Not Linked to You" label (*Identifiers*,
 > *Purchases*) and a privacy-policy update disclosing the SDK.
 
