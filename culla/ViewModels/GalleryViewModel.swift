@@ -62,11 +62,14 @@ final class GalleryViewModel {
         deleteAlbumIfUnused(albumID)
     }
 
-    /// Permanently deletes all the gallery's photos, then removes the gallery and its iPhone album.
+    /// Permanently deletes the gallery's photos (see `photosToDelete`), then removes the gallery
+    /// and its iPhone album.
     /// Returns `false` — and changes nothing — when the user cancels the iOS prompt.
     @discardableResult
     func deleteGalleryAndPhotos(_ gallery: Gallery) async -> Bool {
-        let identifiers = gallery.sortedPhotos.map(\.assetIdentifier)
+        let identifiers = await photosToDelete(in: gallery)
+        // Removed some other way while its album was being read.
+        guard gallery.modelContext != nil else { return false }
         let service = PhotoLibraryService.shared
 
         if !identifiers.isEmpty {
@@ -99,6 +102,28 @@ final class GalleryViewModel {
     }
 
     // MARK: - Private
+
+    /// The photos that "Delete Gallery & Photos" may delete: the ones Culla lists that are
+    /// still in the gallery's album. Culla's list can be out of date (a photo taken out of the
+    /// album in Photos stays on it), and a photo deleted by mistake is far worse than one left.
+    ///
+    /// Without an album of its own to check against (deleted in Photos, hidden by limited
+    /// access, or shared with another gallery), only photos sorted here by hand count.
+    private func photosToDelete(in gallery: Gallery) async -> [String] {
+        let listed = Set(gallery.sortedPhotos.map(\.assetIdentifier))
+        let sortedByHand = Set(gallery.sortedPhotos.filter { !$0.isImported }.map(\.assetIdentifier))
+        guard let albumID = gallery.albumIdentifier else { return Array(sortedByHand) }
+
+        fetchGalleries()
+        let isShared = galleries.contains { $0.albumIdentifier == albumID && $0.id != gallery.id }
+
+        // Off the main thread: a big album takes a moment to read.
+        let inAlbum = await Task.detached(priority: .userInitiated) {
+            PhotoLibraryService.allIdentifiers(inAlbum: albumID)
+        }.value
+        guard let inAlbum else { return Array(sortedByHand) }
+        return Array((isShared ? sortedByHand : listed).intersection(inAlbum))
+    }
 
     /// Deletes a removed gallery's iPhone album, unless another gallery uses it
     /// too (up to 3.5.0, two galleries with the same name shared one album).

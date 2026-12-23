@@ -97,6 +97,16 @@ extension PhotoLibraryService {
         return albums
     }
 
+    /// Every photo and video in an iPhone album, hidden ones and whole bursts
+    /// included. Nil when the album no longer exists or can't be seen.
+    nonisolated static func allIdentifiers(inAlbum albumIdentifier: String) -> Set<String>? {
+        guard let album = album(withIdentifier: albumIdentifier) else { return nil }
+        var identifiers = Set<String>()
+        PHAsset.fetchAssets(in: album, options: lookupOptions())
+            .enumerateObjects { asset, _, _ in identifiers.insert(asset.localIdentifier) }
+        return identifiers
+    }
+
     // MARK: - Metadata
 
     /// Returns the creation date for a single photo asset.
