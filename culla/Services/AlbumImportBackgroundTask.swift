@@ -12,9 +12,11 @@ import Foundation
 final class AlbumImportBackgroundTask {
 
     /// Below this many photos the import is over before he could leave the
-    /// app, so iOS's progress UI would only flash. Provisional: B0's timing
-    /// line (`[import] … photos/s`) sets the real number (~5 s of work).
-    static let minimumPhotos = 2000
+    /// app, so iOS's progress UI would only flash, and `ExtraBackgroundTime`
+    /// is enough. Provisional: B0's timing line (`[import] … photos/s`) sets
+    /// the real number (~5 s of work). It was 2,000 when importing was slower:
+    /// 20,000 photos went from 51 s to 1.4 s on the Mac (2026-12-23).
+    static let minimumPhotos = 25_000
 
     /// Must match `BGTaskSchedulerPermittedIdentifiers` (`agu.culla.import.*`)
     /// in Info.plist.

@@ -282,7 +282,12 @@ struct AlbumImportSheet: View {
         importProgress = firstProgress
         withAnimation(.snappy) { isImporting = true }
 
-        // A big import keeps going if he leaves the app (iOS 26+; nil otherwise).
+        // Enough for almost any import to finish if he leaves the app.
+        let extraTime = ExtraBackgroundTime("Import albums")
+        extraTime.begin()
+        defer { extraTime.end() }
+
+        // A huge one keeps going past that (iOS 26+; nil otherwise).
         let background = AlbumImportBackgroundTask.start(for: firstProgress)
         let report: @MainActor @Sendable (AlbumImportProgress) -> Void = {
             importProgress = $0
