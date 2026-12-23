@@ -37,15 +37,7 @@ final class GalleryViewModel {
         fetchGalleries()
 
         // Create matching iPhone Photos album
-        Task {
-            let service = PhotoLibraryService.shared
-            if let albumID = await service.createAlbum(name: name) {
-                await MainActor.run {
-                    gallery.albumIdentifier = albumID
-                    self.save()
-                }
-            }
-        }
+        Task { await GalleryAlbumLinker.shared.albumIdentifier(for: gallery, in: modelContext) }
     }
 
     // MARK: - Delete
@@ -67,12 +59,7 @@ final class GalleryViewModel {
         save()
         fetchGalleries()
         renumberDisplayOrder()
-
-        if let albumID {
-            Task {
-                await PhotoLibraryService.shared.deleteAlbum(identifier: albumID)
-            }
-        }
+        deleteAlbumIfUnused(albumID)
     }
 
     /// Permanently deletes all the gallery's photos, then removes the gallery and its iPhone album.
@@ -107,14 +94,19 @@ final class GalleryViewModel {
         fetchGalleries()
         renumberDisplayOrder()
 
-        // Not awaited, so callers can leave the gallery screen right away.
-        if let albumID {
-            Task { await service.deleteAlbum(identifier: albumID) }
-        }
+        deleteAlbumIfUnused(albumID)
         return true
     }
 
     // MARK: - Private
+
+    /// Deletes a removed gallery's iPhone album, unless another gallery uses it
+    /// too (up to 3.5.0, two galleries with the same name shared one album).
+    /// Not awaited, so callers can leave the gallery screen right away.
+    private func deleteAlbumIfUnused(_ albumID: String?) {
+        guard let albumID, !galleries.contains(where: { $0.albumIdentifier == albumID }) else { return }
+        Task { await PhotoLibraryService.shared.deleteAlbum(identifier: albumID) }
+    }
 
     private func renumberDisplayOrder() {
         for (index, gallery) in galleries.enumerated() {

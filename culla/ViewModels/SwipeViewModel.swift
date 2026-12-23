@@ -240,7 +240,10 @@ final class SwipeViewModel {
 
         // Sync to iPhone Photos album (background, non-blocking)
         enqueueAlbumSync { [self] in
-            if case .added = change, let albumID = await ensureAlbumExists(for: gallery) {
+            if case .added = change,
+               let albumID = await GalleryAlbumLinker.shared.albumIdentifier(
+                   for: gallery, in: modelContext, newPhoto: identifier
+               ) {
                 await photoService.addPhoto(assetIdentifier: identifier, toAlbum: albumID)
             }
 
@@ -528,23 +531,6 @@ final class SwipeViewModel {
             await previous?.value
             await work()
         }
-    }
-
-    /// Creates the iPhone album for a gallery if it doesn't exist yet.
-    /// Returns the album identifier.
-    private func ensureAlbumExists(for gallery: Gallery) async -> String? {
-        if let existing = gallery.albumIdentifier {
-            return existing
-        }
-
-        let albumID = await photoService.createAlbum(name: gallery.name)
-        if let albumID {
-            await MainActor.run {
-                gallery.albumIdentifier = albumID
-                try? modelContext.save()
-            }
-        }
-        return albumID
     }
 }
 

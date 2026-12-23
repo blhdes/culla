@@ -1,3 +1,4 @@
+import os
 import Photos
 
 extension PhotoLibraryService {
@@ -27,28 +28,34 @@ extension PhotoLibraryService {
     // MARK: - Album Write Operations
 
     /// Creates a new album in the iPhone Photos library. Returns its localIdentifier.
-    /// If an album with the same name already exists, returns that one instead.
-    func createAlbum(name: String) async -> String? {
-        // Check if album already exists
+    /// If the user already has an album with that name, returns that one instead,
+    /// unless it belongs to another gallery (`takenAlbumIDs`) or iOS doesn't let
+    /// apps add photos to it (shared albums, albums synced from a computer).
+    ///
+    /// Call it through `GalleryAlbumLinker`, which knows which albums are taken.
+    func createAlbum(name: String, takenAlbumIDs: Set<String>) async -> String? {
         let fetchOptions = PHFetchOptions()
         fetchOptions.predicate = NSPredicate(format: "title == %@", name)
-        let existing = PHAssetCollection.fetchAssetCollections(
-            with: .album, subtype: .any, options: fetchOptions
-        )
-        if let existingAlbum = existing.firstObject {
-            return existingAlbum.localIdentifier
-        }
+        var reusableID: String?
+        PHAssetCollection.fetchAssetCollections(with: .album, subtype: .any, options: fetchOptions)
+            .enumerateObjects { album, _, stop in
+                guard album.canPerform(.addContent),
+                      !takenAlbumIDs.contains(album.localIdentifier) else { return }
+                reusableID = album.localIdentifier
+                stop.pointee = true
+            }
+        if let reusableID { return reusableID }
 
-        // Create new album
+        // Take the new album's own identifier. Looking it up by name afterwards
+        // could find another album with the same name.
+        let newID = OSAllocatedUnfairLock<String?>(initialState: nil)
         do {
             try await PHPhotoLibrary.shared().performChanges {
-                PHAssetCollectionChangeRequest.creationRequestForAssetCollection(withTitle: name)
+                let request = PHAssetCollectionChangeRequest.creationRequestForAssetCollection(withTitle: name)
+                let identifier = request.placeholderForCreatedAssetCollection.localIdentifier
+                newID.withLock { $0 = identifier }
             }
-            // Fetch the newly created album
-            let result = PHAssetCollection.fetchAssetCollections(
-                with: .album, subtype: .any, options: fetchOptions
-            )
-            return result.firstObject?.localIdentifier
+            return newID.withLock { $0 }
         } catch {
             print("culla: Failed to create album '\(name)': \(Self.describe(error))")
             return nil
@@ -72,6 +79,24 @@ extension PhotoLibraryService {
             invalidateCalendarDataCache()
         } catch {
             print("culla: Failed to add photo to album: \(Self.describe(error))")
+        }
+    }
+
+    /// Adds many photos to an iPhone Photos album in one go.
+    func addPhotos(assetIdentifiers: [String], toAlbum albumIdentifier: String) async {
+        guard !assetIdentifiers.isEmpty,
+              let album = Self.album(withIdentifier: albumIdentifier) else { return }
+        let assets = PHAsset.fetchAssets(withLocalIdentifiers: assetIdentifiers, options: nil)
+        guard assets.count > 0 else { return }
+
+        do {
+            try await PHPhotoLibrary.shared().performChanges {
+                guard let request = PHAssetCollectionChangeRequest(for: album) else { return }
+                request.addAssets(assets as NSFastEnumeration)
+            }
+            invalidateCalendarDataCache()
+        } catch {
+            print("culla: Failed to add \(assets.count) photos to album: \(Self.describe(error))")
         }
     }
 

@@ -310,14 +310,6 @@ struct GallerySelectionSheet: View {
         showCreateField = false
 
         // Create matching iPhone Photos album
-        Task {
-            let service = PhotoLibraryService.shared
-            if let albumID = await service.createAlbum(name: name) {
-                await MainActor.run {
-                    gallery.albumIdentifier = albumID
-                    try? modelContext.save()
-                }
-            }
-        }
+        Task { await GalleryAlbumLinker.shared.albumIdentifier(for: gallery, in: modelContext) }
     }
 }
