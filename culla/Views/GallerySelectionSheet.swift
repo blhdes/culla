@@ -292,7 +292,7 @@ struct GallerySelectionSheet: View {
         for (index, gallery) in ordered.enumerated() {
             gallery.displayOrder = index
         }
-        try? modelContext.save()
+        modelContext.saveOrLog("the galleries' order")
     }
 
     // MARK: - Create
@@ -301,18 +301,12 @@ struct GallerySelectionSheet: View {
         let name = newGalleryName.trimmingCharacters(in: .whitespaces)
         guard !name.isEmpty else { return }
 
-        let gallery = Gallery(name: name, displayOrder: galleries.count)
-        modelContext.insert(gallery)
-        try? modelContext.save()
-
+        let gallery = GalleryViewModel(modelContext: modelContext).createGallery(name: name)
         if selectedIDs.count < maxSelection {
             selectedIDs.insert(gallery.id)
         }
 
         newGalleryName = ""
         showCreateField = false
-
-        // Create matching iPhone Photos album
-        Task { await GalleryAlbumLinker.shared.albumIdentifier(for: gallery, in: modelContext) }
     }
 }

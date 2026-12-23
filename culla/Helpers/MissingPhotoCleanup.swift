@@ -167,7 +167,7 @@ actor MissingPhotoCleaner {
     ///
     /// Saving a gallery also writes its name, color and order as this context read them,
     /// maybe a moment ago. So the main thread, where those are edited, waits while the
-    /// newest ones are copied over and saved: about 0.01 s, or 0.2 s with thousands of
+    /// newest ones are copied over and saved: about 0.01 s, or a few tenths with thousands of
     /// photos gone at once.
     private func save(keepingEditsTo galleries: [Gallery]) throws {
         let copyAndSave: () throws -> Void = {

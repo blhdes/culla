@@ -135,7 +135,7 @@ struct GalleriesView: View {
                         for (index, gallery) in reordered.enumerated() {
                             gallery.displayOrder = index
                         }
-                        try? modelContext.save()
+                        modelContext.saveOrLog("the galleries' order")
                     }
                 } header: {
                     HStack {

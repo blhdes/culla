@@ -18,12 +18,14 @@ final class GalleryViewModel {
 
     func fetchGalleries() {
         let descriptor = FetchDescriptor<Gallery>(sortBy: [SortDescriptor(\.displayOrder)])
-        galleries = (try? modelContext.fetch(descriptor)) ?? []
+        galleries = modelContext.fetchOrLog(descriptor, "the galleries")
     }
 
     // MARK: - Create
 
-    func createGallery(name: String, iconName: String = "folder.fill", colorHex: String? = nil) {
+    /// Creates a gallery at the end of the list, and its iPhone album.
+    @discardableResult
+    func createGallery(name: String, iconName: String = "folder.fill", colorHex: String? = nil) -> Gallery {
         // Other screens add galleries too (album import, the Manage sheet),
         // so refresh first — a stale count would hand the new gallery an
         // order number (and default colour) that's already taken.
@@ -40,6 +42,7 @@ final class GalleryViewModel {
 
         // Create matching iPhone Photos album
         Task { await GalleryAlbumLinker.shared.albumIdentifier(for: gallery, in: modelContext) }
+        return gallery
     }
 
     // MARK: - Rename
@@ -110,12 +113,7 @@ final class GalleryViewModel {
             // Recorded here so both entry points — the gallery list and the
             // gallery screen — update Insights the same way.
             if deleted > 0 {
-                let defaults = UserDefaults.standard
-                defaults.set(
-                    defaults.integer(forKey: "totalDeletedPhotos") + deleted,
-                    forKey: "totalDeletedPhotos"
-                )
-                DailyStats.upsert(in: modelContext, deletedDelta: deleted)
+                DailyStats.recordDeleted(deleted, in: modelContext)
             }
         }
 
@@ -169,10 +167,6 @@ final class GalleryViewModel {
     }
 
     private func save() {
-        do {
-            try modelContext.save()
-        } catch {
-            print("culla: Failed to save the galleries: \(error)")
-        }
+        modelContext.saveOrLog("the galleries")
     }
 }

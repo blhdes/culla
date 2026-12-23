@@ -190,20 +190,10 @@ extension SwipeView {
         isDeleting = true
         Task {
             let result = await viewModel.batchDeleteDismissed()
-            await MainActor.run {
-                isDeleting = false
-                hasUndeletablePhotos = !result.refused.isEmpty
-                let count = result.deletedCount
-                if count > 0 {
-                    totalDeletedPhotos += count
-                    DailyStats.upsert(in: modelContext, deletedDelta: count)
-                    // The .deleteFeedback modifier hides this again by itself.
-                    deleteMessage = DeleteFeedback(
-                        sessionCount: count,
-                        totalCount: totalDeletedPhotos
-                    )
-                }
-            }
+            isDeleting = false
+            hasUndeletablePhotos = !result.refused.isEmpty
+            // The .deleteFeedback modifier hides this again by itself.
+            deleteMessage = DeleteFeedback(recording: result.deletedCount, in: modelContext)
         }
     }
 }

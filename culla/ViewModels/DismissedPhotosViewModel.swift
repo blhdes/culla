@@ -42,7 +42,7 @@ final class DismissedPhotosViewModel {
         let descriptor = FetchDescriptor<DismissedPhoto>(
             sortBy: [SortDescriptor(\.dismissedAt, order: .reverse)]
         )
-        dismissedPhotos = (try? modelContext.fetch(descriptor)) ?? []
+        dismissedPhotos = modelContext.fetchOrLog(descriptor, "the trash")
     }
 
     /// Reads every dismissed photo's size off the main thread. Only on iOS 27,
@@ -84,7 +84,7 @@ final class DismissedPhotosViewModel {
         for photo in dismissedPhotos where selectedIdentifiers.contains(photo.assetIdentifier) {
             modelContext.delete(photo)
         }
-        try? modelContext.save()
+        modelContext.saveOrLog("the recovered photos")
         selectedIdentifiers.removeAll()
         loadDismissedPhotos()
     }
@@ -94,7 +94,7 @@ final class DismissedPhotosViewModel {
         for photo in dismissedPhotos {
             modelContext.delete(photo)
         }
-        try? modelContext.save()
+        modelContext.saveOrLog("the recovered photos")
         selectedIdentifiers.removeAll()
         loadDismissedPhotos()
     }
@@ -124,11 +124,7 @@ final class DismissedPhotosViewModel {
             for record in targets where !result.refused.contains(record.assetIdentifier) {
                 modelContext.delete(record)
             }
-            do {
-                try modelContext.save()
-            } catch {
-                print("culla: Failed to take deleted photos off the trash: \(error)")
-            }
+            modelContext.saveOrLog("the trash after deleting")
         }
 
         selectedIdentifiers.removeAll()

@@ -99,7 +99,6 @@ struct SwipeView: View {
     @State var isDeleting = false
     @State var deleteMessage: DeleteFeedback?
     @State var hasUndeletablePhotos = false
-    @AppStorage("totalDeletedPhotos") var totalDeletedPhotos = 0
     @AppStorage("totalSkippedPhotos") var totalSkippedPhotos = 0
     @AppStorage("totalFavouritedPhotos") private var totalFavouritedPhotos = 0
 

@@ -56,7 +56,7 @@ final class DuplicateSweepViewModel {
 
         // Photos already waiting in the trash don't need a second verdict —
         // and dismissing one again would create a duplicate trash record.
-        let dismissedRecords = (try? modelContext.fetch(FetchDescriptor<DismissedPhoto>())) ?? []
+        let dismissedRecords = modelContext.fetchOrLog(FetchDescriptor<DismissedPhoto>(), "the trash")
         let alreadyDismissed = Set(dismissedRecords.map(\.assetIdentifier))
 
         let matches = await scanner.findDuplicates(
@@ -208,16 +208,16 @@ final class DuplicateSweepViewModel {
     private func dismiss(identifier: String) {
         let dismissed = DismissedPhoto(assetIdentifier: identifier)
         modelContext.insert(dismissed)
-        try? modelContext.save()
+        modelContext.saveOrLog("a dismissed duplicate")
         markedIdentifiers.append(identifier)
     }
 
     private func removeDismissedRecord(identifier: String) {
         let predicate = #Predicate<DismissedPhoto> { $0.assetIdentifier == identifier }
         let descriptor = FetchDescriptor(predicate: predicate)
-        if let match = try? modelContext.fetch(descriptor).first {
+        if let match = modelContext.fetchOrLog(descriptor, "the trash").first {
             modelContext.delete(match)
-            try? modelContext.save()
+            modelContext.saveOrLog("an undone duplicate")
         }
     }
 

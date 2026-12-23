@@ -33,7 +33,11 @@ final class CalendarThumbnailCache {
     private nonisolated static let diskCacheDir: URL = {
         let caches = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first!
         let dir = caches.appendingPathComponent("CalendarThumbnails", isDirectory: true)
-        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        do {
+            try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        } catch {
+            print("culla: Couldn't create the thumbnail cache, it stays in memory only: \(error)")
+        }
         return dir
     }()
 

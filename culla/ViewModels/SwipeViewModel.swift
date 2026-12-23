@@ -123,8 +123,12 @@ final class SwipeViewModel {
     }
 
     private static func fetchDismissedCount(modelContext: ModelContext) -> Int {
-        let descriptor = FetchDescriptor<DismissedPhoto>()
-        return (try? modelContext.fetchCount(descriptor)) ?? 0
+        do {
+            return try modelContext.fetchCount(FetchDescriptor<DismissedPhoto>())
+        } catch {
+            print("culla: Couldn't count the trash: \(error)")
+            return 0
+        }
     }
 
     // MARK: - Initial Load
@@ -196,7 +200,7 @@ final class SwipeViewModel {
 
         let dismissed = DismissedPhoto(assetIdentifier: identifier)
         modelContext.insert(dismissed)
-        try? modelContext.save()
+        modelContext.saveOrLog("a dismissed photo")
 
         actionHistory.append(.dismissed(assetIdentifier: identifier, record: dismissed))
         #if DEBUG
@@ -259,22 +263,14 @@ final class SwipeViewModel {
             let previousSortedAt = imported.sortedAt
             imported.isImported = false
             imported.sortedAt = .now
-            saveContext()
+            modelContext.saveOrLog("a sort")
             return .confirmedImport(imported, previousSortedAt: previousSortedAt)
         }
 
         let sorted = SortedPhoto(assetIdentifier: identifier, gallery: gallery)
         modelContext.insert(sorted)
-        saveContext()
+        modelContext.saveOrLog("a sort")
         return .added(sorted)
-    }
-
-    private func saveContext() {
-        do {
-            try modelContext.save()
-        } catch {
-            print("culla: Failed to save a sort: \(error)")
-        }
     }
 
     // MARK: - Undo
@@ -287,7 +283,7 @@ final class SwipeViewModel {
         switch action {
         case .dismissed(let identifier, let record):
             modelContext.delete(record)
-            try? modelContext.save()
+            modelContext.saveOrLog("an undone dismissal")
             dismissedCount = max(dismissedCount - 1, 0)
             sessionDismissedCount = max(sessionDismissedCount - 1, 0)
             pushBackToFront(identifier: identifier)
@@ -296,11 +292,11 @@ final class SwipeViewModel {
             switch change {
             case .added(let record):
                 modelContext.delete(record)
-                saveContext()
+                modelContext.saveOrLog("a sort")
             case .confirmedImport(let record, let previousSortedAt):
                 record.isImported = true
                 record.sortedAt = previousSortedAt
-                saveContext()
+                modelContext.saveOrLog("a sort")
             case .unchanged:
                 break
             }
@@ -319,10 +315,8 @@ final class SwipeViewModel {
     /// Nothing is deleted if the user denied it or there was nothing to delete.
     @MainActor
     func batchDeleteDismissed() async -> PhotoLibraryService.DeletionResult {
-        let descriptor = FetchDescriptor<DismissedPhoto>()
-        guard let dismissed = try? modelContext.fetch(descriptor), !dismissed.isEmpty else {
-            return .init()
-        }
+        let dismissed = modelContext.fetchOrLog(FetchDescriptor<DismissedPhoto>(), "the trash")
+        guard !dismissed.isEmpty else { return .init() }
 
         let identifiers = dismissed.map(\.assetIdentifier)
         let result = await photoService.deletePhotos(identifiers: identifiers)
@@ -332,7 +326,7 @@ final class SwipeViewModel {
             for record in dismissed where !result.refused.contains(record.assetIdentifier) {
                 modelContext.delete(record)
             }
-            try? modelContext.save()
+            modelContext.saveOrLog("the trash after deleting")
             // Counted again, not set to 0: more photos may have been
             // dismissed while iOS was getting ready to ask.
             dismissedCount = Self.fetchDismissedCount(modelContext: modelContext)
@@ -487,15 +481,12 @@ final class SwipeViewModel {
             let sortedDescriptor = FetchDescriptor<SortedPhoto>(
                 predicate: #Predicate<SortedPhoto> { !$0.isImported }
             )
-            if let sorted = try? modelContext.fetch(sortedDescriptor) {
-                excluded.formUnion(sorted.map(\.assetIdentifier))
-            }
+            let sorted = modelContext.fetchOrLog(sortedDescriptor, "the sorted photos")
+            excluded.formUnion(sorted.map(\.assetIdentifier))
         }
 
-        let dismissedDescriptor = FetchDescriptor<DismissedPhoto>()
-        if let dismissed = try? modelContext.fetch(dismissedDescriptor) {
-            excluded.formUnion(dismissed.map(\.assetIdentifier))
-        }
+        let dismissed = modelContext.fetchOrLog(FetchDescriptor<DismissedPhoto>(), "the trash")
+        excluded.formUnion(dismissed.map(\.assetIdentifier))
 
         return excluded
     }

@@ -265,7 +265,7 @@ struct InsightsView: View {
         // Use a fresh context to read directly from the persistent store,
         // bypassing any stale state in the shared main context.
         let ctx = ModelContext(modelContext.container)
-        allDailyStats = (try? ctx.fetch(FetchDescriptor<DailyStats>())) ?? []
+        allDailyStats = ctx.fetchOrLog(FetchDescriptor<DailyStats>(), "the daily stats")
     }
 
     // MARK: - Components

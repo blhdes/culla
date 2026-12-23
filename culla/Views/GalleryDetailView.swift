@@ -176,7 +176,7 @@ struct GalleryDetailView: View {
                     ForEach(Array(Color.neonHexes.enumerated()), id: \.offset) { index, hex in
                         Button {
                             gallery.colorHex = hex
-                            try? modelContext.save()
+                            modelContext.saveOrLog("the gallery's color")
                             withAnimation(.easeInOut(duration: 0.2)) {
                                 showColorPicker = false
                             }
@@ -202,7 +202,7 @@ struct GalleryDetailView: View {
                         get: { gallery.color },
                         set: { newColor in
                             gallery.colorHex = newColor.hexString
-                            try? modelContext.save()
+                            modelContext.saveOrLog("the gallery's color")
                             withAnimation(.easeInOut(duration: 0.2)) {
                                 showColorPicker = false
                             }
@@ -235,11 +235,7 @@ struct GalleryDetailView: View {
             let newIDs = albumIdentifiers.filter { !existingIDs.contains($0) }
             if !newIDs.isEmpty {
                 gallery.addImported(newIDs, in: modelContext)
-                do {
-                    try modelContext.save()
-                } catch {
-                    print("culla: Failed to save the photos found in the gallery's album: \(error)")
-                }
+                modelContext.saveOrLog("the photos found in the gallery's album")
             }
         }
 

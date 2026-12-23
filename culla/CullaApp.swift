@@ -77,10 +77,13 @@ private struct SplashGate: View {
     @State private var tourStartTask: Task<Void, Never>?
     @State private var paywallDismissible = true
     @State private var sidebarGalleryIDs: Set<UUID> = {
-        guard let data = UserDefaults.standard.data(forKey: "sidebarGalleryIDs"),
-              let ids = try? JSONDecoder().decode(Set<UUID>.self, from: data)
-        else { return [] }
-        return ids
+        guard let data = UserDefaults.standard.data(forKey: "sidebarGalleryIDs") else { return [] }
+        do {
+            return try JSONDecoder().decode(Set<UUID>.self, from: data)
+        } catch {
+            print("culla: Couldn't read which galleries are on for swiping: \(error)")
+            return []
+        }
     }()
 
     @Environment(SubscriptionManager.self) private var subscriptions
@@ -161,8 +164,10 @@ private struct SplashGate: View {
             }
         }
         .onChange(of: sidebarGalleryIDs) { _, newValue in
-            if let data = try? JSONEncoder().encode(newValue) {
-                UserDefaults.standard.set(data, forKey: "sidebarGalleryIDs")
+            do {
+                UserDefaults.standard.set(try JSONEncoder().encode(newValue), forKey: "sidebarGalleryIDs")
+            } catch {
+                print("culla: Couldn't save which galleries are on for swiping: \(error)")
             }
         }
     }

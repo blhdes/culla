@@ -1,3 +1,4 @@
+import SwiftData
 import SwiftUI
 
 struct DeleteFeedbackOverlay: View {
@@ -56,6 +57,14 @@ struct DeleteFeedbackModifier: ViewModifier {
 struct DeleteFeedback: Equatable {
     let sessionCount: Int
     let totalCount: Int
+
+    /// Adds the photos just deleted to Insights, and says so on screen.
+    /// Nil when none were (the user tapped "Don't Allow", for instance).
+    init?(recording count: Int, in context: ModelContext) {
+        guard count > 0 else { return nil }
+        sessionCount = count
+        totalCount = DailyStats.recordDeleted(count, in: context)
+    }
 }
 
 extension View {

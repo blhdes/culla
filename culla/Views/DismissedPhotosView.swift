@@ -9,7 +9,6 @@ struct DismissedPhotosView: View {
     @State private var viewModel: DismissedPhotosViewModel?
     @State private var deleteMessage: DeleteFeedback?
     @State private var hasUndeletablePhotos = false
-    @AppStorage("totalDeletedPhotos") private var totalDeletedPhotos = 0
     @State private var previewIdentifier: String?
     @Namespace private var heroNamespace
 
@@ -206,12 +205,8 @@ struct DismissedPhotosView: View {
 
     private func showDeleteFeedback(_ result: PhotoLibraryService.DeletionResult) {
         hasUndeletablePhotos = !result.refused.isEmpty
-        let count = result.deletedCount
-        guard count > 0 else { return }
-        totalDeletedPhotos += count
-        DailyStats.upsert(in: modelContext, deletedDelta: count)
         // The .deleteFeedback modifier hides this again by itself.
-        deleteMessage = DeleteFeedback(sessionCount: count, totalCount: totalDeletedPhotos)
+        deleteMessage = DeleteFeedback(recording: result.deletedCount, in: modelContext)
     }
 }
 

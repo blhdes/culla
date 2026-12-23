@@ -33,7 +33,7 @@ final class DailyStats {
         // independent of any pending state on the caller's context.
         let ctx = ModelContext(context.container)
 
-        let all = (try? ctx.fetch(FetchDescriptor<DailyStats>())) ?? []
+        let all = ctx.fetchOrLog(FetchDescriptor<DailyStats>(), "the daily stats")
         let existing = all.filter { calendar.isDate($0.date, inSameDayAs: today) }
 
         let oldSkipped    = existing.reduce(0) { $0 + $1.skipped }
@@ -51,6 +51,17 @@ final class DailyStats {
             favourited: max(0, oldFavourited + favouritedDelta)
         ))
 
-        try? ctx.save()
+        ctx.saveOrLog("the daily stats")
+    }
+
+    /// Adds deleted photos to today's record and to the all-time total shown in
+    /// Insights (`@AppStorage("totalDeletedPhotos")`). Returns the new total.
+    @discardableResult
+    static func recordDeleted(_ count: Int, in context: ModelContext) -> Int {
+        upsert(in: context, deletedDelta: count)
+        let key = "totalDeletedPhotos"
+        let total = UserDefaults.standard.integer(forKey: key) + count
+        UserDefaults.standard.set(total, forKey: key)
+        return total
     }
 }
