@@ -61,6 +61,7 @@ struct AlbumImportCell: View {
             }
         }
         .buttonStyle(.plain)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
         .contentShape(Rectangle())
         .animation(.snappy(duration: 0.22), value: isSelected)
         .animation(.snappy, value: importState)

@@ -53,6 +53,11 @@ struct PhotoGridPickerView: View {
                             GridThumbnailCell(assetID: item.id, videoDuration: item.videoDuration)
                                 .id(item.id)
                                 .onTapGesture { pick(item) }
+                                .accessibilityElement(children: .ignore)
+                                .accessibilityLabel(VoiceOver.describe(
+                                    date: item.creationDate, videoDuration: item.videoDuration
+                                ))
+                                .voiceOverButton { pick(item) }
                         }
                     }
                     .padding(.horizontal, 2)

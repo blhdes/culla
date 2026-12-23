@@ -96,5 +96,7 @@ struct HomeActionButtons: View {
                 .font(.title2)
                 .foregroundStyle(focusDuration != nil ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
         }
+        .accessibilityLabel("Timer")
+        .accessibilityValue(focusDuration.map { String(localized: "\(Int($0) / 60) min") } ?? String(localized: "No Timer"))
     }
 }

@@ -31,6 +31,8 @@ struct GalleriesRow: View {
                     selectionCircle
                 }
                 .buttonStyle(.plain)
+                .accessibilityLabel("Use \(gallery.name) for swiping")
+                .accessibilityAddTraits(isActive ? .isSelected : [])
             }
 
             // When the row is active, the glass picks up the tint colour —
@@ -59,6 +61,7 @@ struct GalleriesRow: View {
                 .font(.system(.subheadline, design: .rounded).weight(.medium))
                 .monospacedDigit()
                 .foregroundStyle(isActive ? labelColor.opacity(0.7) : .secondary)
+                .accessibilityLabel("\(gallery.sortedPhotos.count) photos")
         }
         .padding(.vertical, 14)
         .padding(.horizontal, 16)

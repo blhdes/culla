@@ -50,6 +50,7 @@ struct DuplicateSweepView: View {
                     .padding(10)
                     .background(.ultraThinMaterial, in: Circle())
             }
+            .accessibilityLabel("Close")
             .padding(.leading, 16)
             .padding(.top, 8)
         }
@@ -198,6 +199,11 @@ struct DuplicateSweepView: View {
             }
             .padding(.bottom, 32)
         }
+        // The photos change by themselves, so say where we are.
+        .onChange(of: viewModel.currentIndex) { _, index in
+            guard viewModel.phase == .comparing else { return }
+            VoiceOver.announce(String(localized: "\(index) of \(viewModel.totalDuplicatesFound) duplicates"))
+        }
     }
 
     @ViewBuilder
@@ -225,6 +231,7 @@ struct DuplicateSweepView: View {
                             Image(systemName: "checkmark.circle.fill")
                                 .font(.system(size: 40))
                                 .foregroundStyle(.white)
+                                .accessibilityHidden(true)
                         }
                         .transition(.opacity)
                 } else if isDismissed {
@@ -253,6 +260,10 @@ struct DuplicateSweepView: View {
             }
         }
         .padding(.horizontal, 4)
+        // Reads "Original, 18:04:12".
+        .voiceOverButton(isSelected: isKept, action: action)
+        .accessibilityHint("Keeps this photo and marks the other one for deletion")
+        .accessibilityAction(named: "View full screen", onPreview)
     }
 
     // MARK: - Done
@@ -403,6 +414,8 @@ private struct DuplicatePhotoView: View {
                 Color.clear
             }
         }
+        // The card around it has the label.
+        .accessibilityHidden(true)
         .animation(.easeOut(duration: 0.35), value: loader.image != nil)
         .task { await loader.load() }
     }

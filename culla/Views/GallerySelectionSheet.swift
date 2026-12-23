@@ -229,6 +229,7 @@ struct GallerySelectionSheet: View {
                     .font(.system(.caption, design: .rounded).weight(.medium))
                     .monospacedDigit()
                     .foregroundStyle(isSelected ? labelColor.opacity(0.7) : .secondary)
+                    .accessibilityLabel("\(gallery.sortedPhotos.count) photos")
 
                 // Multi-select idiom: empty circle ↔ filled check, swapping with
                 // a bounce so toggling feels landed. The check picks up the tint
@@ -243,6 +244,7 @@ struct GallerySelectionSheet: View {
                     .font(.title3)
                     .contentTransition(.symbolEffect(.replace))
                     .symbolEffect(.bounce, value: isSelected)
+                    .accessibilityHidden(true)
             }
             .padding(.vertical, 14)
             .padding(.horizontal, 16)
@@ -257,6 +259,7 @@ struct GallerySelectionSheet: View {
             .contentShape(shape)
         }
         .buttonStyle(.plain)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
         .listRowBackground(Color.clear)
         .listRowSeparator(.hidden)
         .listRowInsets(EdgeInsets(top: 5, leading: 16, bottom: 5, trailing: 16))

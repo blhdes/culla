@@ -69,6 +69,7 @@ struct DismissedPhotosView: View {
                                             .foregroundStyle(isSelected ? .white : .white.opacity(0.7))
                                             .shadow(radius: 2)
                                             .padding(6)
+                                            .accessibilityHidden(true)
                                     }
                                     .overlay {
                                         if isSelected {
@@ -81,7 +82,13 @@ struct DismissedPhotosView: View {
                                     .onLongPressGesture {
                                         previewIdentifier = photo.assetIdentifier
                                     }
-                                    .deviceTestElement("trash.photo")
+                                    .voiceOverButton(isSelected: isSelected) {
+                                        viewModel.toggleSelection(photo.assetIdentifier)
+                                    }
+                                    .accessibilityAction(named: "View full screen") {
+                                        previewIdentifier = photo.assetIdentifier
+                                    }
+                                    .accessibilityIdentifier("trash.photo")
                                     .matchedTransitionSource(id: photo.assetIdentifier, in: heroNamespace)
                                     .id(photo.assetIdentifier)
                                 }

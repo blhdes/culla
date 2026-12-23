@@ -61,6 +61,7 @@ extension SwipeView {
                     .padding(10)
                     .background(.ultraThinMaterial, in: Circle())
             }
+            .accessibilityLabel(videoPlayer.isMuted ? "Turn sound on" : "Turn sound off")
             .padding(.trailing, 16)
             .padding(.top, 8)
             .opacity(chromeOpacity)
@@ -143,6 +144,7 @@ extension SwipeView {
     func showToast(_ message: String) {
         toastTask?.cancel()
         toastMessage = message
+        VoiceOver.announce(message)
         toastTask = Task {
             try? await Task.sleep(for: .seconds(1.2))
             guard !Task.isCancelled else { return }

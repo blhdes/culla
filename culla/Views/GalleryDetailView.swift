@@ -61,6 +61,7 @@ struct GalleryDetailView: View {
                                     .onLongPressGesture {
                                         previewIdentifier = identifier
                                     }
+                                    .voiceOverButton { previewIdentifier = identifier }
                                 }
                             }
                         }
@@ -85,6 +86,7 @@ struct GalleryDetailView: View {
                 } label: {
                     Image(systemName: "trash")
                 }
+                .accessibilityLabel("Delete gallery")
                 // On the button, not the screen, so the question opens beside it.
                 .deleteGalleryConfirmation(
                     name: gallery.name,
@@ -158,10 +160,12 @@ struct GalleryDetailView: View {
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(.tertiary)
                     .contentTransition(.symbolEffect(.replace))
+                    .accessibilityHidden(true)
             }
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .accessibilityHint("Changes the gallery's color")
 
         if showColorPicker {
             VStack(spacing: 12) {
@@ -169,7 +173,7 @@ struct GalleryDetailView: View {
                     columns: Array(repeating: GridItem(.flexible()), count: 9),
                     spacing: 10
                 ) {
-                    ForEach(Array(Color.neonHexes.enumerated()), id: \.offset) { _, hex in
+                    ForEach(Array(Color.neonHexes.enumerated()), id: \.offset) { index, hex in
                         Button {
                             gallery.colorHex = hex
                             try? modelContext.save()
@@ -187,6 +191,8 @@ struct GalleryDetailView: View {
                                 }
                                 .shadow(color: gallery.colorHex == hex ? Color.adaptiveNeon(hex: hex).opacity(0.5) : .clear, radius: 5)
                         }
+                        .accessibilityLabel("Color \(index + 1)")
+                        .accessibilityAddTraits(gallery.colorHex == hex ? .isSelected : [])
                     }
                 }
 
@@ -260,6 +266,7 @@ struct PhotoThumbnailView: View {
 
     @State private var loader: PhotoImageLoader
     @State private var videoDuration: TimeInterval?
+    @State private var creationDate: Date?
 
     /// Standard thumbnail size for a 3-column grid.
     static let gridSize: CGSize = {
@@ -312,9 +319,12 @@ struct PhotoThumbnailView: View {
             }
             .clipped()
             .contentShape(Rectangle())
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(VoiceOver.describe(date: creationDate, videoDuration: videoDuration))
             .task {
-                if let info = photoService.assetInfo(for: assetIdentifier), info.isVideo {
-                    videoDuration = info.duration
+                if let info = photoService.assetInfo(for: assetIdentifier) {
+                    creationDate = info.creationDate
+                    if info.isVideo { videoDuration = info.duration }
                 }
                 await loader.load()
             }

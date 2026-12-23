@@ -34,6 +34,7 @@ struct HomeCalendarSheet: View {
                     } label: {
                         Image(systemName: "photo.on.rectangle")
                     }
+                    .accessibilityLabel("Pick a Photo")
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Done") { onDone() }

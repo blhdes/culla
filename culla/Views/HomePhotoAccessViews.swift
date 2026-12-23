@@ -82,6 +82,7 @@ struct HomeLimitedAccessBanner: View {
                     .padding(6)
             }
             .buttonStyle(.plain)
+            .accessibilityLabel("Close")
         }
         .padding(12)
         .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 12))

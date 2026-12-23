@@ -34,6 +34,7 @@ struct PhotoPreviewOverlay: View {
                 Image(uiImage: image)
                     .resizable()
                     .aspectRatio(contentMode: .fit)
+                    .accessibilityLabel("Photo")
             } else if loader.loadAttempted && !loader.isLoading {
                 Image(systemName: "photo")
                     .font(.largeTitle)
@@ -55,6 +56,7 @@ struct PhotoPreviewOverlay: View {
                             .padding(10)
                             .background(.ultraThinMaterial, in: Circle())
                     }
+                    .accessibilityLabel(videoPlayer.isMuted ? "Turn sound on" : "Turn sound off")
                 }
                 Button {
                     onDismiss()
@@ -65,6 +67,7 @@ struct PhotoPreviewOverlay: View {
                         .padding(10)
                         .background(.ultraThinMaterial, in: Circle())
                 }
+                .accessibilityLabel("Close")
             }
             .padding(.trailing, 16)
             .padding(.top, 8)
@@ -78,5 +81,6 @@ struct PhotoPreviewOverlay: View {
             await poster
         }
         .onDisappear { videoPlayer.teardown() }
+        .accessibilityAction(.escape, onDismiss)
     }
 }

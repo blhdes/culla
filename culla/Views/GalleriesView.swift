@@ -114,6 +114,7 @@ struct GalleriesView: View {
                             } label: {
                                 Image(systemName: "trash")
                             }
+                            .accessibilityLabel("Delete gallery")
                             .tint(.red)
                         }
                         // On the row, not the list, so the question opens beside it.
@@ -182,6 +183,7 @@ struct GalleriesView: View {
                 } label: {
                     Image(systemName: "plus")
                 }
+                .accessibilityLabel("New Gallery")
             }
         }
         .sheet(isPresented: $showAlbumImport) {

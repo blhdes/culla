@@ -42,11 +42,18 @@ final class CalendarDayCell: UICollectionViewCell {
     func configure(day: DayInfo?, isSelected: Bool, photoCount: Int, thumbnailIDs: [String], monochrome: Bool) {
         mosaicView.reset()
 
+        isAccessibilityElement = day != nil
         guard let day else {
             contentView.alpha = 0
             return
         }
         contentView.alpha = 1
+
+        accessibilityLabel = day.id.formatted(date: .complete, time: .omitted)
+        accessibilityValue = photoCount > 0 ? String(localized: "\(photoCount) photos") : nil
+        accessibilityTraits = .button
+        if isSelected { accessibilityTraits.insert(.selected) }
+        if !day.isEnabled { accessibilityTraits.insert(.notEnabled) }
 
         numberLabel.text = "\(day.dayNumber)"
         numberLabel.font = day.isToday
@@ -87,6 +94,7 @@ final class CalendarHeaderView: UICollectionReusableView {
     override init(frame: CGRect) {
         super.init(frame: frame)
         titleLabel.font = .systemFont(ofSize: 17, weight: .semibold)
+        titleLabel.accessibilityTraits = .header
         addSubview(titleLabel)
         titleLabel.translatesAutoresizingMaskIntoConstraints = false
         NSLayoutConstraint.activate([
@@ -109,11 +117,9 @@ private final class MosaicView: UIView {
     private var loadTasks: [Task<Void, Never>] = []
     private let overflowLabel: UILabel = {
         let l = UILabel()
-        l.font = .systemFont(ofSize: 7, weight: .bold)
         l.textColor = .white
         l.textAlignment = .center
         l.backgroundColor = UIColor.black.withAlphaComponent(0.6)
-        l.layer.cornerRadius = 6
         l.clipsToBounds = true
         l.isHidden = true
         return l
@@ -139,6 +145,11 @@ private final class MosaicView: UIView {
         backgroundColor = .clear
     }
 
+    /// 1 at the normal text size, up to 1.5 for people who enlarge the text.
+    private var badgeScale: CGFloat {
+        min(max(UIFontMetrics(forTextStyle: .caption2).scaledValue(for: 1), 1), 1.5)
+    }
+
     func configure(thumbnailIDs: [String], photoCount: Int, monochrome: Bool) {
         let count = min(thumbnailIDs.count, 4)
         guard count > 0 else { return }
@@ -156,6 +167,8 @@ private final class MosaicView: UIView {
         }
 
         if photoCount > 4 {
+            overflowLabel.font = .systemFont(ofSize: 7 * badgeScale, weight: .bold)
+            overflowLabel.layer.cornerRadius = 6 * badgeScale
             overflowLabel.text = "+\(photoCount - 4)"
             overflowLabel.isHidden = false
         }
@@ -204,7 +217,7 @@ private final class MosaicView: UIView {
             imageViews[3].frame = CGRect(x: hw + gap, y: hh + gap, width: w - hw - gap, height: h - hh - gap)
         }
 
-        let badgeSize = CGSize(width: 26, height: 14)
+        let badgeSize = CGSize(width: 26 * badgeScale, height: 14 * badgeScale)
         overflowLabel.frame = CGRect(
             x: w - badgeSize.width - 2,
             y: h - badgeSize.height - 2,

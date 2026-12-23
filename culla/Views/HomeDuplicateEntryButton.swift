@@ -38,6 +38,8 @@ struct HomeDuplicateEntryButton: View {
             }
         }
         .buttonStyle(.plain)
+        .accessibilityLabel("Sweep")
+        .accessibilityValue(Text(verbatim: subscriptions.isPro ? "" : "Pro"))
     }
 }
 

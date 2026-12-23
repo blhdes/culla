@@ -65,6 +65,8 @@ struct DatePickerView: View {
 
     @Query(filter: #Predicate<SortedPhoto> { !$0.isImported }) private var sortedPhotos: [SortedPhoto]
     @Query private var dismissedPhotos: [DismissedPhoto]
+    /// 8 pt at the normal text size, bigger for people who enlarge the text.
+    @ScaledMetric(relativeTo: .caption2) private var trashBadgeSize: CGFloat = 8
 
     var body: some View {
         VStack(spacing: 28) {
@@ -192,6 +194,7 @@ struct DatePickerView: View {
                 isPaused: isCoveredBySheet,
                 isSharpened: selectedMode == .duplicates
             )
+            .accessibilityHidden(true)
         }
         .animation(.easeInOut(duration: 0.25), value: selectedMode)
         .animation(.easeIn(duration: 0.2), value: earliestDate != nil)
@@ -213,6 +216,7 @@ struct DatePickerView: View {
                 } label: {
                     Image(systemName: "gear")
                 }
+                .accessibilityLabel("Settings")
                 .accessibilityIdentifier("home.settings")
             }
             ToolbarItem(placement: .topBarTrailing) {
@@ -247,7 +251,7 @@ struct DatePickerView: View {
                         Image(systemName: "trash")
                             .overlay(alignment: .topTrailing) {
                                 Text("\(dismissedPhotos.count)")
-                                    .font(.system(size: 8, weight: .bold))
+                                    .font(.system(size: min(max(trashBadgeSize, 8), 13), weight: .bold))
                                     .foregroundStyle(.white)
                                     .padding(3)
                                     .background(.red, in: Circle())
@@ -255,6 +259,8 @@ struct DatePickerView: View {
                             }
                     }
                     .buttonStyle(.plain)
+                    .accessibilityLabel("Dismissed Photos")
+                    .accessibilityValue("\(dismissedPhotos.count) photos")
                     .accessibilityIdentifier("home.trash")
                 }
             }

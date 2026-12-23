@@ -29,6 +29,7 @@ struct HomeAlbumFilterButton: View {
                         Image(systemName: "xmark.circle.fill")
                             .foregroundStyle(.secondary)
                     }
+                    .accessibilityLabel("All Photos")
                     .accessibilityIdentifier("home.albumClear")
                 } else {
                     Text("All Photos")
@@ -43,6 +44,12 @@ struct HomeAlbumFilterButton: View {
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("home.albumFilter")
+        // VoiceOver reads the row as one button and can't reach the ✕ inside it.
+        .accessibilityActions {
+            if selectedAlbum != nil {
+                Button("All Photos", action: onClear)
+            }
+        }
         .padding(.horizontal)
     }
 }

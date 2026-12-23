@@ -123,12 +123,13 @@ extension SwipeView {
 
     /// The photo's date, so VoiceOver says which photo the actions act on.
     func photoAccessibilityLabel(viewModel: SwipeViewModel) -> Text {
-        guard let date = viewModel.currentPhotoDate else { return Text(verbatim: "") }
+        guard let date = viewModel.currentPhotoDate else { return Text("Photo") }
         return Text(date, format: .dateTime.month(.wide).day().year())
     }
 
     /// VoiceOver actions on the card: one "Add to …" per panel gallery, then
-    /// Dismiss, Favourite, Skip and Share. Each runs the same path as its
+    /// Dismiss, Favourite, Skip and Share, and Undo when there's something to
+    /// undo (its button hides again too soon to reach it). Each runs the same path as its
     /// gesture, daily limit included.
     func sortActions(viewModel: SwipeViewModel) -> [CardSortAction] {
         var actions = sidebarGalleries.map { gallery in
@@ -151,6 +152,11 @@ extension SwipeView {
         actions.append(CardSortAction(id: "share", name: String(localized: "Share")) {
             perform(.share, viewModel: viewModel)
         })
+        if !viewModel.actionHistory.isEmpty {
+            actions.append(CardSortAction(id: "undo", name: String(localized: "Undo")) {
+                performUndo(viewModel: viewModel)
+            })
+        }
         return actions
     }
 }

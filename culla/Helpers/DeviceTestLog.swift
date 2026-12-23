@@ -60,21 +60,3 @@ nonisolated enum DeviceTestLog {
     }
 }
 #endif
-
-import SwiftUI
-
-extension View {
-    /// Lets the device test tap a view that isn't an accessibility element
-    /// of its own (a grid photo). Debug builds make it a button for the test;
-    /// Release keeps VoiceOver exactly as it was and only adds the
-    /// identifier, which VoiceOver never reads.
-    func deviceTestElement(_ identifier: String) -> some View {
-        #if DEBUG
-        accessibilityElement(children: .ignore)
-            .accessibilityAddTraits(.isButton)
-            .accessibilityIdentifier(identifier)
-        #else
-        accessibilityIdentifier(identifier)
-        #endif
-    }
-}

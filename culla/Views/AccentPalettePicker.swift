@@ -78,12 +78,16 @@ struct AccentPalettePicker: View {
             .shadow(color: isSelected ? color.opacity(0.5) : .clear, radius: 6)
             .frame(maxWidth: .infinity)
             .contentShape(Circle())
-            .onTapGesture {
-                withAnimation(.snappy(duration: 0.22)) {
-                    selectedIndex = index
-                }
-                customAccentHex = hex
-            }
+            .onTapGesture { select(index: index, hex: hex) }
             .animation(.snappy(duration: 0.22), value: isSelected)
+            .accessibilityLabel("Color \(index + 1)")
+            .voiceOverButton(isSelected: isSelected) { select(index: index, hex: hex) }
+    }
+
+    private func select(index: Int, hex: String) {
+        withAnimation(.snappy(duration: 0.22)) {
+            selectedIndex = index
+        }
+        customAccentHex = hex
     }
 }

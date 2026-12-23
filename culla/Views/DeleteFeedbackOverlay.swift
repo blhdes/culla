@@ -44,7 +44,8 @@ struct DeleteFeedbackModifier: ViewModifier {
             // its full 2.5 seconds instead of being cut short by the first
             // one's timer.
             .task(id: feedback) {
-                guard feedback != nil else { return }
+                guard let count = feedback?.sessionCount else { return }
+                VoiceOver.announce(String(localized: "\(count) photos deleted"))
                 try? await Task.sleep(for: .seconds(2.5))
                 guard !Task.isCancelled else { return }
                 feedback = nil
