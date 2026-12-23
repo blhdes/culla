@@ -62,14 +62,33 @@ extension PhotoLibraryService {
         }
     }
 
+    /// How adding a photo to an album went.
+    enum AlbumAddResult {
+        case added
+        /// It was in the album before, so undo must leave it there.
+        case alreadyThere
+        case failed
+    }
+
     /// Adds a photo to an iPhone Photos album.
-    func addPhoto(assetIdentifier: String, toAlbum albumIdentifier: String) async {
+    func addPhoto(assetIdentifier: String, toAlbum albumIdentifier: String) async -> AlbumAddResult {
         guard let asset = PHAsset.fetchAssets(
             withLocalIdentifiers: [assetIdentifier], options: nil
         ).firstObject,
-              let album = PHAssetCollection.fetchAssetCollections(
-            withLocalIdentifiers: [albumIdentifier], options: nil
-        ).firstObject else { return }
+              let album = Self.album(withIdentifier: albumIdentifier),
+              album.canPerform(.addContent) else {
+            print("culla: Can't add the photo: it or the album is gone, or the album is read-only")
+            return .failed
+        }
+
+        var isAlreadyThere = false
+        PHAssetCollection.fetchAssetCollectionsContaining(asset, with: .album, options: nil)
+            .enumerateObjects { collection, _, stop in
+                guard collection.localIdentifier == albumIdentifier else { return }
+                isAlreadyThere = true
+                stop.pointee = true
+            }
+        if isAlreadyThere { return .alreadyThere }
 
         do {
             try await PHPhotoLibrary.shared().performChanges {
@@ -77,8 +96,10 @@ extension PhotoLibraryService {
                 request.addAssets([asset] as NSFastEnumeration)
             }
             invalidateCalendarDataCache()
+            return .added
         } catch {
             print("culla: Failed to add photo to album: \(Self.describe(error))")
+            return .failed
         }
     }
 
@@ -101,13 +122,18 @@ extension PhotoLibraryService {
     }
 
     /// Removes a photo from an iPhone Photos album (does NOT delete the photo itself).
-    func removePhoto(assetIdentifier: String, fromAlbum albumIdentifier: String) async {
+    /// Returns whether it was removed: iOS fills some albums itself (Screenshots,
+    /// Selfies…) and doesn't let anyone take photos out of them.
+    @discardableResult
+    func removePhoto(assetIdentifier: String, fromAlbum albumIdentifier: String) async -> Bool {
         guard let asset = PHAsset.fetchAssets(
             withLocalIdentifiers: [assetIdentifier], options: nil
         ).firstObject,
-              let album = PHAssetCollection.fetchAssetCollections(
-            withLocalIdentifiers: [albumIdentifier], options: nil
-        ).firstObject else { return }
+              let album = Self.album(withIdentifier: albumIdentifier),
+              album.canPerform(.removeContent) else {
+            print("culla: Can't take the photo out: it or the album is gone, or the album is read-only")
+            return false
+        }
 
         do {
             try await PHPhotoLibrary.shared().performChanges {
@@ -115,8 +141,10 @@ extension PhotoLibraryService {
                 request.removeAssets([asset] as NSFastEnumeration)
             }
             invalidateCalendarDataCache()
+            return true
         } catch {
             print("culla: Failed to remove photo from album: \(Self.describe(error))")
+            return false
         }
     }
 

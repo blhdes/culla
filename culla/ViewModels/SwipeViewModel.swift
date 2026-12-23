@@ -41,7 +41,6 @@ final class SwipeViewModel {
     private let modelContext: ModelContext
     private let startDate: Date
     private let albumIdentifier: String?
-    private let sortMode: SortMode
     private let isOnThisDay: Bool
 
     // MARK: - Queue
@@ -78,14 +77,12 @@ final class SwipeViewModel {
 
     // MARK: - Album Sync
 
-    /// The most recent iPhone-album write. Each new write waits for the one
-    /// before it, so a sort and its undo always reach Photos in the order the
-    /// user made them — even when undo is tapped before the sort has finished.
-    private var albumSyncTask: Task<Void, Never>?
+    /// Carries each sort and its undo over to the iPhone albums.
+    private let albumSync: SortAlbumSync
 
     /// The real iPhone album that photos are moved out of — nil when sorting
     /// copies, or when the source is a virtual album with nothing to remove from.
-    private var moveSourceAlbum: String? {
+    private static func moveSourceAlbum(_ albumIdentifier: String?, sortMode: SortMode) -> String? {
         guard sortMode == .move,
               let albumIdentifier,
               !PhoneAlbum.isVirtual(albumIdentifier) else { return nil }
@@ -116,8 +113,12 @@ final class SwipeViewModel {
         self.modelContext = modelContext
         self.startDate = startDate
         self.albumIdentifier = albumIdentifier
-        self.sortMode = sortMode
         self.isOnThisDay = isOnThisDay
+        self.albumSync = SortAlbumSync(
+            photoService: photoService,
+            modelContext: modelContext,
+            sourceAlbum: Self.moveSourceAlbum(albumIdentifier, sortMode: sortMode)
+        )
         self.dismissedCount = Self.fetchDismissedCount(modelContext: modelContext)
     }
 
@@ -228,8 +229,10 @@ final class SwipeViewModel {
         guard let identifier = currentIdentifier else { return nil }
 
         let change = recordSort(of: identifier, into: gallery)
+        // Reaches the iPhone albums in the background, without holding the next card.
+        let albumWork = albumSync.sort(identifier, into: gallery, isNew: change.isNew)
 
-        actionHistory.append(.sorted(assetIdentifier: identifier, gallery: gallery, change: change))
+        actionHistory.append(.sorted(assetIdentifier: identifier, change: change, albumWork: albumWork))
         #if DEBUG
         PhotoQualitySpike.shared.record(.sorted, for: identifier)
         GallerySuggestionSpike.shared.record(.sorted(gallery.id), for: identifier)
@@ -237,21 +240,6 @@ final class SwipeViewModel {
         sessionSortedCount += 1
         sessionGalleries.insert(gallery.id)
         advance()
-
-        // Sync to iPhone Photos album (background, non-blocking)
-        enqueueAlbumSync { [self] in
-            if case .added = change,
-               let albumID = await GalleryAlbumLinker.shared.albumIdentifier(
-                   for: gallery, in: modelContext, newPhoto: identifier
-               ) {
-                await photoService.addPhoto(assetIdentifier: identifier, toAlbum: albumID)
-            }
-
-            // If moving (not copying), remove from source album
-            if let sourceAlbum = moveSourceAlbum {
-                await photoService.removePhoto(assetIdentifier: identifier, fromAlbum: sourceAlbum)
-            }
-        }
         return change
     }
 
@@ -304,7 +292,7 @@ final class SwipeViewModel {
             sessionDismissedCount = max(sessionDismissedCount - 1, 0)
             pushBackToFront(identifier: identifier)
 
-        case .sorted(let identifier, let gallery, let change):
+        case .sorted(let identifier, let change, let albumWork):
             switch change {
             case .added(let record):
                 modelContext.delete(record)
@@ -318,19 +306,7 @@ final class SwipeViewModel {
             }
             sessionSortedCount = max(sessionSortedCount - 1, 0)
             pushBackToFront(identifier: identifier)
-            enqueueAlbumSync { [self] in
-                // Only a new sort added the photo to the album; otherwise it was
-                // already there and must stay. Read the album ID here, not before
-                // queueing: on a gallery's first sort the album may still be being
-                // created when undo is tapped, and it only gets its ID once that finishes.
-                if case .added = change, let albumID = gallery.albumIdentifier {
-                    await photoService.removePhoto(assetIdentifier: identifier, fromAlbum: albumID)
-                }
-                // A "move" took the photo out of its source album — put it back.
-                if let sourceAlbum = moveSourceAlbum {
-                    await photoService.addPhoto(assetIdentifier: identifier, toAlbum: sourceAlbum)
-                }
-            }
+            albumSync.undo(identifier, albumWork)
 
         case .skipped(let identifier):
             pushBackToFront(identifier: identifier)
@@ -523,22 +499,13 @@ final class SwipeViewModel {
 
         return excluded
     }
-
-    /// Queues an iPhone-album write behind any write still in flight.
-    private func enqueueAlbumSync(_ work: @escaping @MainActor () async -> Void) {
-        let previous = albumSyncTask
-        albumSyncTask = Task {
-            await previous?.value
-            await work()
-        }
-    }
 }
 
 // MARK: - Supporting Types
 
 enum SwipeAction {
     case dismissed(assetIdentifier: String, record: DismissedPhoto)
-    case sorted(assetIdentifier: String, gallery: Gallery, change: SortChange)
+    case sorted(assetIdentifier: String, change: SortChange, albumWork: SortAlbumWork)
     case skipped(assetIdentifier: String)
 }
 
@@ -550,6 +517,12 @@ enum SortChange {
     case confirmedImport(SortedPhoto, previousSortedAt: Date)
     /// The photo was already sorted into this gallery: nothing changed.
     case unchanged
+
+    /// The gallery didn't have the photo before.
+    var isNew: Bool {
+        if case .added = self { return true }
+        return false
+    }
 }
 
 /// When sorting from an existing album, determines whether photos
