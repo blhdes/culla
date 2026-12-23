@@ -45,7 +45,7 @@ final class GalleryViewModel {
     /// Unlinks the gallery from Culla only. iPhone album and photos stay untouched.
     /// The gallery can be re-imported later via "Import from Phone."
     func unlinkGallery(_ gallery: Gallery) {
-        modelContext.delete(gallery)
+        gallery.deleteWithRecords(from: modelContext)
         save()
         fetchGalleries()
         renumberDisplayOrder()
@@ -55,7 +55,7 @@ final class GalleryViewModel {
     /// Photos stay in the library but lose their album grouping.
     func deleteGallery(_ gallery: Gallery) {
         let albumID = gallery.albumIdentifier
-        modelContext.delete(gallery)
+        gallery.deleteWithRecords(from: modelContext)
         save()
         fetchGalleries()
         renumberDisplayOrder()
@@ -92,7 +92,7 @@ final class GalleryViewModel {
         }
 
         let albumID = gallery.albumIdentifier
-        modelContext.delete(gallery)
+        gallery.deleteWithRecords(from: modelContext)
         save()
         fetchGalleries()
         renumberDisplayOrder()
@@ -141,6 +141,10 @@ final class GalleryViewModel {
     }
 
     private func save() {
-        try? modelContext.save()
+        do {
+            try modelContext.save()
+        } catch {
+            print("culla: Failed to save the galleries: \(error)")
+        }
     }
 }

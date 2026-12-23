@@ -71,6 +71,9 @@ actor AlbumImporter {
         startingDisplayOrder: Int,
         onProgress: @escaping @MainActor @Sendable (AlbumImportProgress) -> Void
     ) async throws -> [UUID] {
+        // Records wait without a gallery until their album is complete, so
+        // nothing may be saved before that.
+        modelContext.autosaveEnabled = false
         let service = await PhotoLibraryService.shared
         var progress = AlbumImportProgress(
             albumCount: albums.count,
@@ -104,8 +107,12 @@ actor AlbumImporter {
             modelContext.insert(gallery)
 
             let photosDoneBefore = progress.photosDone
+            var records: [SortedPhoto] = []
+            records.reserveCapacity(identifiers.count)
             for (offset, identifier) in identifiers.enumerated() {
-                modelContext.insert(SortedPhoto(assetIdentifier: identifier, gallery: gallery, isImported: true))
+                let record = SortedPhoto(assetIdentifier: identifier, isImported: true)
+                modelContext.insert(record)
+                records.append(record)
 
                 let inserted = offset + 1
                 if inserted.isMultiple(of: Self.progressStep) {
@@ -115,6 +122,9 @@ actor AlbumImporter {
                     try stopIfCancelled(album: album.name, savedIDs: newGalleryIDs, progress: progress, start: start)
                 }
             }
+
+            // All at once: one by one, 20,000 photos took close to a minute.
+            gallery.link(records)
 
             do {
                 try modelContext.save()

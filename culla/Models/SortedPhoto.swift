@@ -14,7 +14,9 @@ nonisolated final class SortedPhoto {
     /// not from the user actually sorting it in the app.
     var isImported: Bool
 
-    init(assetIdentifier: String, gallery: Gallery, isImported: Bool = false) {
+    /// Leave `gallery` out when adding many at once, then link them all in one
+    /// go with `Gallery.link`: one by one is very slow in a big gallery.
+    init(assetIdentifier: String, gallery: Gallery? = nil, isImported: Bool = false) {
         self.id = UUID()
         self.assetIdentifier = assetIdentifier
         self.sortedAt = .now

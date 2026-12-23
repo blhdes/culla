@@ -217,25 +217,23 @@ struct GalleryDetailView: View {
     private func syncAndLoad() async {
         // If gallery is linked to a real album, sync any photos not yet tracked
         if let albumID = gallery.albumIdentifier {
-            let albumIdentifiers = photoService.fetchAssetIdentifiers(
-                from: .distantPast,
-                excluding: [],
-                inAlbum: albumID
-            )
+            // Off the main thread: a big album takes a moment to read.
+            let service = photoService
+            let albumIdentifiers = await Task.detached(priority: .userInitiated) {
+                service.fetchAssetIdentifiers(from: .distantPast, excluding: [], inAlbum: albumID)
+            }.value
+            // The screen was closed or the gallery deleted meanwhile.
+            guard !Task.isCancelled, gallery.modelContext != nil else { return }
 
             let existingIDs = Set(gallery.sortedPhotos.map(\.assetIdentifier))
-            var added = false
-
-            for id in albumIdentifiers {
-                if !existingIDs.contains(id) {
-                    let sorted = SortedPhoto(assetIdentifier: id, gallery: gallery, isImported: true)
-                    modelContext.insert(sorted)
-                    added = true
+            let newIDs = albumIdentifiers.filter { !existingIDs.contains($0) }
+            if !newIDs.isEmpty {
+                gallery.addImported(newIDs, in: modelContext)
+                do {
+                    try modelContext.save()
+                } catch {
+                    print("culla: Failed to save the photos found in the gallery's album: \(error)")
                 }
-            }
-
-            if added {
-                try? modelContext.save()
             }
         }
 
