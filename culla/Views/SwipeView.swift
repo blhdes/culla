@@ -127,7 +127,8 @@ struct SwipeView: View {
                         isDeleting: isDeleting,
                         onDelete: { performBatchDelete(viewModel: viewModel) },
                         onBack: onBack,
-                        isClutterDeck: albumIdentifier == PhoneAlbum.clutterIdentifier
+                        isClutterDeck: albumIdentifier == PhoneAlbum.clutterIdentifier,
+                        notDownloadedCount: viewModel.clutterSearch?.notDownloadedCount ?? 0
                     )
                     .swipeTopNav(onBack: onBack)
                     .deleteFeedback($deleteMessage)

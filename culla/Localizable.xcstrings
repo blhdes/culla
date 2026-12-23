@@ -1262,6 +1262,53 @@
         }
       }
     },
+    "Not checked because they're only in iCloud: %lld. Connect to Wi-Fi to check them." : {
+      "comment" : "Clutter deck, when it ends: how many photos were left out to save mobile data.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht geprüft, weil nur in iCloud: %lld. Verbinde dich mit einem WLAN, um sie zu prüfen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin revisar porque solo están en iCloud: %lld. Conéctate a una wifi para revisarlas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non vérifiées car uniquement dans iCloud : %lld. Connectez-vous au Wi-Fi pour les vérifier."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non controllate perché solo su iCloud: %lld. Connettiti al Wi-Fi per controllarle."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloudにのみあるため未確認：%lld枚。Wi-Fiに接続すると確認できます。"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não verificadas por estarem só no iCloud: %lld. Conecte-se ao Wi-Fi para verificá-las."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仅存储在 iCloud 中而未检查：%lld 张。请连接 Wi-Fi 后检查。"
+          }
+        }
+      }
+    },
     "Release to open Manage" : {
       "localizations" : {
         "de" : {

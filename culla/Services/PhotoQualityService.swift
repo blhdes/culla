@@ -20,6 +20,15 @@ nonisolated struct AnalysisImage: Sendable {
     let orientation: CGImagePropertyOrientation
 }
 
+/// What came of checking one photo.
+nonisolated enum PhotoQualityCheck: Sendable {
+    case scored(PhotoQuality)
+    /// It's only in iCloud and couldn't be downloaded, or wasn't allowed to be.
+    case notDownloaded
+    /// A video, a photo that's gone, or a failure (already logged).
+    case unavailable
+}
+
 /// Scores photos for the swipe card's clutter badge (Part Q of the iOS 27
 /// kits plan), on the phone, and remembers each score on disk so a photo is
 /// analysed only once. An edited photo (new `modificationDate`) is scored again.
@@ -60,7 +69,7 @@ actor PhotoQualityService {
     private var entries: [String: CacheEntry] = [:]
     private var cacheLoaded = false
     /// Analyses running now, so two cards asking for one photo share the work.
-    private var inFlight: [String: Task<PhotoQuality?, Never>] = [:]
+    private var inFlight: [String: Task<PhotoQualityCheck, Never>] = [:]
     private var saveTask: Task<Void, Never>?
 
     private init() {}
@@ -71,27 +80,37 @@ actor PhotoQualityService {
     /// videos, for photos that are gone, and when the image or Vision fails.
     /// Failures aren't cached, so the next call tries again.
     func quality(for identifier: String) async -> PhotoQuality? {
+        guard case .scored(let quality) = await check(identifier, mayDownload: true) else { return nil }
+        return quality
+    }
+
+    /// Same as `quality(for:)`, but says why there's no score. With `mayDownload`
+    /// off, a photo that's only in iCloud is left alone.
+    func check(_ identifier: String, mayDownload: Bool) async -> PhotoQualityCheck {
         guard let asset = PHAsset.fetchAssets(withLocalIdentifiers: [identifier], options: nil).firstObject,
-              asset.mediaType == .image else { return nil }
+              asset.mediaType == .image else { return .unavailable }
 
         loadCacheIfNeeded()
         let modified = asset.modificationDate?.timeIntervalSinceReferenceDate
         if let entry = entries[identifier], Self.isFresh(entry, modified: modified) {
-            return entry.quality
+            return .scored(entry.quality)
         }
 
         if let running = inFlight[identifier] {
-            return await running.value
+            let result = await running.value
+            // That one may not have been allowed to download the photo.
+            guard case .notDownloaded = result, mayDownload else { return result }
         }
-        let task = Task { await Self.analyze(asset) }
+        let task = Task { await Self.analyze(asset, mayDownload: mayDownload) }
         inFlight[identifier] = task
-        let quality = await task.value
+        let result = await task.value
         inFlight[identifier] = nil
 
-        guard let quality else { return nil }
-        entries[identifier] = CacheEntry(modified: modified, quality: quality)
-        scheduleSave()
-        return quality
+        if case .scored(let quality) = result {
+            entries[identifier] = CacheEntry(modified: modified, quality: quality)
+            scheduleSave()
+        }
+        return result
     }
 
     /// A cached score still counts if the photo wasn't edited since, and if
@@ -114,13 +133,17 @@ actor PhotoQualityService {
     // MARK: - Analysis
 
     @concurrent
-    private nonisolated static func analyze(_ asset: PHAsset) async -> PhotoQuality? {
-        guard let image = await loadAnalysisImage(for: asset) else { return nil }
-        do {
-            return try await measure(image)
-        } catch {
-            print("[quality] Vision failed for \(asset.localIdentifier): \(error)")
-            return nil
+    private nonisolated static func analyze(_ asset: PHAsset, mayDownload: Bool) async -> PhotoQualityCheck {
+        switch await loadAnalysisImage(for: asset, mayDownload: mayDownload) {
+        case .notDownloaded: return .notDownloaded
+        case .failed: return .unavailable
+        case .image(let image):
+            do {
+                return .scored(try await measure(image))
+            } catch {
+                print("[quality] Vision failed for \(asset.localIdentifier): \(error)")
+                return .unavailable
+            }
         }
     }
 
@@ -139,13 +162,20 @@ actor PhotoQualityService {
         return PhotoQuality(score: scores.overallScore, isUtility: scores.isUtility, smudge: nil)
     }
 
+    /// What asking Photos for an image gave.
+    nonisolated enum LoadedImage: Sendable {
+        case image(AnalysisImage)
+        case notDownloaded
+        case failed
+    }
+
     /// A small, full-quality image. Never the low-resolution preview Photos
     /// shows while an iCloud photo downloads: that would score as blurry.
     @concurrent
-    nonisolated static func loadAnalysisImage(for asset: PHAsset) async -> AnalysisImage? {
+    nonisolated static func loadAnalysisImage(for asset: PHAsset, mayDownload: Bool = true) async -> LoadedImage {
         let options = PHImageRequestOptions()
         options.deliveryMode = .highQualityFormat
-        options.isNetworkAccessAllowed = true
+        options.isNetworkAccessAllowed = mayDownload
         options.resizeMode = .fast
 
         let identifier = asset.localIdentifier
@@ -161,21 +191,32 @@ actor PhotoQualityService {
                 options: options
             ) { image, info in
                 guard !resumed else { return }
+                let isInCloud = (info?[PHImageResultIsInCloudKey] as? Bool) == true
                 // `.highQualityFormat` should call back once; a preview is skipped anyway.
-                if (info?[PHImageResultIsDegradedKey] as? Bool) == true { return }
+                // Without the download nothing may follow it, so don't wait for more.
+                if (info?[PHImageResultIsDegradedKey] as? Bool) == true {
+                    guard isInCloud, !mayDownload else { return }
+                    resumed = true
+                    continuation.resume(returning: .notDownloaded)
+                    return
+                }
                 resumed = true
 
                 guard let image, let cgImage = image.cgImage else {
+                    if isInCloud {
+                        continuation.resume(returning: .notDownloaded)
+                        return
+                    }
                     let error = info?[PHImageErrorKey] ?? "none"
                     let cancelled = (info?[PHImageCancelledKey] as? Bool) == true
                     print("[quality] no image for \(identifier) (error: \(error), cancelled: \(cancelled))")
-                    continuation.resume(returning: nil)
+                    continuation.resume(returning: .failed)
                     return
                 }
-                continuation.resume(returning: AnalysisImage(
+                continuation.resume(returning: .image(AnalysisImage(
                     cgImage: cgImage,
                     orientation: CGImagePropertyOrientation(image.imageOrientation)
-                ))
+                )))
             }
         }
     }

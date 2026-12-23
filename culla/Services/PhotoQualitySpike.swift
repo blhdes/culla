@@ -89,7 +89,7 @@ final class PhotoQualitySpike {
         // The same two steps as `PhotoQualityService`, timed one by one.
         let clock = ContinuousClock()
         let loadStart = clock.now
-        guard let image = await PhotoQualityService.loadAnalysisImage(for: asset) else {
+        guard case .image(let image) = await PhotoQualityService.loadAnalysisImage(for: asset) else {
             print("[quality] #\(number) no image")
             entries[identifier] = nil
             return

@@ -15,7 +15,8 @@ nonisolated struct ClutterCandidate: Sendable {
 ///
 /// Screenshots count at once. Every other photo is scored by
 /// `PhotoQualityService`, which keeps the scores on disk, so a second pass
-/// over the same photos is instant. The flag rule is `ClutterFlag.strongest`,
+/// over the same photos is instant. Photos that are only in iCloud are
+/// downloaded on Wi-Fi only (see `ConnectionCost`). The flag rule is `ClutterFlag.strongest`,
 /// the same one the swipe card's chip uses.
 @Observable
 final class ClutterDeckSearch {
@@ -27,6 +28,8 @@ final class ClutterDeckSearch {
 
     /// Photos looked at so far, flagged or not.
     private(set) var checkedCount = 0
+    /// Photos left out because they're only in iCloud and weren't downloaded.
+    private(set) var notDownloadedCount = 0
     /// True once every candidate was looked at.
     private(set) var isFinished = false
 
@@ -79,21 +82,31 @@ final class ClutterDeckSearch {
             let batch = Array(candidates[nextIndex..<end])
             nextIndex = end
 
-            let flags = await Self.flags(for: batch)
+            // Asked every time: the user may leave home halfway through.
+            let mayDownload = await !ConnectionCost.shouldSaveData()
+            let results = await Self.results(for: batch, mayDownload: mayDownload)
             // Cancelled means the deck closed: nobody wants these any more.
             guard !Task.isCancelled else { return }
 
-            checkedCount += batch.count
-            for (candidate, flag) in zip(batch, flags) where flag != nil {
-                foundCount += 1
-                onFound(candidate.identifier)
+            for (candidate, result) in zip(batch, results) {
+                switch result {
+                case .flagged:
+                    foundCount += 1
+                    onFound(candidate.identifier)
+                case .notDownloaded:
+                    notDownloadedCount += 1
+                    continue
+                case .clean:
+                    break
+                }
+                checkedCount += 1
             }
         }
         loop = nil
 
         if nextIndex >= candidates.count {
             isFinished = true
-            print("[quality] clutter deck: checked all \(checkedCount), found \(foundCount) in \(elapsed) s")
+            print("[quality] clutter deck: checked \(checkedCount), \(notDownloadedCount) left in iCloud, found \(foundCount) in \(elapsed) s")
             onFinished()
         }
     }
@@ -102,26 +115,35 @@ final class ClutterDeckSearch {
         String(format: "%.1f", Date.now.timeIntervalSince(startedAt))
     }
 
-    /// Each photo's flag, in the batch's order, scored side by side off the
+    private nonisolated enum Result {
+        case flagged, clean, notDownloaded
+    }
+
+    /// Each photo's result, in the batch's order, scored side by side off the
     /// main thread. A photo that couldn't be scored counts as clean (the
     /// service already logged why).
     @concurrent
-    private nonisolated static func flags(for batch: [ClutterCandidate]) async -> [ClutterFlag?] {
-        await withTaskGroup(of: (Int, ClutterFlag?).self) { group in
+    private nonisolated static func results(for batch: [ClutterCandidate], mayDownload: Bool) async -> [Result] {
+        await withTaskGroup(of: (Int, Result).self) { group in
             for (index, candidate) in batch.enumerated() {
                 group.addTask {
                     if candidate.isScreenshot {
-                        return (index, ClutterFlag.screenshot)
+                        return (index, .flagged)
                     }
-                    let quality = await PhotoQualityService.shared.quality(for: candidate.identifier)
-                    return (index, ClutterFlag.strongest(isScreenshot: false, quality: quality))
+                    switch await PhotoQualityService.shared.check(candidate.identifier, mayDownload: mayDownload) {
+                    case .scored(let quality):
+                        let flag = ClutterFlag.strongest(isScreenshot: false, quality: quality)
+                        return (index, flag == nil ? .clean : .flagged)
+                    case .notDownloaded: return (index, .notDownloaded)
+                    case .unavailable: return (index, .clean)
+                    }
                 }
             }
-            var flags = [ClutterFlag?](repeating: nil, count: batch.count)
-            for await (index, flag) in group {
-                flags[index] = flag
+            var results = [Result](repeating: .clean, count: batch.count)
+            for await (index, result) in group {
+                results[index] = result
             }
-            return flags
+            return results
         }
     }
 }
