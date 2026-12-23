@@ -12,6 +12,8 @@ struct DuplicateSweepView: View {
     @State private var deleteMessage: DeleteFeedback?
     @AppStorage("totalDeletedPhotos") private var totalDeletedPhotos = 0
     @State private var keptID: String?
+    /// "Delete N" is waiting for iOS, so a second tap must not ask again.
+    @State private var isDeleting = false
     @State private var previewIdentifier: String?
     @Namespace private var heroNamespace
 
@@ -287,7 +289,10 @@ struct DuplicateSweepView: View {
             VStack(spacing: 12) {
                 if viewModel.markedForDeletion > 0 {
                     Button {
+                        guard !isDeleting else { return }
+                        isDeleting = true
                         Task {
+                            defer { isDeleting = false }
                             let count = await viewModel.batchDelete()
                             if count > 0 {
                                 totalDeletedPhotos += count
@@ -303,6 +308,7 @@ struct DuplicateSweepView: View {
                     .buttonStyle(.borderedProminent)
                     .tint(.red)
                     .controlSize(.large)
+                    .disabled(isDeleting)
                     .padding(.horizontal, 40)
                 }
 
