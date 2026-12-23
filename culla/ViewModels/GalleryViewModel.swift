@@ -4,6 +4,8 @@ import SwiftData
 @Observable
 final class GalleryViewModel {
     var galleries: [Gallery] = []
+    /// The last "Delete Gallery & Photos" left photos iOS wouldn't delete.
+    var hasUndeletablePhotos = false
 
     private let modelContext: ModelContext
 
@@ -97,7 +99,9 @@ final class GalleryViewModel {
         let service = PhotoLibraryService.shared
 
         if !identifiers.isEmpty {
-            let deleted = await service.deletePhotos(identifiers: identifiers)
+            let result = await service.deletePhotos(identifiers: identifiers)
+            hasUndeletablePhotos = !result.refused.isEmpty
+            let deleted = result.deletedCount
             // Nothing deleted while the photos still exist = "Don't Allow" (or iOS failed).
             // Leave the gallery and its album exactly as they were.
             if deleted == 0 && service.existingPhotoCount(identifiers: identifiers) > 0 {

@@ -316,30 +316,30 @@ final class SwipeViewModel {
     // MARK: - Batch Delete
 
     /// Deletes all dismissed photos from the iPhone library.
-    /// Returns the number of photos deleted (0 if user denied or nothing to delete).
+    /// Nothing is deleted if the user denied it or there was nothing to delete.
     @MainActor
-    func batchDeleteDismissed() async -> Int {
+    func batchDeleteDismissed() async -> PhotoLibraryService.DeletionResult {
         let descriptor = FetchDescriptor<DismissedPhoto>()
         guard let dismissed = try? modelContext.fetch(descriptor), !dismissed.isEmpty else {
-            return 0
+            return .init()
         }
 
         let identifiers = dismissed.map(\.assetIdentifier)
-        let deletedCount = await photoService.deletePhotos(identifiers: identifiers)
+        let result = await photoService.deletePhotos(identifiers: identifiers)
 
         // Only clean up records if the deletion actually happened
-        if deletedCount > 0 {
-            for record in dismissed {
+        if result.deletedCount > 0 {
+            for record in dismissed where !result.refused.contains(record.assetIdentifier) {
                 modelContext.delete(record)
             }
             try? modelContext.save()
             // Counted again, not set to 0: more photos may have been
             // dismissed while iOS was getting ready to ask.
             dismissedCount = Self.fetchDismissedCount(modelContext: modelContext)
-            forgetDismissals(of: Set(identifiers))
+            forgetDismissals(of: Set(identifiers).subtracting(result.refused))
         }
 
-        return deletedCount
+        return result
     }
 
     /// Deleted photos can't come back, so Undo must skip them. Otherwise it

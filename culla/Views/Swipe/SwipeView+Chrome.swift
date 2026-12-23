@@ -187,9 +187,11 @@ extension SwipeView {
     func performBatchDelete(viewModel: SwipeViewModel) {
         isDeleting = true
         Task {
-            let count = await viewModel.batchDeleteDismissed()
+            let result = await viewModel.batchDeleteDismissed()
             await MainActor.run {
                 isDeleting = false
+                hasUndeletablePhotos = !result.refused.isEmpty
+                let count = result.deletedCount
                 if count > 0 {
                     totalDeletedPhotos += count
                     DailyStats.upsert(in: modelContext, deletedDelta: count)

@@ -103,45 +103,36 @@ final class DismissedPhotosViewModel {
 
     /// Permanently deletes photos from the library and removes SwiftData records.
     @MainActor
-    func deleteSelected() async -> Int {
-        guard !isDeleting else { return 0 }
-        isDeleting = true
-        let targets = dismissedPhotos.filter { selectedIdentifiers.contains($0.assetIdentifier) }
-        let identifiers = targets.map(\.assetIdentifier)
-
-        let count = await photoService.deletePhotos(identifiers: identifiers)
-
-        if count > 0 {
-            for record in targets {
-                modelContext.delete(record)
-            }
-            try? modelContext.save()
-        }
-
-        selectedIdentifiers.removeAll()
-        loadDismissedPhotos()
-        isDeleting = false
-        return count
+    func deleteSelected() async -> PhotoLibraryService.DeletionResult {
+        await delete(dismissedPhotos.filter { selectedIdentifiers.contains($0.assetIdentifier) })
     }
 
     @MainActor
-    func deleteAll() async -> Int {
-        guard !isDeleting else { return 0 }
+    func deleteAll() async -> PhotoLibraryService.DeletionResult {
+        await delete(dismissedPhotos)
+    }
+
+    @MainActor
+    private func delete(_ targets: [DismissedPhoto]) async -> PhotoLibraryService.DeletionResult {
+        guard !isDeleting else { return .init() }
         isDeleting = true
-        let identifiers = dismissedPhotos.map(\.assetIdentifier)
+        defer { isDeleting = false }
 
-        let count = await photoService.deletePhotos(identifiers: identifiers)
+        let result = await photoService.deletePhotos(identifiers: targets.map(\.assetIdentifier))
 
-        if count > 0 {
-            for record in dismissedPhotos {
+        if result.deletedCount > 0 {
+            for record in targets where !result.refused.contains(record.assetIdentifier) {
                 modelContext.delete(record)
             }
-            try? modelContext.save()
+            do {
+                try modelContext.save()
+            } catch {
+                print("culla: Failed to take deleted photos off the trash: \(error)")
+            }
         }
 
         selectedIdentifiers.removeAll()
         loadDismissedPhotos()
-        isDeleting = false
-        return count
+        return result
     }
 }

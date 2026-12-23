@@ -10,6 +10,7 @@ struct DuplicateSweepView: View {
     @State private var viewModel: DuplicateSweepViewModel?
     @State private var showPicker = true
     @State private var deleteMessage: DeleteFeedback?
+    @State private var hasUndeletablePhotos = false
     @AppStorage("totalDeletedPhotos") private var totalDeletedPhotos = 0
     @State private var keptID: String?
     /// "Delete N" is waiting for iOS, so a second tap must not ask again.
@@ -53,6 +54,7 @@ struct DuplicateSweepView: View {
             .padding(.top, 8)
         }
         .deleteFeedback($deleteMessage)
+        .undeletablePhotosAlert(isPresented: $hasUndeletablePhotos)
         .onAppear {
             if viewModel == nil {
                 viewModel = DuplicateSweepViewModel(modelContext: modelContext)
@@ -293,7 +295,9 @@ struct DuplicateSweepView: View {
                         isDeleting = true
                         Task {
                             defer { isDeleting = false }
-                            let count = await viewModel.batchDelete()
+                            let result = await viewModel.batchDelete()
+                            hasUndeletablePhotos = !result.refused.isEmpty
+                            let count = result.deletedCount
                             if count > 0 {
                                 totalDeletedPhotos += count
                                 DailyStats.upsert(in: modelContext, deletedDelta: count)

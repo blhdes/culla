@@ -235,6 +235,11 @@ struct GalleriesView: View {
             }
         }
         } // NavigationStack
+        // On the stack, so it also shows after deleting from the gallery's own screen.
+        .undeletablePhotosAlert(isPresented: Binding(
+            get: { viewModel?.hasUndeletablePhotos ?? false },
+            set: { viewModel?.hasUndeletablePhotos = $0 }
+        ))
         // Closed while still editing, without tapping Done.
         .onDisappear {
             if editMode == .active { saveEditedNames() }

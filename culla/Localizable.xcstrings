@@ -1540,6 +1540,52 @@
         }
       }
     },
+    "Some photos couldn't be deleted" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einige Fotos konnten nicht gelöscht werden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Algunas fotos no se han podido eliminar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Certaines photos n’ont pas pu être supprimées"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non è stato possibile eliminare alcune foto"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一部の写真を削除できませんでした"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível excluir algumas fotos"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "部分照片无法删除"
+          }
+        }
+      }
+    },
     "Swipe left to sort, right to dismiss" : {
       "localizations" : {
         "de" : {
@@ -1674,6 +1720,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "导入在“%@”处停止。之前的相册已导入。"
+          }
+        }
+      }
+    },
+    "They're still in your library. iOS doesn't let Culla delete photos that are in a shared album or synced from a computer." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sie sind noch in deiner Mediathek. iOS erlaubt Culla nicht, Fotos zu löschen, die in einem geteilten Album liegen oder von einem Computer synchronisiert wurden."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siguen en tu fototeca. iOS no deja que Culla elimine fotos que están en un álbum compartido o sincronizadas desde un ordenador."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elles sont toujours dans votre photothèque. iOS ne permet pas à Culla de supprimer des photos d’un album partagé ou synchronisées depuis un ordinateur."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sono ancora nella tua libreria. iOS non permette a Culla di eliminare foto che si trovano in un album condiviso o sincronizzate da un computer."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "写真はライブラリに残っています。共有アルバムの写真や、コンピュータから同期した写真は、iOSの制限によりCullaでは削除できません。"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elas continuam na sua fototeca. O iOS não permite que o Culla exclua fotos de um álbum compartilhado ou sincronizadas de um computador."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它们仍在你的图库中。iOS 不允许 Culla 删除共享相簿中的照片或从电脑同步的照片。"
           }
         }
       }

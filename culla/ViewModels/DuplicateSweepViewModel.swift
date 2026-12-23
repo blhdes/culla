@@ -150,21 +150,23 @@ final class DuplicateSweepViewModel {
     }
 
     /// Deletes the photos marked in this sweep — and only those, so photos trashed
-    /// in swipe sessions keep waiting in the trash for review. Returns the count deleted.
+    /// in swipe sessions keep waiting in the trash for review.
     @MainActor
-    func batchDelete() async -> Int {
-        guard !markedIdentifiers.isEmpty else { return 0 }
+    func batchDelete() async -> PhotoLibraryService.DeletionResult {
+        guard !markedIdentifiers.isEmpty else { return .init() }
 
         let marked = markedIdentifiers
-        let deletedCount = await photoService.deletePhotos(identifiers: marked)
-        // 0 means the user tapped "Don't Allow": keep everything marked.
-        guard deletedCount > 0 else { return 0 }
+        let result = await photoService.deletePhotos(identifiers: marked)
+        // 0 means the user tapped "Don't Allow" or iOS failed: keep everything marked.
+        guard result.deletedCount > 0 else { return result }
 
         let descriptor = FetchDescriptor<DismissedPhoto>(
             predicate: #Predicate { marked.contains($0.assetIdentifier) }
         )
         do {
-            for record in try modelContext.fetch(descriptor) {
+            // The ones iOS wouldn't delete stay in the trash.
+            for record in try modelContext.fetch(descriptor)
+            where !result.refused.contains(record.assetIdentifier) {
                 modelContext.delete(record)
             }
             try modelContext.save()
@@ -176,7 +178,7 @@ final class DuplicateSweepViewModel {
         markedIdentifiers.removeAll { marked.contains($0) }
         lastAction = nil
 
-        return deletedCount
+        return result
     }
 
     // MARK: - Private

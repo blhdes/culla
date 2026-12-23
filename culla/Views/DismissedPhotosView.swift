@@ -8,6 +8,7 @@ struct DismissedPhotosView: View {
 
     @State private var viewModel: DismissedPhotosViewModel?
     @State private var deleteMessage: DeleteFeedback?
+    @State private var hasUndeletablePhotos = false
     @AppStorage("totalDeletedPhotos") private var totalDeletedPhotos = 0
     @State private var previewIdentifier: String?
     @Namespace private var heroNamespace
@@ -103,6 +104,7 @@ struct DismissedPhotosView: View {
             }
         }
         .deleteFeedback($deleteMessage)
+        .undeletablePhotosAlert(isPresented: $hasUndeletablePhotos)
         // Full-size preview
         .fullScreenCover(item: Binding(
             get: { previewIdentifier.map { PhotoPreviewItem(id: $0) } },
@@ -151,8 +153,7 @@ struct DismissedPhotosView: View {
                         deleteButton("Delete (\(viewModel.selectedCount))", disabled: viewModel.isDeleting) {
                             Haptics.deleteConfirm()
                             Task {
-                                let count = await viewModel.deleteSelected()
-                                showDeleteFeedback(count)
+                                showDeleteFeedback(await viewModel.deleteSelected())
                             }
                         }
                     } else {
@@ -162,8 +163,7 @@ struct DismissedPhotosView: View {
                         deleteButton("Delete All", disabled: viewModel.isDeleting) {
                             Haptics.deleteConfirm()
                             Task {
-                                let count = await viewModel.deleteAll()
-                                showDeleteFeedback(count)
+                                showDeleteFeedback(await viewModel.deleteAll())
                             }
                         }
                     }
@@ -197,7 +197,9 @@ struct DismissedPhotosView: View {
             .opacity(disabled ? 0.5 : 1)
     }
 
-    private func showDeleteFeedback(_ count: Int) {
+    private func showDeleteFeedback(_ result: PhotoLibraryService.DeletionResult) {
+        hasUndeletablePhotos = !result.refused.isEmpty
+        let count = result.deletedCount
         guard count > 0 else { return }
         totalDeletedPhotos += count
         DailyStats.upsert(in: modelContext, deletedDelta: count)

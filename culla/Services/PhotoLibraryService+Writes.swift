@@ -182,41 +182,61 @@ extension PhotoLibraryService {
 
     // MARK: - Photo Deletion
 
+    /// How a delete went.
+    struct DeletionResult {
+        /// Photos really deleted. 0 also means the user tapped "Don't Allow".
+        var deletedCount = 0
+        /// Photos iOS wouldn't delete. They're still in the library, so
+        /// callers must keep their records.
+        var refused: Set<String> = []
+    }
+
     /// Permanently deletes photos from the iPhone library. iOS shows one confirmation dialog.
-    /// Returns the number of photos actually deleted.
-    func deletePhotos(identifiers: [String]) async -> Int {
-        guard !identifiers.isEmpty else { return 0 }
+    ///
+    /// Photos synced from a computer or in a shared album can't be deleted by an app,
+    /// and iOS turns down the whole batch if one is in it. They're left out first.
+    func deletePhotos(identifiers: [String]) async -> DeletionResult {
+        guard !identifiers.isEmpty else { return DeletionResult() }
 
         // Same lookup as `existingIdentifiers`, so hidden photos get deleted too.
         // With the default lookup they were skipped, and a gallery made only of
         // hidden photos looked like a cancelled delete forever.
-        let assets = PHAsset.fetchAssets(
-            withLocalIdentifiers: identifiers, options: Self.lookupOptions()
-        )
-        guard assets.count > 0 else { return 0 }
+        var assets: [PHAsset] = []
+        PHAsset.fetchAssets(withLocalIdentifiers: identifiers, options: Self.lookupOptions())
+            .enumerateObjects { asset, _, _ in assets.append(asset) }
+        guard !assets.isEmpty else { return DeletionResult() }
 
-        let count = assets.count
+        let deletable = assets.filter { $0.canPerform(.delete) }
+        // None of them: let iOS have the last word instead of giving up.
+        let targets = deletable.isEmpty ? assets : deletable
+        let targetIDs = targets.map(\.localIdentifier)
+        let refused = Set(assets.map(\.localIdentifier)).subtracting(targetIDs)
+
+        let count = targets.count
         // Measure freed space BEFORE deletion — the assets are gone afterwards.
         // Off the main thread: sizes are read one by one, which can hold the
         // screen up with a big trash. Callers must not let these photos be
         // recovered meanwhile (they check `isDeleting`).
         let (freedBytes, unknownSizes) = await Task.detached(priority: .userInitiated) {
-            Self.totalByteSize(of: identifiers)
+            Self.totalByteSize(of: targetIDs)
         }.value
         if unknownSizes > 0 {
             print("[storage] \(unknownSizes) of \(count) deleted photos had no known size; the Storage card undercounts them")
         }
         do {
             try await PHPhotoLibrary.shared().performChanges {
-                PHAssetChangeRequest.deleteAssets(assets as NSFastEnumeration)
+                PHAssetChangeRequest.deleteAssets(targets as NSArray)
             }
             Self.recordReclaimed(bytes: freedBytes)
             invalidateCalendarDataCache()
-            CalendarThumbnailCache.shared.evict(identifiers)
-            return count
+            CalendarThumbnailCache.shared.evict(targetIDs)
+            if !refused.isEmpty { print("culla: iOS doesn't let apps delete \(refused.count) of the photos") }
+            return DeletionResult(deletedCount: count, refused: refused)
+        } catch let error as PHPhotosError where error.code == .userCancelled {
+            return DeletionResult() // "Don't Allow"
         } catch {
             print("culla: Failed to delete photos: \(Self.describe(error))")
-            return 0
+            return DeletionResult(refused: refused.union(targetIDs))
         }
     }
 
