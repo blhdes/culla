@@ -9,12 +9,12 @@ struct HomeActionButtons: View {
 
     var body: some View {
         if #available(iOS 26, *) {
-            GlassEffectContainer {
-                buttons
-                    .buttonStyle(.glass)
-            }
-            .padding(.horizontal)
-            .padding(.bottom, 12)
+            // Not inside a GlassEffectContainer: there, the start button takes the
+            // touches of the timer's menu, which opens over it («2 min» did nothing).
+            buttons
+                .buttonStyle(.glass)
+                .padding(.horizontal)
+                .padding(.bottom, 12)
         } else {
             buttons
                 .buttonStyle(.borderedProminent)

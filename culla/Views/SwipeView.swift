@@ -419,6 +419,7 @@ struct SwipeView: View {
                 // VoiceOver sorts from the card's Actions rotor instead of a drag.
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(photoAccessibilityLabel(viewModel: viewModel))
+                .accessibilityValue(VoiceOver.favorite(viewModel.currentPhotoIsFavorite))
                 .accessibilityAddTraits(.isImage)
                 .accessibilityActions {
                     ForEach(sortActions(viewModel: viewModel)) { action in

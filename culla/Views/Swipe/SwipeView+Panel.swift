@@ -122,9 +122,11 @@ extension SwipeView {
     // MARK: - VoiceOver
 
     /// The photo's date, so VoiceOver says which photo the actions act on.
+    /// A video says so first, with its length.
     func photoAccessibilityLabel(viewModel: SwipeViewModel) -> Text {
-        guard let date = viewModel.currentPhotoDate else { return Text("Photo") }
-        return Text(date, format: .dateTime.month(.wide).day().year())
+        let day = viewModel.currentPhotoDate?.formatted(.dateTime.month(.wide).day().year())
+        guard let duration = viewModel.currentVideoDuration else { return day.map { Text($0) } ?? Text("Photo") }
+        return Text(([VoiceOver.describe(date: nil, videoDuration: duration)] + [day].compactMap(\.self)).joined(separator: ", "))
     }
 
     /// VoiceOver actions on the card: one "Add to …" per panel gallery, then

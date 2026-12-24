@@ -270,7 +270,7 @@ struct InsightsView: View {
 
     // MARK: - Components
 
-    private func streakBadge(icon: String, value: Int, label: String) -> some View {
+    private func streakBadge(icon: String, value: Int, label: LocalizedStringKey) -> some View {
         VStack(spacing: 6) {
             HStack(spacing: 6) {
                 Image(systemName: icon)

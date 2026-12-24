@@ -51,9 +51,14 @@ struct SwipeTopStatus: View {
                 Text(toastMessage)
                     .font(.subheadline)
                     .fontWeight(.medium)
+                    .lineLimit(2)
+                    .multilineTextAlignment(.center)
                     .padding(.horizontal, 14)
                     .padding(.vertical, 8)
-                    .background(.ultraThinMaterial, in: Capsule())
+                    // The same shape as a capsule on one line, and still tidy on two.
+                    .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                    // A long gallery name must not reach the back button.
+                    .padding(.horizontal, 68)
                     .transition(.opacity.combined(with: .scale(scale: 0.9)))
             }
         }
@@ -89,6 +94,7 @@ struct SwipeBottomBar: View {
                     .background(.ultraThinMaterial, in: Capsule())
                 }
                 .buttonStyle(.plain)
+                .accessibilityValue(VoiceOver.favorite(isFavorite))
             }
             if showsUndo {
                 Button(action: onUndo) {

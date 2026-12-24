@@ -20,6 +20,13 @@ enum VoiceOver {
         return parts.joined(separator: ", ")
     }
 
+    /// «Favourite» for a photo with a heart, nothing for the rest.
+    static func favorite(_ isFavorite: Bool) -> String {
+        guard isFavorite else { return "" }
+        // Own key: the "Favourite" of the swipe hint is a verb in some languages.
+        return String(localized: "voiceover.favourite", defaultValue: "Favourite")
+    }
+
     /// Reads a short message out, for something the screen shows only for a moment.
     static func announce(_ message: String) {
         var text = AttributedString(message)

@@ -53,7 +53,9 @@ struct SessionSummaryView: View {
             .padding(32)
             .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 20))
             .padding(.horizontal, 40)
-            // Keeps VoiceOver on this card, not on the photo behind it.
+            // Keeps VoiceOver on this card, not on the photo behind it. As one
+            // group: without it each text gets the trait, and only the last is read.
+            .accessibilityElement(children: .contain)
             .accessibilityAddTraits(.isModal)
         }
     }

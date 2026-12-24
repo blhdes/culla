@@ -132,13 +132,19 @@ struct AlbumImportSheet: View {
             // Closing mid-import would still create the galleries a moment later.
             .interactiveDismissDisabled(isImporting)
             .toolbar {
-                // Shrinks a little where it doesn't fit, instead of losing its end.
+                // Between two long buttons it gets smaller, and in the longest
+                // languages it's just «Albums», instead of losing its end.
                 ToolbarItem(placement: .principal) {
-                    Text("Import Albums")
-                        .font(.headline)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
-                        .accessibilityAddTraits(.isHeader)
+                    ViewThatFits(in: .horizontal) {
+                        Text("Import Albums").font(.headline)
+                        Text("Import Albums").font(.subheadline.weight(.semibold))
+                        Text("Import Albums").font(.footnote.weight(.semibold))
+                        Text("Albums").font(.headline)
+                    }
+                    .lineLimit(1)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(Text("Import Albums"))
+                    .accessibilityAddTraits(.isHeader)
                 }
                 ToolbarItem(placement: .topBarLeading) {
                     Button("Cancel") { dismiss() }

@@ -28,6 +28,8 @@ final class SwipeViewModel {
 
     // Current photo metadata
     var currentPhotoDate: Date?
+    /// Nil when the card is a photo.
+    var currentVideoDuration: TimeInterval?
     var currentPhotoIsFavorite: Bool = false
 
     // Focus Session tracking
@@ -173,9 +175,7 @@ final class SwipeViewModel {
         var queue = fetched
         let first = queue.removeFirst()
         currentIdentifier = first
-        let info = photoService.assetInfo(for: first)
-        currentPhotoDate = info?.creationDate
-        currentPhotoIsFavorite = info?.isFavorite ?? false
+        showDetails(photoService.assetInfo(for: first))
 
         if !queue.isEmpty {
             nextIdentifier = queue.removeFirst()
@@ -355,12 +355,9 @@ final class SwipeViewModel {
         currentIdentifier = nextIdentifier
 
         if let current = currentIdentifier {
-            let info = photoService.assetInfo(for: current)
-            currentPhotoDate = info?.creationDate
-            currentPhotoIsFavorite = info?.isFavorite ?? false
+            showDetails(photoService.assetInfo(for: current))
         } else {
-            currentPhotoDate = nil
-            currentPhotoIsFavorite = false
+            showDetails(nil)
         }
 
         if identifierQueue.isEmpty {
@@ -425,9 +422,7 @@ final class SwipeViewModel {
         totalCount += 1
         if currentIdentifier == nil {
             currentIdentifier = identifier
-            let info = photoService.assetInfo(for: identifier)
-            currentPhotoDate = info?.creationDate
-            currentPhotoIsFavorite = info?.isFavorite ?? false
+            showDetails(photoService.assetInfo(for: identifier))
             isEmpty = false
         } else if nextIdentifier == nil {
             nextIdentifier = identifier
@@ -465,9 +460,15 @@ final class SwipeViewModel {
         }
         nextIdentifier = currentIdentifier
         currentIdentifier = identifier
-        currentPhotoDate = info.creationDate
-        currentPhotoIsFavorite = info.isFavorite
+        showDetails(info)
         isEmpty = false
+    }
+
+    /// What the screen and VoiceOver say about the photo on top.
+    private func showDetails(_ info: PhotoLibraryService.AssetInfo?) {
+        currentPhotoDate = info?.creationDate
+        currentPhotoIsFavorite = info?.isFavorite ?? false
+        currentVideoDuration = info.flatMap { $0.isVideo ? $0.duration : nil }
     }
 
     private func fetchExcludedIdentifiers() -> Set<String> {
