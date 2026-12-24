@@ -17,7 +17,7 @@ export const CANVAS = {
 // `from`: with no frame, the slice of the screen left out at the top, so that it
 // starts on a whole row and not halfway through a word.
 export const SHOTS = [
-  { name: "1-deck", look: "light", at: "bottom", from: 0.124, photo: "01" },
+  { name: "1-deck", look: "light", at: "bottom", from: 0.1262, photo: "01" },
   { name: "2-home", look: "dark", at: "bottom", from: 0.166, photo: "02" },
   { name: "3-insights", look: "light", at: "top", from: 0.035, photo: "12" },
   { name: "4-duplicates", look: "dark", at: "bottom", from: 0.108, photo: "27" },
