@@ -13,6 +13,8 @@ nonisolated enum SandboxRecipe: String, Codable {
     case big
     /// No photos at all.
     case empty
+    /// The one of the App Store screenshots, with real photos (`SandboxStore`).
+    case store
 
     func library(now: Date) -> SandboxLibrary.State {
         var maker = Maker()
@@ -20,6 +22,7 @@ nonisolated enum SandboxRecipe: String, Codable {
         case .normal: maker.makeNormal(now: now)
         case .big: maker.makeBig()
         case .empty: break
+        case .store: return SandboxStore.library(now: now)
         }
         return SandboxLibrary.State(photos: maker.photos, albums: maker.albums)
     }

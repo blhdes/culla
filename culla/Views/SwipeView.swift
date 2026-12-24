@@ -189,6 +189,9 @@ struct SwipeView: View {
                 }
             }
         }
+        #if CULLA_SANDBOX
+        .task(id: viewModel?.currentIdentifier == nil) { await holdForStore() } // Only for the store's pictures.
+        #endif
         .onReceive(focusTicker) { _ in
             guard timerActive, remainingSeconds > 0 else { return }
             remainingSeconds -= 1

@@ -14,10 +14,14 @@
 #   scripts/device-test/device-test.sh --go        # every section, on the iPhone
 #   scripts/device-test/device-test.sh --go 4 S09_Languages S07_Duplicates/test2_tooFast
 #   scripts/device-test/device-test.sh report      # writes the last run's page again
+#   scripts/device-test/device-test.sh shots       # says what it would take: the App Store screenshots
+#   scripts/device-test/device-test.sh shots --go  # takes them in every language
+#   scripts/device-test/device-test.sh shots --go es-ES ja   # only in these
 #   scripts/device-test/device-test.sh collect     # after the boxes by hand from Xcode: adds
 #                                                  # to that page what the real Culla wrote down
 #
-# Each run leaves test-results/<date-time>/REPORT.html, out of git.
+# Each run leaves test-results/<date-time>/REPORT.html, out of git. The screenshots
+# go to store/screenshots/raw/<language>/, out of git too: the photos are his.
 #
 # Needs the iPhone connected and unlocked, with Developer Mode and
 # Settings → Developer → Enable UI Automation on. And Do Not Disturb, so no
@@ -32,6 +36,9 @@ scheme="Culla pruebas"
 bundle="agu.culla.pruebas"
 checks="CullaUITests/Checks"
 derived="build/device-test"
+shots="CullaUITests/StoreShots.swift"
+shotsFolder="store/screenshots/raw"
+shotPhotos="${PHOTOS:-$HOME/Pictures/Culla capturas/iphone}"
 products="$derived/Build/Products/Sandbox-iphoneos"
 
 stop() { echo "device-test.sh: $1" >&2; exit 1; }
@@ -39,11 +46,17 @@ stop() { echo "device-test.sh: $1" >&2; exit 1; }
 # ── What to do ───────────────────────────────────────────────────────────────
 
 mode="plan"
+go=""
 wanted=()
+locales=()
 for argument in "$@"; do
   case "$argument" in
-    --go) mode="go" ;;
-    build|report|collect) mode="$argument" ;;
+    --go) go=1 ;;
+    build|report|collect|shots) mode="$argument" ;;
+    [a-z][a-z]|[a-z][a-z]-*)
+      [ "$mode" = "shots" ] || stop "a language goes after «shots»"
+      grep -q "func test_${argument//-/_}()" "$shots" || stop "there's no language $argument in $shots"
+      locales+=("$argument") ;;
     [0-9]|[0-9][0-9])
       files=("$checks/S$(printf '%02d' "$((10#$argument))")_"*.swift)
       [ -e "${files[0]}" ] || stop "there are no checks for section $argument (6 goes with 5)"
@@ -56,6 +69,7 @@ for argument in "$@"; do
     *) stop "what is «${argument}»? The usage is at the top of the script" ;;
   esac
 done
+if [ -n "$go" ] && [ "$mode" = "plan" ]; then mode="go"; fi
 if [ ${#wanted[@]} -eq 0 ]; then
   for file in "$checks"/*.swift; do wanted+=("$(basename "$file" .swift)"); done
 fi
@@ -121,12 +135,12 @@ copy_log() {
 }
 
 udid=""
-case "$mode" in plan|go|collect)
+case "$mode" in plan|go|collect|shots)
   { read -r udid; read -r model; read -r missing; } < <(find_iphone 2>/dev/null) || true
   if [ -z "$udid" ]; then echo "iPhone: none paired with this Mac."
   else echo "iPhone: $model${missing:+, $missing}."
   fi
-  if [ "$mode" != "plan" ]; then
+  if [ "$mode" != "plan" ] && [ "$mode$go" != "shots" ]; then
     [ -n "$udid" ] || stop "there's no iPhone to use"
     [ -z "$missing" ] || stop "the iPhone is $missing"
   fi ;;
@@ -170,6 +184,7 @@ inspect() {
 
 # ── The robot ────────────────────────────────────────────────────────────────
 
+# Leaves in a folder what the tests in `wanted` did.
 run_robot() {
   local run="$1" only=() check
   for check in "${wanted[@]}"; do only+=("-only-testing:CullaUITests/$check"); done
@@ -187,6 +202,56 @@ run_robot() {
   copy_log "$bundle" "$run/sandbox.log"
 }
 
+# The photos of the screenshots, from this Mac to the test app's own folder.
+copy_photos() {
+  local there
+  echo "== copying the photos to «$scheme»"
+  xcrun devicectl device install app --device "$udid" "$products/culla.app" >/dev/null
+  xcrun devicectl device copy to --device "$udid" --domain-type appDataContainer --domain-identifier "$bundle" \
+    --source "$shotPhotos" --destination Documents/StorePhotos >/dev/null
+  there="$(xcrun devicectl device info files --device "$udid" --domain-type appDataContainer --domain-identifier "$bundle" \
+    --subdirectory Documents/StorePhotos 2>/dev/null | grep -c '\.jpg' || true)"
+  [ "$there" -ge "$(find "$shotPhotos" -name '*.jpg' | wc -l)" ] || stop "only $there photos got to the iPhone"
+  echo "   $there photos"
+}
+
+# Puts each picture in its language's folder. A language that didn't get to the
+# end keeps the ones it had.
+save_shots() {
+  python3 - "$1" "$shotsFolder" <<'PY'
+import json, re, shutil, sys
+from pathlib import Path
+run, folder = Path(sys.argv[1]), Path(sys.argv[2])
+
+def tests(nodes):
+    for node in nodes:
+        if node.get("nodeType") == "Test Case":
+            yield node["name"].removeprefix("test_").removesuffix("()").replace("_", "-"), node.get("result")
+        yield from tests(node.get("children", []))
+
+results = dict(tests(json.loads((run / "tests.json").read_text())["testNodes"]))
+found = {}
+for test in json.loads((run / "attachments/manifest.json").read_text()):
+    for picture in test["attachments"]:
+        match = re.match(r"shot__([\w-]+?)__([a-z0-9-]+)", picture.get("suggestedHumanReadableName", ""))
+        if match:
+            found.setdefault(match[1], {})[match[2]] = run / "attachments" / picture["exportedFileName"]
+wrong = 0
+for locale, result in results.items():
+    if result != "Passed":
+        wrong += 1
+        print(f"   ❌ {locale}: it stopped after {len(found.get(locale, {}))}. The ones from before are still there")
+        continue
+    target = folder / locale
+    shutil.rmtree(target, ignore_errors=True)
+    target.mkdir(parents=True)
+    for name, file in found[locale].items():
+        shutil.copy(file, target / f"{name}.png")
+    print(f"   ✅ {locale}: {len(found[locale])}")
+sys.exit(1 if wrong or not results else 0)
+PY
+}
+
 write_report() {
   echo "== the report"
   python3 -B "$here/report.py" "$1"
@@ -201,6 +266,32 @@ case "$mode" in
     for check in "${wanted[@]}"; do echo "· $check: $(about "${check%%/*}")"; done
     echo "Only «Culla pruebas» is installed and opened, with its pretend photos."
     echo "This was just the plan: --go does it."
+    ;;
+
+  shots)
+    wanted=()
+    if [ ${#locales[@]} -eq 0 ]; then
+      while IFS= read -r name; do locales+=("$name"); done < <(sed -nE 's/.*func test_([A-Za-z_]+)\(\).*/\1/p' "$shots" | tr _ -)
+    fi
+    for locale in "${locales[@]}"; do wanted+=("StoreShots/test_${locale//-/_}"); done
+    echo "· the App Store screenshots in ${locales[*]} → $shotsFolder/"
+    [ -d "$shotPhotos" ] || stop "there are no photos in $shotPhotos: store/screenshots/photos.py makes them"
+    if [ -z "$go" ]; then
+      echo "This was just the plan: --go takes them."
+      exit 0
+    fi
+    git check-ignore -q "$shotsFolder/x" || stop "$shotsFolder/ has to be in .gitignore first: the photos are his, and the repo is public"
+    run="build/shots"
+    rm -rf "$run"
+    mkdir -p "$run"
+    build -destination "platform=iOS,id=$udid" -allowProvisioningUpdates
+    copy_photos
+    run_robot "$run"
+    echo "== the screenshots"
+    save_shots "$run" || stop "not all of them. What the robot did is in $run/run.xcresult"
+    # The recordings are only for finding out what went wrong.
+    rm -rf "$run"
+    echo "   $((SECONDS / 60)) minutes in all"
     ;;
 
   build) build -destination "generic/platform=iOS" CODE_SIGNING_ALLOWED=NO ;;

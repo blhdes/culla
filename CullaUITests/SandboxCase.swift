@@ -27,7 +27,7 @@ class SandboxCase: XCTestCase {
 
     // MARK: - Opening the test app
 
-    enum Library: String { case normal, big, empty }
+    enum Library: String { case normal, big, empty, store }
 
     /// Opens the test app with everything as the check wants to find it (see
     /// `culla/Sandbox/SandboxStart.swift`). With `library` nil it opens as the
@@ -36,7 +36,7 @@ class SandboxCase: XCTestCase {
     func open(
         _ library: Library? = .normal, access: String? = nil, galleries: [String] = [], trash: String? = nil,
         day: String? = nil, closed: String? = nil, away: String? = nil, isSlow: Bool = false,
-        hasHistory: Bool = false, asNewUser: Bool = false, withHints: Bool = false, language: String = "es", settings: [String: String] = [:]
+        hasHistory: Bool = false, hold: String? = nil, asNewUser: Bool = false, withHints: Bool = false, language: String = "es", settings: [String: String] = [:]
     ) throws {
         step = "opening the test app"
         words = Words(language: language)
@@ -47,6 +47,7 @@ class SandboxCase: XCTestCase {
         orders["SANDBOX_TRASH"] = trash
         orders["SANDBOX_HISTORY"] = hasHistory ? "1" : nil
         orders["SANDBOX_DAY"] = day
+        orders["SANDBOX_HOLD"] = hold
         orders["SANDBOX_CLOSED"] = closed
         orders["SANDBOX_AWAY"] = away
         orders["SANDBOX_SLOW"] = isSlow ? "1" : nil

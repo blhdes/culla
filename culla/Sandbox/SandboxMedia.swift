@@ -93,7 +93,8 @@ nonisolated final class PHCachingImageManager: PHImageManager, @unchecked Sendab
 
 nonisolated extension SandboxPicture {
     static func image(for photo: SandboxLibrary.Photo, fitting target: CGSize) -> UIImage {
-        image(look: photo.look, scene: photo.scene, shot: photo.shot, size: photo.size, fitting: target)
+        if let file = photo.file, let image = SandboxStore.image(file, full: photo.size, fitting: target) { return image }
+        return image(look: photo.look, scene: photo.scene, shot: photo.shot, size: photo.size, fitting: target)
     }
 }
 

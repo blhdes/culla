@@ -9,7 +9,8 @@ import UIKit
 /// Opened by hand there's none of that: the library is the one of last time.
 ///
 /// - `SANDBOX_TEST`: the check's name, for the log.
-/// - `SANDBOX_START_OVER`: `normal`, `big` or `empty`. As if just installed.
+/// - `SANDBOX_START_OVER`: `normal`, `big` or `empty`. As if just installed. Or `store`,
+///   the one of the App Store screenshots, already in use.
 /// - `SANDBOX_ACCESS`: `ask`, `none` or `limited`.
 /// - `SANDBOX_GALLERIES`: albums already imported and on for swiping, by identifier.
 /// - `SANDBOX_TRASH`: photos already dismissed: how many, or which.
@@ -52,6 +53,7 @@ enum SandboxStart {
 
         fill(galleries: words(wanted["SANDBOX_GALLERIES"]), trash: words(wanted["SANDBOX_TRASH"]))
         if wanted["SANDBOX_HISTORY"] != nil { fillHistory() }
+        if recipe == .store { SandboxStore.fill() }
         if let day = wanted["SANDBOX_DAY"] {
             do {
                 UserDefaults.standard.set(try Date("\(day)T12:00:00Z", strategy: .iso8601), forKey: "lastSelectedDate")

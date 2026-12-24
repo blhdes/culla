@@ -24,9 +24,13 @@ nonisolated final class SandboxLibrary: @unchecked Sendable {
         var canBeDeleted = true
         var isLandscape = false
         var bytes: Int64 = 2_500_000
+        /// A real photo instead of a drawing, and its size. Only for the store (`SandboxStore`).
+        var file: String?, pixels: CGSize?
+        var seconds: Double?
         var isScreenshot: Bool { look == .screenshot }
-        var duration: Double { isVideo ? 4 : 0 }
+        var duration: Double { seconds ?? (isVideo ? 4 : 0) }
         var size: CGSize {
+            if let pixels { return pixels }
             if isScreenshot { return CGSize(width: 1206, height: 2622) }
             return isLandscape ? CGSize(width: 4032, height: 3024) : CGSize(width: 3024, height: 4032)
         }

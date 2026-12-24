@@ -12,9 +12,13 @@ struct Words {
     let locale: Locale
     private let translations: Bundle?
 
+    private static let regions = [
+        "en": "en_US", "es": "es_ES", "de": "de_DE", "fr": "fr_FR", "it": "it_IT", "ja": "ja_JP", "pt-BR": "pt_BR", "zh-Hans": "zh_CN",
+    ]
+
     init(language: String) {
         self.language = language
-        locale = Locale(identifier: ["es": "es_ES", "de": "de_DE", "en": "en_US"][language] ?? language)
+        locale = Locale(identifier: Self.regions[language] ?? language)
         translations = Bundle(for: SandboxCase.self).path(forResource: language, ofType: "lproj").flatMap(Bundle.init(path:))
     }
 
