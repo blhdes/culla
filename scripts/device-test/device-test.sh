@@ -1,172 +1,214 @@
 #!/bin/bash
-# Culla device test: the automatable part of the fresh-install test pass
-# (vault: Projects/Culla/Phases/fresh-install-test-pass.md), on the iPhone
-# (never the simulator), plus the log lines section 10 asks for.
+# Culla's robot goes through the test list by itself (vault:
+# Projects/Culla/Phases/fresh-install-test-pass.md), on the iPhone and never
+# on the simulator.
+#
+# It only installs and opens «Culla pruebas» (agu.culla.pruebas): Culla with a
+# pretend photo library, which can't reach the iPhone's photos. The real Culla,
+# its data and Photos are never touched. This script checks that on the built
+# app every time, and stops before installing anything if it isn't so.
 #
 # Usage (from anywhere):
-#   scripts/device-test/device-test.sh                 # dry run: shows the plan
-#   scripts/device-test/device-test.sh --go            # every automated block
-#   scripts/device-test/device-test.sh --go --fresh    # first deletes Culla from the
-#                                                      # iPhone (its data too) for section 1
-#   scripts/device-test/device-test.sh --go 3 10       # only sections 3 and 10
-#   scripts/device-test/device-test.sh --go 11         # photo access denied, then full again
-#   scripts/device-test/device-test.sh collect         # after the boxes by hand:
-#                                                      # copy the log, rewrite the report
+#   scripts/device-test/device-test.sh             # says what it would do
+#   scripts/device-test/device-test.sh build       # builds and checks it, no iPhone needed
+#   scripts/device-test/device-test.sh --go        # every section, on the iPhone
+#   scripts/device-test/device-test.sh --go 4 S09_Languages S07_Duplicates/test2_tooFast
+#   scripts/device-test/device-test.sh report      # writes the last run's page again
+#   scripts/device-test/device-test.sh collect     # after the boxes by hand from Xcode: adds
+#                                                  # to that page what the real Culla wrote down
 #
-# Each run writes test-results/<date-time>/REPORT.md. test-results/ stays
-# out of git: the screens show your photos.
+# Each run leaves test-results/<date-time>/REPORT.html, out of git.
 #
-# Needs: the CullaUITests target (see the checklist, "Automation"), the
-# iPhone connected and unlocked, Developer Mode on, and
-# Settings → Developer → Enable UI Automation on. Face ID once per run.
-# UDID=… picks a device; its ID is never written to a file (public repo).
+# Needs the iPhone connected and unlocked, with Developer Mode and
+# Settings → Developer → Enable UI Automation on. And Do Not Disturb, so no
+# call or message gets in the robot's way. UDID=… picks an iPhone; its ID is
+# never written to a file of the repo (it's public).
 
 set -euo pipefail
 cd "$(dirname "$0")/../.."
-repo="$(pwd)"
 here="scripts/device-test"
-
 project="culla.xcodeproj"
-scheme="${SCHEME:-culla}"
-target="CullaUITests"
-bundle="agu.culla"
+scheme="Culla pruebas"
+bundle="agu.culla.pruebas"
+checks="CullaUITests/Checks"
 derived="build/device-test"
+products="$derived/Build/Products/Sandbox-iphoneos"
 
-tests_for() {
-  case "$1" in
-    1) echo "test01_firstLaunch test02_tour" ;;
-    3) echo "test03_homeCalendar" ;;
-    4) echo "test04_settings" ;;
-    8) echo "test08_insights" ;;
-    9) echo "test09_languages" ;;
-    10) echo "test10_freedSpace test10_clutterChip test10_clutterDeck" ;;
-    11) echo "test11_photoAccess" ;;
-    *) echo "" ;;
-  esac
-}
-about() {
-  case "$1" in
-    1) echo "first launch after --fresh (photo prompt, splash, tour timing), the tour's 3 stops, Saltar, light/dark contrast" ;;
-    3) echo "calendar starts on Monday, fast scroll, reopen speed, Este día shows today" ;;
-    4) echo "Respuesta háptica ON, Panel de galerías line swaps (put back after)" ;;
-    8) echo "Insights: chart frame, Almacenamiento opens" ;;
-    9) echo "English and German: Home, Settings, panel lines, clipped-text audit" ;;
-    10) echo "freed-space line on your current trash, clutter chips (15 skips), clutter deck as free and Pro, Home wall" ;;
-    11) echo "resets photo access: denied screen + Abrir Ajustes, then full access again (only when asked)" ;;
-  esac
-}
+stop() { echo "device-test.sh: $1" >&2; exit 1; }
+
+# ── What to do ───────────────────────────────────────────────────────────────
 
 mode="plan"
-fresh=false
-blocks=()
+wanted=()
 for argument in "$@"; do
   case "$argument" in
     --go) mode="go" ;;
-    --fresh) fresh=true ;;
-    collect) mode="collect" ;;
-    [0-9]|1[0-1]) blocks+=("$argument") ;;
-    *) echo "device-test.sh: unknown argument $argument" >&2; exit 1 ;;
+    build|report|collect) mode="$argument" ;;
+    [0-9]|[0-9][0-9])
+      files=("$checks/S$(printf '%02d' "$((10#$argument))")_"*.swift)
+      [ -e "${files[0]}" ] || stop "there are no checks for section $argument (6 goes with 5)"
+      for file in "${files[@]}"; do wanted+=("$(basename "$file" .swift)"); done ;;
+    S[0-9]*)
+      file="$checks/${argument%%/*}.swift"
+      [ -f "$file" ] || stop "there's no $file"
+      case "$argument" in */*) grep -q "func ${argument#*/}()" "$file" || stop "there's no ${argument#*/} in $file" ;; esac
+      wanted+=("$argument") ;;
+    *) stop "what is «${argument}»? The usage is at the top of the script" ;;
   esac
 done
-[ ${#blocks[@]} -eq 0 ] && blocks=(1 3 4 8 9 10)
+if [ ${#wanted[@]} -eq 0 ]; then
+  for file in "$checks"/*.swift; do wanted+=("$(basename "$file" .swift)"); done
+fi
 
+# What a file of checks says it does, from its first lines.
+about() {
+  awk 'NR > 4 { if ($0 !~ /^\/\/ +[^ ]/) exit; sub(/^\/\/ +/, ""); line = line (line ? " " : "") $0 } END { print line }' "$checks/$1.swift"
+}
+
+last_run() {
+  local run
+  run="$(find test-results -mindepth 1 -maxdepth 1 -type d 2>/dev/null | sort | tail -1)"
+  [ -n "$run" ] || stop "there are no runs yet in test-results/"
+  echo "$run"
+}
+
+# ── The iPhone ───────────────────────────────────────────────────────────────
+
+# Its ID, what it is, and what's missing to use it, one per line. Nothing if there's none.
 find_iphone() {
   local list
   list="$(mktemp)"
   xcrun devicectl list devices --json-output "$list" >/dev/null
-  python3 -I - "$list" <<'PY'
+  python3 - "$list" "${UDID:-}" <<'PY'
 import json, sys
-devices = json.load(open(sys.argv[1]))["result"]["devices"]
-# Only a real iPhone, never a simulator.
-phones = [d for d in devices
-          if d.get("hardwareProperties", {}).get("platform") == "iOS"
-          and d.get("hardwareProperties", {}).get("deviceType") == "iPhone"
-          and d.get("hardwareProperties", {}).get("reality") == "physical"]
-if not phones:
-    sys.exit("device-test.sh: no physical iPhone paired with this Mac")
-print(phones[0]["hardwareProperties"]["udid"])
+wanted = sys.argv[2]
+for device in json.load(open(sys.argv[1]))["result"]["devices"]:
+    hardware, about, link = (device.get(key, {}) for key in ("hardwareProperties", "deviceProperties", "connectionProperties"))
+    # Only a real iPhone, never a simulator.
+    if (hardware.get("platform"), hardware.get("deviceType"), hardware.get("reality")) != ("iOS", "iPhone", "physical"):
+        continue
+    if wanted and hardware.get("udid") != wanted:
+        continue
+    print(hardware["udid"])
+    print(f"{hardware.get('marketingName')}, iOS {about.get('osVersionNumber')}")
+    if link.get("tunnelState") == "unavailable":
+        print("not connected: plug it in and unlock it")
+    elif about.get("developerModeStatus") != "enabled":
+        print("without Developer Mode: Settings → Privacy & Security → Developer Mode")
+    break
 PY
   rm -f "$list"
 }
 
+# Copies the log an app keeps while it's a test or a Debug build. It only reads.
 copy_log() {
-  # The app writes it in Debug builds (culla/Helpers/DeviceTestLog.swift).
-  if xcrun devicectl device copy from --device "$udid" \
-      --domain-type appDataContainer --domain-identifier "$bundle" \
-      --source Library/Caches/device-test.log --destination "$1/device-test.log" >/dev/null 2>&1; then
-    echo "   log: $(wc -l <"$1/device-test.log" | tr -d ' ') lines copied from the iPhone"
+  if xcrun devicectl device copy from --device "$udid" --domain-type appDataContainer --domain-identifier "$1" \
+      --source Library/Caches/device-test.log --destination "$2" >/dev/null 2>&1; then
+    echo "   $(wc -l <"$2" | tr -d ' ') lines of log from $1"
   else
-    echo "   log: nothing to copy (is a Debug build installed, and was it opened?)"
+    echo "   no log to copy from $1"
   fi
 }
 
-udid="${UDID:-$(find_iphone 2>/dev/null || true)}"
-if [ -n "$udid" ]; then
-  echo "iPhone: found (ID kept out of files)."
-elif [ "$mode" = "plan" ]; then
-  echo "iPhone: not connected right now (needed for --go and collect)."
-else
-  echo "device-test.sh: no physical iPhone paired with this Mac" >&2
-  exit 1
-fi
+udid=""
+case "$mode" in plan|go|collect)
+  { read -r udid; read -r model; read -r missing; } < <(find_iphone 2>/dev/null) || true
+  if [ -z "$udid" ]; then echo "iPhone: none paired with this Mac."
+  else echo "iPhone: $model${missing:+, $missing}."
+  fi
+  if [ "$mode" != "plan" ]; then
+    [ -n "$udid" ] || stop "there's no iPhone to use"
+    [ -z "$missing" ] || stop "the iPhone is $missing"
+  fi ;;
+esac
 
-if [ "$mode" = "plan" ]; then
-  [ -d "$target" ] || echo "⚠️  No $target folder yet: create the target first (checklist, Automation)."
-  $fresh && echo "· --fresh: deletes Culla from the iPhone first. Its own data goes (galleries list, stats, trash list, settings); your photos and albums in Photos stay."
-  for block in "${blocks[@]}"; do
-    [ -n "$(tests_for "$block")" ] && echo "· section $block: $(about "$block")"
+# ── Building it, and checking that it's safe ─────────────────────────────────
+
+build() {
+  echo "== the texts and names the robot looks for"
+  python3 "$here/check.py" . || stop "the robot looks for things that aren't there"
+  echo "== building «Culla pruebas»"
+  xcodebuild build-for-testing -project "$project" -scheme "$scheme" -configuration Sandbox \
+    -derivedDataPath "$derived" -quiet "$@"
+  echo "== can it reach the photos?"
+  inspect
+}
+
+inspect() {
+  local app="$products/culla.app" robot="$products/CullaUITests-Runner.app/PlugIns/CullaUITests.xctest"
+  local id key binary name calls loads count=0
+  id="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Info.plist")"
+  [ "$id" = "$bundle" ] || stop "NOT installing: the app is $id, not $bundle"
+  # Without these texts iOS doesn't even let an app ask for the photos.
+  for key in NSPhotoLibraryUsageDescription NSPhotoLibraryAddUsageDescription; do
+    if /usr/libexec/PlistBuddy -c "Print :$key" "$app/Info.plist" >/dev/null 2>&1; then
+      stop "NOT installing: the app could ask for access to the photos"
+    fi
   done
-  echo "Never deletes, sorts or favourites a photo, never creates a gallery. Skips count in Insights."
-  echo "Dry run. --go installs a Debug Culla and the test runner on the iPhone and runs them."
-  exit 0
-fi
+  while IFS= read -r binary; do
+    case "$(file -b "$binary")" in *Mach-O*) ;; *) continue ;; esac
+    name="$(basename "$binary")"
+    calls="$(nm -u "$binary" 2>/dev/null)" || stop "NOT installing: $name can't be read"
+    loads="$(otool -L "$binary")" || stop "NOT installing: $name can't be read"
+    if grep -qE '_(OBJC_CLASS_\$_)?PH[A-Z]|_\$sSo[0-9]+PH' <<<"$calls"; then stop "NOT installing: $name calls Photos"; fi
+    if grep -qE '/Photos(UI)?\.framework/' <<<"$loads"; then stop "NOT installing: $name loads Photos"; fi
+    count=$((count + 1))
+  done < <(find "$app" "$robot" -type f)
+  [ "$count" -ge 2 ] || stop "NOT installing: the app or the robot isn't where it should be"
+  echo "   no: $id doesn't call Photos anywhere, and neither does the robot"
+}
 
-if [ "$mode" = "collect" ]; then
-  run="$(ls -d test-results/*/ 2>/dev/null | sort | tail -1)"
-  run="${run%/}"
-  if [ -z "$run" ]; then
+# ── The robot ────────────────────────────────────────────────────────────────
+
+run_robot() {
+  local run="$1" only=() check
+  for check in "${wanted[@]}"; do only+=("-only-testing:CullaUITests/$check"); done
+  printf '%s\n' "${wanted[@]}" >"$run/wanted.txt"
+  echo "== on the iPhone: ${wanted[*]}"
+  echo "   Leave it unlocked and don't touch it. The first time, iOS asks for its code."
+  # It says no when a check fails, and that's for the report.
+  xcodebuild test-without-building -project "$project" -scheme "$scheme" -configuration Sandbox \
+    -destination "platform=iOS,id=$udid" -derivedDataPath "$derived" "${only[@]}" -resultBundlePath "$run/run.xcresult" \
+    -test-timeouts-enabled YES -default-test-execution-time-allowance 900 -maximum-test-execution-time-allowance 900 \
+    2>&1 | tee "$run/xcodebuild.log" | grep -E "error:|Test Case .*(passed|failed)|\*\* TEST" || true
+  [ -d "$run/run.xcresult" ] || stop "Xcode left no results: $run/xcodebuild.log says why"
+  xcrun xcresulttool get test-results tests --path "$run/run.xcresult" >"$run/tests.json"
+  xcrun xcresulttool export attachments --path "$run/run.xcresult" --output-path "$run/attachments" >/dev/null
+  copy_log "$bundle" "$run/sandbox.log"
+}
+
+write_report() {
+  echo "== the report"
+  python3 -B "$here/report.py" "$1"
+  echo "   $1/REPORT.html"
+  if [ -t 1 ]; then open "$1/REPORT.html"; fi
+}
+
+# ── Doing it ─────────────────────────────────────────────────────────────────
+
+case "$mode" in
+  plan)
+    for check in "${wanted[@]}"; do echo "· $check: $(about "${check%%/*}")"; done
+    echo "Only «Culla pruebas» is installed and opened, with its pretend photos."
+    echo "This was just the plan: --go does it."
+    ;;
+
+  build) build -destination "generic/platform=iOS" CODE_SIGNING_ALLOWED=NO ;;
+
+  report) write_report "$(last_run)" ;;
+
+  collect)
+    run="$(last_run)"
+    copy_log agu.culla "$run/culla.log"
+    write_report "$run"
+    ;;
+
+  go)
     run="test-results/$(date +%Y-%m-%d-%H%M)"
     mkdir -p "$run"
-  fi
-  echo "== collect into $run"
-  copy_log "$run"
-  python3 -I "$here/report.py" "$run" "$repo"
-  exit 0
-fi
-
-[ -d "$target" ] || { echo "device-test.sh: no $target target yet (checklist, Automation)" >&2; exit 1; }
-
-run="test-results/$(date +%Y-%m-%d-%H%M)"
-mkdir -p "$run"
-only=()
-for block in "${blocks[@]}"; do
-  for method in $(tests_for "$block"); do
-    only+=("-only-testing:$target/DeviceChecks/$method")
-  done
-done
-
-if $fresh; then
-  echo "== delete Culla from the iPhone (fresh install)"
-  xcrun devicectl device uninstall app --device "$udid" "$bundle" >/dev/null
-fi
-
-echo "== build (Debug, for the iPhone)"
-xcodebuild build-for-testing \
-  -project "$project" -scheme "$scheme" -configuration Debug \
-  -destination "platform=iOS,id=$udid" -derivedDataPath "$derived" \
-  -allowProvisioningUpdates -quiet
-
-echo "== run sections ${blocks[*]} on the iPhone (unlock it, Face ID when asked)"
-set +e
-xcodebuild test-without-building \
-  -project "$project" -scheme "$scheme" -configuration Debug \
-  -destination "platform=iOS,id=$udid" -derivedDataPath "$derived" \
-  "${only[@]}" -resultBundlePath "$run/run.xcresult" \
-  | grep -E "error:|Test Case .*(passed|failed)|\*\* TEST"
-set -e
-
-echo "== collect"
-xcrun xcresulttool export attachments --path "$run/run.xcresult" --output-path "$run/attachments" >/dev/null
-copy_log "$run"
-python3 -I "$here/report.py" "$run" "$repo"
-echo "Open $run/REPORT.md. Then the ✋ boxes by hand, from Xcode (Debug), and: $here/device-test.sh collect"
+    build -destination "platform=iOS,id=$udid" -allowProvisioningUpdates
+    run_robot "$run"
+    write_report "$run"
+    echo "   $((SECONDS / 60)) minutes in all"
+    ;;
+esac

@@ -28,5 +28,5 @@ Packages/
 *~
 xcuserdata/
 
-# Device test runs (scripts/device-test): screens of the real photo library
+# Runs of the robot (scripts/device-test): its pictures, recordings and logs
 test-results/
