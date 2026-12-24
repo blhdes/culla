@@ -31,6 +31,8 @@ struct GalleryCoverView: View {
         }
         .frame(width: size, height: size)
         .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
+        // One picture for whoever fades it: if not, the icon shows through the photo.
+        .compositingGroup()
         .task(id: albumIdentifier) {
             guard let albumIdentifier else {
                 thumbnail = nil

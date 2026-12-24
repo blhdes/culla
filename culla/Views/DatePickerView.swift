@@ -111,7 +111,7 @@ struct DatePickerView: View {
                     if selectedMode == .thisDay {
                         Text("Photos already sorted into galleries also appear here.")
                             .font(.caption)
-                            .foregroundStyle(.secondary)
+                            .quietText()
                             .multilineTextAlignment(.center)
                             .padding(.horizontal)
                             .transition(.opacity)
@@ -381,7 +381,7 @@ struct DatePickerView: View {
                  ? "Sorted photos stay in the source album too."
                  : "Sorted photos are removed from the source album.")
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .quietText()
         }
         .padding(.horizontal)
     }
@@ -397,7 +397,7 @@ struct DatePickerView: View {
                 .foregroundStyle(.primary)
             Text("Photos from this day in past years")
                 .font(.subheadline)
-                .foregroundStyle(.secondary)
+                .quietText()
         }
         .multilineTextAlignment(.center)
         .padding(.horizontal)

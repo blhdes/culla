@@ -41,7 +41,7 @@ struct HomeStartPointView: View {
                         .font(.footnote.weight(.semibold))
                         .textCase(.uppercase)
                         .kerning(0.8)
-                        .foregroundStyle(.secondary)
+                        .quietText()
                     Spacer(minLength: 12)
                     pickDayButton
                 }
@@ -65,7 +65,7 @@ struct HomeStartPointView: View {
                 StartThumbnails(identifiers: start.firstPhotos)
                 Text(details)
                     .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .quietText()
                     .monospacedDigit()
                     .contentTransition(.numericText())
                     .lineLimit(2)
@@ -160,7 +160,7 @@ struct HomeStartPointView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
         .font(.footnote)
-        .foregroundStyle(.secondary)
+        .quietText()
         .lineLimit(1)
         .opacity(start.timeline?.months.isEmpty == false ? 1 : 0)
         .accessibilityHidden(true)

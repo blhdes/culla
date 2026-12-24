@@ -17,6 +17,7 @@ struct MonthTimeline: View {
     /// What's really on screen, also halfway through an animation.
     @State private var shown = ShownPosition()
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @HasPhotoWall private var hasPhotoWall
     @ScaledMetric(relativeTo: .caption2) private var yearSize: CGFloat = 10
 
     private struct Drag {
@@ -28,7 +29,7 @@ struct MonthTimeline: View {
         GeometryReader { geo in
             MonthTape(
                 position: position, timeline: timeline, marked: marked,
-                yearSize: min(yearSize, 14), shown: shown
+                yearSize: min(yearSize, 14), isOverPhotos: hasPhotoWall, shown: shown
             )
             .contentShape(Rectangle())
             .gesture(scrub(width: geo.size.width).updating($isTouching) { _, isTouching, _ in isTouching = true })
@@ -123,6 +124,7 @@ private struct MonthTape: View, Animatable {
     let timeline: PhotoTimeline
     let marked: Int?
     let yearSize: CGFloat
+    let isOverPhotos: Bool
     let shown: ShownPosition
 
     // As chosen in the workshop (2026-12-24): barWidth 5, timelineHeight 44.
@@ -168,7 +170,7 @@ private struct MonthTape: View, Animatable {
             let bar = CGRect(x: center - Self.barWidth / 2, y: Self.bottom - height, width: Self.barWidth, height: height)
             context.fill(
                 Path(roundedRect: bar, cornerRadius: min(2, height / 2)),
-                with: .color(.primary.opacity(index >= current ? 0.86 : 0.22))
+                with: .color(.primary.opacity(index >= current ? 0.86 : isOverPhotos ? 0.4 : 0.22))
             )
             if index == marked {
                 context.fill(Path(ellipseIn: CGRect(x: center - 2.6, y: Self.bottom + 2, width: 5.2, height: 5.2)), with: .color(.primary))
@@ -176,7 +178,7 @@ private struct MonthTape: View, Animatable {
             if calendar.component(.month, from: month.start) == 1 {
                 let year = Text(verbatim: String(calendar.component(.year, from: month.start)))
                     .font(.system(size: yearSize, weight: .semibold))
-                    .foregroundStyle(.primary.opacity(0.6))
+                    .foregroundStyle(.primary.opacity(isOverPhotos ? 0.88 : 0.6))
                 context.draw(year, at: CGPoint(x: center, y: size.height), anchor: .bottom)
             }
         }
