@@ -50,6 +50,8 @@ struct GalleriesView: View {
     /// the gallery is deleted while its row is still on its way out.
     @State private var deletingID: UUID?
     @State private var namesBeforeEdit: [UUID: String] = [:]
+    /// Where the list starts on the screen, for the header that stays pinned there.
+    @State private var listTop: CGFloat = 0
 
     var body: some View {
         NavigationStack(path: $navPath) {
@@ -139,10 +141,12 @@ struct GalleriesView: View {
                     }
                 } header: {
                     HStack {
-                        Text(selectionStatusText)
-                            .font(.system(.footnote, design: .rounded).weight(.medium))
-                            .foregroundStyle(activeGalleryCount == 0 ? Color.orange : Color.secondary)
-                            .textCase(nil)
+                        PinnedHeaderText(
+                            text: selectionStatusText,
+                            color: activeGalleryCount == 0 ? .orange : .secondary,
+                            listTop: listTop
+                        )
+                        .textCase(nil)
                         Spacer()
                         SortChip(field: sortField, descending: $sortDescending)
                     }
@@ -150,6 +154,7 @@ struct GalleriesView: View {
             }
         }
         .listStyle(.plain)
+        .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: { listTop = $0 }
         .scrollContentBackground(.hidden)
         .background(Color(.systemBackground).ignoresSafeArea())
         .environment(\.editMode, $editMode)
