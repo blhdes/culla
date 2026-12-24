@@ -112,7 +112,7 @@ extension SandboxCase {
     func importAlbums(_ names: [String], within seconds: TimeInterval = 60) throws {
         try needScreen(t("Import Albums"))
         for name in names { try tapInList(name) }
-        try tap(t("Import (%lld)", names.count))
+        try tap(t("Import"))
         step = "waiting for the import to end"
         guard isGone(t("Import Albums"), within: seconds) else { throw lost("The import didn't end") }
     }

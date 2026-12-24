@@ -55,7 +55,8 @@ extension SandboxCase {
 
     /// The number at the right of a text, on the same line.
     func value(beside name: String) throws -> String? {
-        let texts = try screen().filter { $0.type == .staticText && $0.frame.height > 0 }
+        // Of any kind: in a card that's modal for VoiceOver, texts aren't «texts».
+        let texts = try screen().filter { !$0.label.isEmpty && $0.frame.height > 0 }
         // The same words can also be somewhere else, like a chart's legend.
         for row in texts.reversed() where row.label == name {
             let value = texts.first {
@@ -89,9 +90,12 @@ extension SandboxCase {
     func tapInList(_ text: String) throws {
         step = "looking for «\(text)» in the list"
         for _ in 0..<14 {
-            if let found = find(text, within: 0.4), found.isHittable { return found.tap() }
+            // Not at the very bottom: the search field floats over the last rows.
+            if let found = find(text, within: 0.4), found.isHittable, found.frame.midY < screenSize.height * 0.86 { return found.tap() }
             try drag(from: CGPoint(x: 0.5, y: 0.75), to: CGPoint(x: 0.5, y: 0.45), hold: 0.2)
         }
+        // The end of the list, with nowhere further to scroll.
+        if let found = find(text, within: 0.4), found.isHittable { return found.tap() }
         throw lost("«\(text)» isn't in the list")
     }
 

@@ -27,7 +27,9 @@ extension SandboxCase {
     }
 
     /// The same with the distance in points, for the lines where a gesture starts to count.
-    func drag(from start: CGPoint, by points: CGVector, speed: CGFloat = 300, hold: TimeInterval = 0.5) throws {
+    /// Slow: iOS adds the finger's push to the distance, and the robot's stop doesn't
+    /// take it away. At 300 points a second, 40 counted as 83. At 80, as 51.
+    func drag(from start: CGPoint, by points: CGVector, speed: CGFloat = 80, hold: TimeInterval = 0.5) throws {
         try stayInFront()
         let first = spot(start)
         first.press(forDuration: 0.05, thenDragTo: first.withOffset(points), withVelocity: XCUIGestureVelocity(speed), thenHoldForDuration: hold)
@@ -69,9 +71,8 @@ extension SandboxCase {
     func undo() throws {
         step = "undoing"
         for _ in 0..<5 {
-            let everything = try screen()
-            if let button = undoButton(in: everything) { return try touch(button) }
-            guard let date = everything.first(where: { $0.type == .button && $0.label.range(of: #"\d{4}"#, options: .regularExpression) != nil }) else { break }
+            if let button = try stillUndoButton() { return try touch(button) }
+            guard let date = dateButton(in: try screen()) else { break }
             try touch(date)
         }
         throw lost("«\(t("Undo"))» didn't show")
@@ -79,13 +80,26 @@ extension SandboxCase {
 
     /// How many swipes there are to undo, after tapping the date. 0 if it isn't offered.
     func undoCount() throws -> Int {
-        let everything = try screen()
-        if undoButton(in: everything) == nil,
-           let date = everything.first(where: { $0.type == .button && $0.label.range(of: #"\d{4}"#, options: .regularExpression) != nil }) {
-            try touch(date)
-        }
-        guard let label = undoButton(in: try screen())?.label else { return 0 }
+        if try stillUndoButton() == nil, let date = dateButton(in: try screen()) { try touch(date) }
+        guard let label = try stillUndoButton()?.label else { return 0 }
         return Int(label.filter(\.isNumber)) ?? 1
+    }
+
+    /// The button once it has stopped: it slides in where the date was, so a
+    /// touch on its way misses it, or hits it when aiming at the date.
+    private func stillUndoButton() throws -> Seen? {
+        var last: Seen?
+        for _ in 0..<8 {
+            let button = undoButton(in: try screen())
+            if let button, let last, abs(button.frame.midY - last.frame.midY) < 1 { return button }
+            last = button
+            rest(0.1)
+        }
+        return last
+    }
+
+    private func dateButton(in everything: [Seen]) -> Seen? {
+        everything.first { $0.type == .button && $0.label.range(of: #"\d{4}"#, options: .regularExpression) != nil }
     }
 
     private func undoButton(in everything: [Seen]) -> Seen? {
@@ -117,9 +131,9 @@ extension SandboxCase {
         deck.chip = everything.first { $0.identifier == "swipe.chip" }?.label
         // Nothing else on this screen is a picture that ends in a year.
         deck.date = everything.first { $0.type == .image && $0.label.range(of: #"\d{4}$"#, options: .regularExpression) != nil }?.label ?? ""
-        // The heart goes in the date's button, after the date.
-        deck.hasHeart = !deck.date.isEmpty && everything.contains {
-            $0.type == .button && $0.label.hasPrefix(deck.date) && $0.label.count > deck.date.count
+        // The heart goes on the date's row. The big one of the gesture is over the photo.
+        if let row = dateButton(in: everything)?.frame {
+            deck.hasHeart = everything.contains { $0.identifier == "heart.fill" && abs($0.frame.midY - row.midY) < row.height }
         }
         return deck
     }

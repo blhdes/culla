@@ -47,7 +47,8 @@ final class S04_Deck: SandboxCase {
         try favoriteCard()
         let favorite = try now(until: { $0.library.favorites.contains(Pretend.loose(4)) })
         let liked = try deck(until: \.hasHeart)
-        check("C4.1", "Up: the photo gets its heart and stays", favorite.library.favorites.contains(Pretend.loose(4)) && liked.hasHeart && liked.place == 4)
+        check("C4.1", "Up: the photo gets its heart and stays", favorite.library.favorites.contains(Pretend.loose(4)) && liked.hasHeart && liked.place == 4,
+              "In Photos: \(favorite.library.favorites.contains(Pretend.loose(4))). On the date: \(liked.hasHeart)")
 
         try shareCard()
         let title = try need(app.staticTexts["sandbox.share.title"], "the share menu").label
@@ -183,8 +184,7 @@ final class S04_Deck: SandboxCase {
         covers("C4.4", "C4.11")
         try open(galleries: [dog], day: Pretend.looseDay)
         try waitForHome()
-        try tap(t("Timer"))
-        try tap(t("%lld min", 2))
+        try setTimer(minutes: 2)
         try startDeck()
         snap("C4.11", "deck")
 

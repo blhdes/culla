@@ -56,7 +56,7 @@ final class S10_Clutter: SandboxCase {
               "Label: \(chip.integral). Back: \(back.integral)")
         // 45 points toward the galleries: almost all of the way, without dropping it.
         step = "holding a photo on its way to the galleries"
-        try drag(from: CGPoint(x: 0.5, y: 0.5), by: CGVector(dx: 45, dy: 0), speed: 400, hold: 2)
+        try drag(from: CGPoint(x: 0.5, y: 0.5), by: CGVector(dx: 45, dy: 0), hold: 2)
         moment("C10.Q.6", "on-its-way", heldFor: 2)
         rest(0.5)
         try stayInFront()

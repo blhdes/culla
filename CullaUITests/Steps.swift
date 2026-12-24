@@ -59,6 +59,17 @@ extension SandboxCase {
         rest(0.5)
     }
 
+    /// Sets the timer on Home. The choice is touched on its left: where «2 min»
+    /// opens over the start button, that button takes the touch (seen 2026-12-24).
+    func setTimer(minutes: Int) throws {
+        let choice = t("%lld min", minutes)
+        try tap(t("Timer"))
+        let row = try need(app.buttons[choice].firstMatch, "«\(choice)»")
+        rest(0.5)
+        row.coordinate(withNormalizedOffset: CGVector(dx: 0.15, dy: 0.5)).press(forDuration: 0.1)
+        guard isGone(t("%lld min", 10), within: 3) else { throw lost("The timer's menu didn't close") }
+    }
+
     /// The ✕ of the album on Home: back to all the photos.
     func clearAlbum() throws {
         step = "tapping the ✕ of the album"
@@ -76,8 +87,9 @@ extension SandboxCase {
 
     /// Cullaing, This Day or Duplicates, at the bottom of Home.
     func choose(mode: String) throws {
-        try waitForHome()
-        try tap(mode)
+        // Not the start button: «Duplicados» doesn't have it, and in «Este día» it's called the same.
+        try need(app.buttons["home.settings"], "Home", within: 30)
+        try tap(app.buttons.matching(NSPredicate(format: "label == %@ AND identifier != 'home.start'", mode)).firstMatch, "«\(mode)»")
     }
 
     /// Closes a sheet that has no button for it, pulling it down from its top.

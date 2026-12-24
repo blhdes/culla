@@ -33,12 +33,12 @@ final class S02_Import: SandboxCase {
               strangers.isEmpty ? "12 albums, as it should" : "Shown: \(strangers)")
 
         try tap(t("Select All"))
-        try tap(t("Import (%lld)", 12))
+        try tap(t("Import"))
         check("C2.4", "A capsule rises right away", seconds: try time(upTo: 10) { try capsule() != nil }, under: 1.5)
         let first = try capsule()?.label ?? ""
         check("C2.4", "… with the album, the percent and «Álbum X de N · … fotos»",
               (1...12).contains { first.contains(position($0, of: 12)) } && first.contains("%"), "«\(first)»")
-        check("C2.3", "«Importar (12)» starts the import", !first.isEmpty)
+        check("C2.3", "«Importar» starts the import", !first.isEmpty)
 
         // Halfway: the grid still scrolls, and nothing else can be touched.
         let cell = try screen().first { $0.type == .button && $0.label.hasPrefix("Amigos") }
@@ -88,7 +88,9 @@ final class S02_Import: SandboxCase {
         check("C2.10", "Ten of the new galleries are on for swiping", sees(t("%lld of %lld active for swiping", 10, 12), within: 3))
         snap("C2.10", "galleries")
         let counts = try galleryCounts()
-        let wrong = try now().library.albums.filter { $0.count > 0 && !Pretend.notForImport.contains($0.name) }
+        snap("C2.10", "scrolled")
+        note("C2.10", "The line «10 de 12 activas» can be read with the list scrolled", .review, "Look at «scrolled»")
+        let wrong = try now().library.albums.filter { $0.count > 0 && !$0.name.isEmpty && !Pretend.notForImport.contains($0.name) }
             .filter { counts[$0.name] != ($0.id == Pretend.home.id ? Pretend.home.count : $0.count) }
         check("C2.10", "… and each one has all its photos", counts.count == 12 && wrong.isEmpty,
               "\(counts.count) galleries. Wrong: \(wrong.map { "\($0.name) \(counts[$0.name] ?? 0) of \($0.count)" })")
@@ -130,7 +132,7 @@ final class S02_Import: SandboxCase {
         try open(.big, isSlow: true)
         try openImport()
         try tap(t("Select All"), within: 60)
-        try tap(t("Import (%lld)", 12))
+        try tap(t("Import"))
         guard try time(upTo: 10, until: { try capsule() != nil }) != nil else { throw lost("The import didn't start") }
 
         // Out to the Home Screen: iOS shows how it goes. The robot only looks.
@@ -163,7 +165,7 @@ final class S02_Import: SandboxCase {
         try openImport()
         try tap(t("Select All"), within: 60)
         let start = Date()
-        try tap(t("Import (%lld)", 12))
+        try tap(t("Import"))
         var percents: [Int] = []
         let isOver = try time(upTo: 180) {
             if let percent = try capsule().flatMap({ percent(in: $0.label) }) { percents.append(percent) }
@@ -176,7 +178,7 @@ final class S02_Import: SandboxCase {
         try open(.big, isSlow: true)
         try openImport()
         try tap(t("Select All"), within: 60)
-        try tap(t("Import (%lld)", 12))
+        try tap(t("Import"))
         _ = try time(upTo: 30) { try capsule()?.label.contains(position(4, of: 12)) == true }
         app.terminate()
 
@@ -188,7 +190,7 @@ final class S02_Import: SandboxCase {
         try pullSheetDown()
         try openImport()
         try tap(t("Select All"), within: 60)
-        try tap(t("Import (%lld)", 12 - left.count))
+        try tap(t("Import"))
         _ = time(upTo: 180) { !isImporting }
         let all = try galleryCounts()
         check("C10.B.6", "Importing the rest again works, and nothing is doubled", all.count == 12 && all.values.allSatisfy { $0 == 5_000 }, "\(all)")

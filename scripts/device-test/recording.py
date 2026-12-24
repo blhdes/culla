@@ -13,8 +13,9 @@ import subprocess
 from datetime import datetime
 from pathlib import Path
 
-# Seconds to move every cut by, if they come out early or late on this iPhone.
-OFFSET = float(os.environ.get("VIDEO_OFFSET", 0))
+# Seconds to move every cut by. The recording starts a little after the test, and
+# the robot notices the end of a gesture a little late: together, about a second.
+OFFSET = float(os.environ.get("VIDEO_OFFSET", -1))
 LONGEST = 20
 
 

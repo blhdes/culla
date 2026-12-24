@@ -26,8 +26,7 @@ final class S09_Languages: SandboxCase {
 
         // The guide, and the summary two minutes later.
         try waitForHome()
-        try tap(t("Timer"))
-        try tap(t("%lld min", 2))
+        try setTimer(minutes: 2)
         try startDeck()
         _ = find(t("Sort"), within: 6)
         rest(0.6)
@@ -88,7 +87,7 @@ final class S09_Languages: SandboxCase {
         try tap(t("Import from Phone"))
         try needScreen(t("Import Albums"))
         for album in [Pretend.long, Pretend.trip, Pretend.home] { try tapInList(album.name) }
-        try tap(t("Import (%lld)", 3))
+        try tap(t("Import"))
         var texts: [String] = []
         _ = try time(upTo: 20) {
             if let capsule = try screen().first(where: { $0.label.contains("%") })?.label, texts.last != capsule {

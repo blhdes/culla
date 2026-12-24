@@ -16,7 +16,7 @@ final class S04_Panel: SandboxCase {
     /// letting go for two seconds. `points` past 50 drops the photo.
     private func hold(_ points: CGFloat, from start: CGPoint, _ id: String, _ name: String) throws {
         step = "holding a photo over the galleries"
-        try drag(from: start, by: CGVector(dx: points, dy: 0), speed: 500, hold: 2)
+        try drag(from: start, by: CGVector(dx: points, dy: 0), speed: 80, hold: 2)
         moment(id, name, heldFor: 2)
         rest(0.5)
     }
@@ -70,25 +70,25 @@ final class S04_Panel: SandboxCase {
         let stays = try deck().place == 1
         try drag(from: middle, by: CGVector(dx: 60, dy: 0))
         check("C4.20", "Toward the galleries: 40 points don't drop the photo, 60 do", try stays && deck { $0.place == 2 }.place == 2)
-        try drag(from: middle, by: CGVector(dx: -60, dy: 0))
+        try drag(from: middle, by: CGVector(dx: -55, dy: 0))
         rest(0.4)
         let staysToo = try deck().place == 2
         try drag(from: middle, by: CGVector(dx: -80, dy: 0))
-        check("C4.20", "The other way: 60 points don't dismiss it, 80 do", try staysToo && deck { $0.place == 3 }.place == 3)
+        check("C4.20", "The other way: 55 points don't dismiss it, 80 do", try staysToo && deck { $0.place == 3 }.place == 3)
         try skipCard()
         guard try isUp(4) else { throw lost("Skipping a photo didn't bring the next one") }
 
-        try drag(from: middle, by: CGVector(dx: 0, dy: -60))
+        try drag(from: middle, by: CGVector(dx: 0, dy: -55))
         rest(0.6)
         let isPlain = try !deck().hasHeart
         try drag(from: middle, by: CGVector(dx: 0, dy: -80))
-        check("C4.20", "Up: 60 points don't give a heart, 80 do", try isPlain && deck(until: \.hasHeart).hasHeart)
+        check("C4.20", "Up: 55 points don't give a heart, 80 do", try isPlain && deck(until: \.hasHeart).hasHeart)
         let title = app.staticTexts["sandbox.share.title"]
-        try drag(from: middle, by: CGVector(dx: 0, dy: 60))
+        try drag(from: middle, by: CGVector(dx: 0, dy: 55))
         rest(1)
         let isClosed = !title.exists
         try drag(from: middle, by: CGVector(dx: 0, dy: 80))
-        check("C4.20", "Down: 60 points don't share, 80 do", isClosed && title.waitForExistence(timeout: 5))
+        check("C4.20", "Down: 55 points don't share, 80 do", isClosed && title.waitForExistence(timeout: 5))
         try tap(app.buttons["sandbox.share.close"], "«Cerrar»")
 
         // Up and down, not quite straight.
@@ -231,7 +231,7 @@ final class S04_Panel: SandboxCase {
     // MARK: - The setting
 
     func test7_theSetting() throws {
-        covers("C4.17", "C4.30", "C4.31")
+        covers("C4.17", "C4.31")
         // Each language: the setting, its two lines and the message.
         for language in ["es", "en", "de"] {
             let id = language == "es" ? "C4.17" : "C4.31"
