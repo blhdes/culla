@@ -12293,7 +12293,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Questo giorno"
+            "value" : "Oggi"
           }
         },
         "ja" : {
@@ -12380,7 +12380,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aujourd'hui"
+            "value" : "Auj."
           }
         },
         "it" : {
