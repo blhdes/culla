@@ -53,8 +53,8 @@ nonisolated struct AlbumImportFailure: Error {
 /// Creates galleries from iPhone albums on its own database context, away
 /// from the main thread, so a big first import never freezes the screen.
 ///
-/// Create it inside `Task.detached`: a model actor made on the main thread
-/// does its work on the main thread too, which would bring the freeze back.
+/// Create it and call it inside `Task.detached`: a model actor made or called
+/// from the main thread does its work there too, which would bring the freeze back.
 @ModelActor
 actor AlbumImporter {
     /// How many photo records to add between two progress updates. Small
@@ -66,15 +66,20 @@ actor AlbumImporter {
     /// Each album is saved as soon as it's done, so if the app closes
     /// mid-import, the albums already saved stay whole. Cancelling the task
     /// stops it at the next progress step and drops only the album in progress.
+    ///
+    /// Not `async` on purpose. After an `await` on the main actor, SwiftData's
+    /// actor goes on working on the main thread. So progress goes out through
+    /// `report`, which nobody has to wait for. It's finished when this returns.
     func importAlbums(
         _ albums: [AlbumImportRequest],
         startingDisplayOrder: Int,
-        onProgress: @escaping @MainActor @Sendable (AlbumImportProgress) -> Void
-    ) async throws -> [UUID] {
+        from service: PhotoLibraryService,
+        report: AsyncStream<AlbumImportProgress>.Continuation
+    ) throws -> [UUID] {
+        defer { report.finish() }
         // Records wait without a gallery until their album is complete, so
         // nothing may be saved before that.
         modelContext.autosaveEnabled = false
-        let service = await PhotoLibraryService.shared
         var progress = AlbumImportProgress(
             albumCount: albums.count,
             photosTotal: albums.reduce(0) { $0 + $1.estimatedPhotoCount }
@@ -88,7 +93,7 @@ actor AlbumImporter {
             progress.albumIndex = index
             progress.albumPhotosDone = 0
             progress.albumPhotosTotal = album.estimatedPhotoCount
-            await onProgress(progress)
+            report.yield(progress)
 
             let identifiers = service.fetchAssetIdentifiers(
                 from: .distantPast,
@@ -118,7 +123,7 @@ actor AlbumImporter {
                 if inserted.isMultiple(of: Self.progressStep) {
                     progress.photosDone = photosDoneBefore + inserted
                     progress.albumPhotosDone = inserted
-                    await onProgress(progress)
+                    report.yield(progress)
                     try stopIfCancelled(album: album.name, savedIDs: newGalleryIDs, progress: progress, start: start)
                 }
             }
@@ -143,7 +148,7 @@ actor AlbumImporter {
             progress.photosDone = photosDoneBefore + identifiers.count
             progress.albumPhotosDone = identifiers.count
             progress.albumsFinished = index + 1
-            await onProgress(progress)
+            report.yield(progress)
         }
 
         print("[import] \(albums.count) albums, \(progress.photosDone) photos in \(Self.timing(progress.photosDone, since: start))")

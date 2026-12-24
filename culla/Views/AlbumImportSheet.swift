@@ -132,17 +132,23 @@ struct AlbumImportSheet: View {
             // Closing mid-import would still create the galleries a moment later.
             .interactiveDismissDisabled(isImporting)
             .toolbar {
+                // Shrinks a little where it doesn't fit, instead of losing its end.
+                ToolbarItem(placement: .principal) {
+                    Text("Import Albums")
+                        .font(.headline)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                        .accessibilityAddTraits(.isHeader)
+                }
                 ToolbarItem(placement: .topBarLeading) {
                     Button("Cancel") { dismiss() }
                         .disabled(isImporting)
                 }
                 ToolbarItem(placement: .topBarTrailing) {
-                    let label: LocalizedStringKey = selectedAlbumIDs.isEmpty
-                        ? "Import"
-                        : "Import (\(selectedAlbumIDs.count))"
-                    // The progress capsule at the bottom shows the import,
-                    // so the button just stays disabled while it runs.
-                    Button(label) {
+                    // No count here: it's on the line below, and the title needs
+                    // the room. The progress capsule at the bottom shows the
+                    // import, so the button just stays disabled while it runs.
+                    Button("Import") {
                         Task { await importSelected() }
                     }
                     .fontWeight(.semibold)
@@ -289,10 +295,11 @@ struct AlbumImportSheet: View {
 
         // A huge one keeps going past that (iOS 26+; nil otherwise).
         let background = AlbumImportBackgroundTask.start(for: firstProgress)
-        let report: @MainActor @Sendable (AlbumImportProgress) -> Void = {
-            importProgress = $0
-            background?.update($0)
-        }
+        // Only the latest progress matters: if the screen falls behind, it skips ahead.
+        let (updates, report) = AsyncStream.makeStream(
+            of: AlbumImportProgress.self, bufferingPolicy: .bufferingNewest(1)
+        )
+        let service = PhotoLibraryService.shared
 
         let newGalleryIDs: [UUID]
         do {
@@ -303,10 +310,15 @@ struct AlbumImportSheet: View {
                 return try await importer.importAlbums(
                     requests,
                     startingDisplayOrder: startingOrder,
-                    onProgress: report
+                    from: service,
+                    report: report
                 )
             }
             background?.onExpire = { importTask.cancel() }
+            for await progress in updates {
+                importProgress = progress
+                background?.update(progress)
+            }
             newGalleryIDs = try await importTask.value
         } catch let failure as AlbumImportFailure {
             background?.finish(success: false)

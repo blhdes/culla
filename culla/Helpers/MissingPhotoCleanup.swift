@@ -15,8 +15,8 @@ import Photos
 /// galleries, deleting and saving these records on the main thread froze the app at
 /// launch for 10–20 seconds (long enough for iOS to kill it).
 ///
-/// Create it inside `Task.detached`: a model actor made on the main thread does its
-/// work on the main thread too, which would bring the freeze back.
+/// Create it and call it inside `Task.detached`: a model actor made or called from
+/// the main thread does its work there too, which would bring the freeze back.
 @ModelActor
 actor MissingPhotoCleaner {
 
@@ -215,7 +215,8 @@ struct MissingPhotoCleanup: View {
                         MissingPhotoCleaner(modelContainer: container)
                     }.value
                 }
-                await cleaner?.prune()
+                guard let cleaner else { return }
+                await Task.detached(priority: .utility) { await cleaner.prune() }.value
             }
     }
 }
