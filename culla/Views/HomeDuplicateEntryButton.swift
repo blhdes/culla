@@ -7,6 +7,7 @@ struct HomeDuplicateEntryButton: View {
     let onLocked: () -> Void
 
     @Environment(\.appAccent) private var accent
+    @HasPhotoWall private var hasPhotoWall
     @Environment(SubscriptionManager.self) private var subscriptions
 
     var body: some View {
@@ -24,15 +25,15 @@ struct HomeDuplicateEntryButton: View {
                 if subscriptions.isPro {
                     Image(systemName: "plus")
                         .font(.system(size: 44, weight: .light))
-                        .foregroundStyle(accent)
+                        .foregroundStyle(hasPhotoWall ? .ink : accent)
                 } else {
                     VStack(spacing: 8) {
                         Image(systemName: "lock.fill")
                             .font(.system(size: 32, weight: .light))
-                            .foregroundStyle(accent)
+                            .foregroundStyle(hasPhotoWall ? .ink : accent)
                         Text("Pro")
                             .font(.caption.weight(.semibold))
-                            .foregroundStyle(accent)
+                            .foregroundStyle(hasPhotoWall ? .ink : accent)
                     }
                 }
             }

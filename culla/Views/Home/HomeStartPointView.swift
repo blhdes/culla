@@ -10,6 +10,7 @@ struct HomeStartPointView: View {
     let onPickDay: () -> Void
 
     @Environment(\.appAccent) private var accent
+    @HasPhotoWall private var hasPhotoWall
     @Environment(\.colorScheme) private var colorScheme
     @ScaledMetric(relativeTo: .largeTitle) private var titleSize: CGFloat = 34
 
@@ -81,7 +82,7 @@ struct HomeStartPointView: View {
             Label("Pick a day", systemImage: "calendar")
                 .font(.subheadline.weight(.medium))
                 .labelStyle(.titleAndIcon)
-                .foregroundStyle(accent.forText(in: colorScheme))
+                .foregroundStyle(hasPhotoWall ? .ink : accent.forText(in: colorScheme))
                 // A finger needs more room than the words take.
                 .padding(.vertical, 12)
                 .contentShape(Rectangle())

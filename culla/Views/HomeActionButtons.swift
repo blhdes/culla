@@ -9,6 +9,7 @@ struct HomeActionButtons: View {
 
     @Environment(\.appAccent) private var accent
     @Environment(\.colorScheme) private var colorScheme
+    @HasPhotoWall private var hasPhotoWall
 
     var body: some View {
         if #available(iOS 26, *) {
@@ -47,13 +48,20 @@ struct HomeActionButtons: View {
                 .foregroundStyle(.primary)
             }
             .controlSize(.large)
-            .tint(accent.forText(in: colorScheme))
+            .tint(startTint)
             .accessibilityIdentifier("home.start")
             .animation(.easeInOut(duration: 0.2), value: selectedMode)
         }
         .tourTarget(.startButton)
         // Bigger than this, the words of the button don't fit beside the timer.
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+    }
+
+    /// On glass with photos behind, no colour can be read: black or white, like
+    /// the rest of Home's words. Before iOS 26 the button is solid.
+    private var startTint: Color {
+        if #available(iOS 26, *), hasPhotoWall { return .ink }
+        return accent.forText(in: colorScheme)
     }
 
     private var startLabel: String {
