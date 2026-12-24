@@ -183,6 +183,13 @@ final class DuplicateSweepViewModel {
         return result
     }
 
+    /// Takes photos out of the trash: the ones iOS doesn't let Culla delete.
+    func recover(_ identifiers: Set<String>) {
+        DismissedPhoto.recover(identifiers, in: modelContext)
+        markedIdentifiers.removeAll { identifiers.contains($0) }
+        lastAction = nil
+    }
+
     // MARK: - Private
 
     @MainActor

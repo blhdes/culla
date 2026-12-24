@@ -189,6 +189,9 @@ extension PhotoLibraryService {
         /// Photos iOS wouldn't delete. They're still in the library, so
         /// callers must keep their records.
         var refused: Set<String> = []
+        /// The refused ones no app can ever delete. The rest of them failed
+        /// this time only.
+        var protected: Set<String> = []
     }
 
     /// Permanently deletes photos from the iPhone library. iOS shows one confirmation dialog.
@@ -207,6 +210,7 @@ extension PhotoLibraryService {
         guard !assets.isEmpty else { return DeletionResult() }
 
         let deletable = assets.filter { $0.canPerform(.delete) }
+        let protected = Set(assets.map(\.localIdentifier)).subtracting(deletable.map(\.localIdentifier))
         // None of them: let iOS have the last word instead of giving up.
         let targets = deletable.isEmpty ? assets : deletable
         let targetIDs = targets.map(\.localIdentifier)
@@ -231,12 +235,12 @@ extension PhotoLibraryService {
             invalidateCalendarDataCache()
             CalendarThumbnailCache.shared.evict(targetIDs)
             if !refused.isEmpty { print("culla: iOS doesn't let apps delete \(refused.count) of the photos") }
-            return DeletionResult(deletedCount: count, refused: refused)
+            return DeletionResult(deletedCount: count, refused: refused, protected: protected.intersection(refused))
         } catch let error as PHPhotosError where error.code == .userCancelled {
             return DeletionResult() // "Don't Allow"
         } catch {
             print("culla: Failed to delete photos: \(Self.describe(error))")
-            return DeletionResult(refused: refused.union(targetIDs))
+            return DeletionResult(refused: refused.union(targetIDs), protected: protected)
         }
     }
 

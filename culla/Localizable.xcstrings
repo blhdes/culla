@@ -1295,6 +1295,52 @@
         }
       }
     },
+    "iOS doesn't let Culla delete photos that are in a shared album or synced from a computer. Recover them from Dismissed Photos?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS erlaubt Culla nicht, Fotos zu löschen, die in einem geteilten Album liegen oder von einem Computer synchronisiert wurden. Aus „Verworfene Fotos“ wiederherstellen?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS no deja que Culla elimine fotos que están en un álbum compartido o sincronizadas desde un ordenador. ¿Quieres recuperarlas de Fotos descartadas?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS ne permet pas à Culla de supprimer des photos d’un album partagé ou synchronisées depuis un ordinateur. Les récupérer depuis Photos écartées ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS non permette a Culla di eliminare foto che si trovano in un album condiviso o sincronizzate da un computer. Vuoi recuperarle da Foto scartate?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "共有アルバムの写真や、コンピュータから同期した写真は、iOSの制限によりCullaでは削除できません。「除外した写真」から復元しますか？"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O iOS não permite que o Culla exclua fotos de um álbum compartilhado ou sincronizadas de um computador. Recuperá-las de Fotos descartadas?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS 不允许 Culla 删除共享相簿中的照片或从电脑同步的照片。要从“已忽略的照片”中恢复它们吗？"
+          }
+        }
+      }
+    },
     "It may be in iCloud. Check your connection, or double-tap to skip it." : {
       "localizations" : {
         "de" : {
@@ -1669,6 +1715,52 @@
         }
       }
     },
+    "Not Now" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht jetzt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ahora no"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas maintenant"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non ora"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今はしない"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agora não"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暂不"
+          }
+        }
+      }
+    },
     "Photo" : {
       "comment" : "VoiceOver: a photo, before its date.",
       "localizations" : {
@@ -1712,6 +1804,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "照片"
+          }
+        }
+      }
+    },
+    "Recover" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wiederherstellen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recuperar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Récupérer"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recupera"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "復元"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recuperar"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "恢复"
           }
         }
       }

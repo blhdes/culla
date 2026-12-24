@@ -122,7 +122,9 @@ struct GalleryDetailView: View {
         }
         .task {
             await syncAndLoad()
+            await hideMissing()
         }
+        .task(id: photoService.libraryChangeCount) { await hideMissing() }
     }
 
     // MARK: - Header
@@ -247,6 +249,16 @@ struct GalleryDetailView: View {
             .filter { seen.insert($0).inserted }
 
         hasSynced = true
+    }
+
+    /// Photos deleted in the Photos app while the gallery is open leave it at once.
+    private func hideMissing() async {
+        let shown = Set(allIdentifiers)
+        let missing = await Task.detached(priority: .userInitiated) {
+            PhotoLibraryService.missingIdentifiers(among: shown)
+        }.value
+        guard !missing.isEmpty else { return }
+        allIdentifiers.removeAll { missing.contains($0) }
     }
 }
 

@@ -57,6 +57,13 @@ extension PhotoLibraryService {
         return existing
     }
 
+    /// Which of these photos are no longer in the library. None with limited access:
+    /// there, every photo the user didn't share would look deleted.
+    nonisolated static func missingIdentifiers(among identifiers: Set<String>) -> Set<String> {
+        guard PHPhotoLibrary.authorizationStatus(for: .readWrite) == .authorized else { return [] }
+        return identifiers.subtracting(existingIdentifiers(among: identifiers))
+    }
+
     /// Looks photos up by identifier without skipping hidden photos or the
     /// extra shots of a burst, which the default lookup leaves out.
     nonisolated static func lookupOptions() -> PHFetchOptions {

@@ -194,7 +194,7 @@ extension SwipeView {
         Task {
             let result = await viewModel.batchDeleteDismissed()
             isDeleting = false
-            hasUndeletablePhotos = !result.refused.isEmpty
+            refusal = DeleteRefusal(result)
             // The .deleteFeedback modifier hides this again by itself.
             deleteMessage = DeleteFeedback(recording: result.deletedCount, in: modelContext)
         }

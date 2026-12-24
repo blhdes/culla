@@ -55,6 +55,8 @@ nonisolated final class SandboxLibrary: @unchecked Sendable {
     struct State {
         var photos: [String: Photo] = [:]
         var albums: [String: Album] = [:]
+        /// «Recently Deleted»: each photo, and the albums it was in.
+        var bin: [String: (photo: Photo, albums: [String])] = [:]
     }
 
     /// Everything that can be asked of the library, small enough to write down.
@@ -62,6 +64,7 @@ nonisolated final class SandboxLibrary: @unchecked Sendable {
         case favorite(photo: String, Bool)
         case hidePhotos(Set<String>)
         case deletePhotos(Set<String>)
+        case recoverPhotos(Set<String>)
         case takePhotos(Int, on: Date)
         case createAlbum(id: String, title: String)
         case renameAlbum(id: String, title: String)
@@ -255,10 +258,22 @@ nonisolated final class SandboxLibrary: @unchecked Sendable {
             ids.forEach { state.photos[$0]?.isHidden = true }
             change.updatedPhotos.formUnion(ids)
         case .deletePhotos(let ids):
-            for id in ids where state.photos.removeValue(forKey: id) != nil { change.deletedPhotos.insert(id) }
+            for id in ids {
+                guard let photo = state.photos.removeValue(forKey: id) else { continue }
+                state.bin[id] = (photo, state.albums.values.filter { $0.photos.contains(id) }.map(\.id))
+                change.deletedPhotos.insert(id)
+            }
             for (key, album) in state.albums where album.photos.contains(where: ids.contains) {
                 state.albums[key]?.photos.removeAll(where: ids.contains)
                 change.updatedAlbums.insert(key)
+            }
+        case .recoverPhotos(let ids):
+            for id in ids {
+                guard let (photo, albums) = state.bin.removeValue(forKey: id) else { continue }
+                state.photos[id] = photo
+                albums.forEach { state.albums[$0]?.photos.append(id) }
+                change.insertedPhotos.insert(id)
+                change.updatedAlbums.formUnion(albums)
             }
         case .takePhotos(let count, let date):
             for place in 1...count {

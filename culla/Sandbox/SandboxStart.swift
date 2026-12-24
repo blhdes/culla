@@ -185,12 +185,13 @@ enum SandboxStart {
 
     // MARK: - What someone did in Photos
 
-    /// `delete playa-01 suelta-*; take 2; hide viaje-01; take-out album-viaje viaje-03; delete-album album-viaje`
+    /// `delete playa-01 suelta-*; recover playa-01; take 2; hide viaje-01; take-out album-viaje viaje-03; delete-album album-viaje`
     private static func edits(from text: String?) -> [SandboxLibrary.Edit] {
         (text ?? "").split(separator: ";").map { order in
             let parts = words(String(order).replacingOccurrences(of: ",", with: " "))
             switch parts.first {
             case "delete" where parts.count > 1: return .deletePhotos(photos(parts.dropFirst()))
+            case "recover" where parts.count > 1: return .recoverPhotos(Set(parts.dropFirst()))
             case "hide" where parts.count > 1: return .hidePhotos(photos(parts.dropFirst()))
             case "take" where parts.count == 2: return .takePhotos(Int(parts[1]) ?? 1, on: .now)
             case "take-out" where parts.count > 2: return .takeOut(album: parts[1], photos: photos(parts.dropFirst(2)))

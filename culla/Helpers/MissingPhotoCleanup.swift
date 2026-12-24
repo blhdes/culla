@@ -48,9 +48,10 @@ actor MissingPhotoCleaner {
             + "\(delta.deleted.count) deleted photos, \(delta.albumChangeCount) album changes"
 
         // A photo deleted in Photos may first show up as "updated" (moved to Recently
-        // Deleted), so updated photos that PhotoKit no longer finds count as gone too.
-        let trashed = delta.updated.subtracting(PhotoLibraryService.existingIdentifiers(among: delta.updated))
-        let gone = delta.deleted.union(trashed)
+        // Deleted), and a deleted one may have been recovered since. So what counts is
+        // whether PhotoKit still finds them.
+        let gone = PhotoLibraryService.missingIdentifiers(among: delta.deleted.union(delta.updated))
+        let trashed = gone.intersection(delta.updated)
         guard !gone.isEmpty else {
             print("[cleanup] no deletions since last check (\(summary))")
             LibraryChangeHistory.save(delta.newestToken)

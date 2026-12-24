@@ -9,7 +9,7 @@ struct DismissedPhotosView: View {
 
     @State private var viewModel: DismissedPhotosViewModel?
     @State private var deleteMessage: DeleteFeedback?
-    @State private var hasUndeletablePhotos = false
+    @State private var refusal = DeleteRefusal()
     @State private var previewIdentifier: String?
     @Namespace private var heroNamespace
 
@@ -110,7 +110,7 @@ struct DismissedPhotosView: View {
             }
         }
         .deleteFeedback($deleteMessage)
-        .undeletablePhotosAlert(isPresented: $hasUndeletablePhotos)
+        .undeletablePhotosAlert($refusal) { viewModel?.recover($0) }
         // Full-size preview
         .fullScreenCover(item: Binding(
             get: { previewIdentifier.map { PhotoPreviewItem(id: $0) } },
@@ -128,9 +128,11 @@ struct DismissedPhotosView: View {
                 let vm = DismissedPhotosViewModel(modelContext: modelContext)
                 vm.loadDismissedPhotos()
                 viewModel = vm
+                await vm.hideMissing()
                 await vm.measureSizes()
             }
         }
+        .task(id: photoService.libraryChangeCount) { await viewModel?.hideMissing() }
     }
 
     // MARK: - Action Bar
@@ -213,7 +215,7 @@ struct DismissedPhotosView: View {
     }
 
     private func showDeleteFeedback(_ result: PhotoLibraryService.DeletionResult) {
-        hasUndeletablePhotos = !result.refused.isEmpty
+        refusal = DeleteRefusal(result)
         // The .deleteFeedback modifier hides this again by itself.
         deleteMessage = DeleteFeedback(recording: result.deletedCount, in: modelContext)
     }

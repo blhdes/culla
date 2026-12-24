@@ -45,6 +45,19 @@ final class DismissedPhotosViewModel {
         dismissedPhotos = modelContext.fetchOrLog(descriptor, "the trash")
     }
 
+    /// Photos deleted in the Photos app while the trash is open leave it at once.
+    /// Their records go a moment later (`MissingPhotoCleaner`).
+    func hideMissing() async {
+        let shown = Set(dismissedPhotos.map(\.assetIdentifier))
+        let missing = await Task.detached(priority: .userInitiated) {
+            PhotoLibraryService.missingIdentifiers(among: shown)
+        }.value
+        // While deleting, the list is made again at the end.
+        guard !missing.isEmpty, !isDeleting else { return }
+        dismissedPhotos.removeAll { missing.contains($0.assetIdentifier) }
+        selectedIdentifiers.subtract(missing)
+    }
+
     /// Reads every dismissed photo's size off the main thread. Only on iOS 27,
     /// where Photos has a public size API; the older hidden value is too
     /// fragile to show before a delete. The trash only shrinks while it's open,
@@ -96,6 +109,13 @@ final class DismissedPhotosViewModel {
         }
         modelContext.saveOrLog("the recovered photos")
         selectedIdentifiers.removeAll()
+        loadDismissedPhotos()
+    }
+
+    /// The ones iOS doesn't let Culla delete, once the user says so.
+    func recover(_ identifiers: Set<String>) {
+        DismissedPhoto.recover(identifiers, in: modelContext)
+        selectedIdentifiers.subtract(identifiers)
         loadDismissedPhotos()
     }
 

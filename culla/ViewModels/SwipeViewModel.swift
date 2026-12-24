@@ -336,6 +336,13 @@ final class SwipeViewModel {
         return result
     }
 
+    /// Takes photos out of the trash: the ones iOS doesn't let Culla delete.
+    func recoverDismissed(_ identifiers: Set<String>) {
+        DismissedPhoto.recover(identifiers, in: modelContext)
+        dismissedCount = Self.fetchDismissedCount(modelContext: modelContext)
+        forgetDismissals(of: identifiers)
+    }
+
     /// Deleted photos can't come back, so Undo must skip them. Otherwise it
     /// brought back an empty card and still counted them in "Undo (N)".
     private func forgetDismissals(of deleted: Set<String>) {

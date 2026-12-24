@@ -106,8 +106,8 @@ final class S13_StartPoint: SandboxCase {
 
         // Closed with the deck open: nobody goes back to Home with the arrow.
         try startDeck()
-        try open(nil, closed: "take 1")
-        try newOnes(3, "… and one more, after closing it with the deck open, joins them")
+        try open(nil, closed: "take 3")
+        try newOnes(3, "… and so are three taken after closing it with the deck open")
     }
 
     // MARK: - The timeline and the calendar

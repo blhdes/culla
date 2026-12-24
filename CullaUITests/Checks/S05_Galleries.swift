@@ -219,6 +219,26 @@ final class S05_Galleries: SandboxCase {
         check("C6.1", "… and the same when Culla was closed", isRight && left == 8, "Gallery: \(left ?? 0), should be 8. Trash right: \(isRight)")
     }
 
+    func test6_deletedWithTheTrashOpenAndRecovered() throws {
+        covers("C6.2", "C6.3")
+        try open(galleries: [dog.id], trash: "5", away: "delete \(Pretend.loose(1))")
+        try openTrash()
+        guard sees(t("%lld photos", 5), within: 5) else { throw lost("The trash doesn't have its five photos") }
+        try leaveAndComeBack()
+        check("C6.2", "Deleted in Fotos with the trash open: it goes from the trash at once", sees(t("%lld photos", 4), within: 3))
+        rest(1)
+        snap("C6.2", "open-trash")
+        try tap(t("Done"))
+
+        // Deleted and recovered in Fotos before Culla opens again.
+        try open(nil, closed: "delete perro-01; recover perro-01")
+        try waitForHome()
+        rest(5) // Culla looks for photos that are gone two seconds after opening.
+        try openGalleries()
+        let count = try galleryRows().first?.count
+        check("C6.3", "Deleted and then recovered in Fotos: it's still in its gallery", count == dog.count, "\(count ?? 0) photos, should be \(dog.count)")
+    }
+
     private func lookForGreyTiles(_ place: String) throws {
         let tiles = try gridTiles()
         let grey = greyTiles(among: tiles)

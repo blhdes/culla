@@ -10,7 +10,7 @@ import XCTest
 
 final class S12_Deleting: SandboxCase {
     func test1_somethingThatCannotBeDeleted() throws {
-        covers("C12.15", "C12.16")
+        covers("C12.15", "C12.16", "C12.25")
         // Four photos that day: the second and the fourth can't be deleted.
         try open(day: Pretend.sharedDay)
         try startDeck()
@@ -35,7 +35,16 @@ final class S12_Deleting: SandboxCase {
         snap("C12.15", "warning")
         let gone = try now().library.deleted
         check("C12.15", "The two normal ones are deleted, and «\(warning)» explains the rest", isTold && gone == ["prestada-01", "prestada-03"], gone.joined(separator: ", "))
-        if isTold { try tap(app.alerts.firstMatch.buttons.firstMatch, "the message's button") }
+        guard isTold else { return }
+        try tap(app.alerts.firstMatch.buttons[t("Not Now")], "«\(t("Not Now"))»")
         check("C12.15", "… and the other two are still in the trash", sees(t("%lld photos", 2), within: 4))
+
+        rest(3) // The message about the deleted ones goes away by itself.
+        try tap(t("Delete All"))
+        guard sees(warning, within: 8) else { throw lost("Only the two that can't be deleted: the warning didn't show") }
+        try tap(app.alerts.firstMatch.buttons[t("Recover")], "«\(t("Recover"))»")
+        let isEmpty = sees(t("No Dismissed Photos"), within: 4)
+        let kept = try now().library.deleted
+        check("C12.25", "«\(t("Recover"))» takes them out of the trash, and they stay in the library", isEmpty && kept == gone, kept.joined(separator: ", "))
     }
 }

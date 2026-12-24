@@ -11,7 +11,7 @@ struct DuplicateSweepView: View {
     @State private var viewModel: DuplicateSweepViewModel?
     @State private var showPicker = true
     @State private var deleteMessage: DeleteFeedback?
-    @State private var hasUndeletablePhotos = false
+    @State private var refusal = DeleteRefusal()
     @State private var keptID: String?
     /// "Delete N" is waiting for iOS, so a second tap must not ask again.
     @State private var isDeleting = false
@@ -54,7 +54,7 @@ struct DuplicateSweepView: View {
             .padding(.top, 8)
         }
         .deleteFeedback($deleteMessage)
-        .undeletablePhotosAlert(isPresented: $hasUndeletablePhotos)
+        .undeletablePhotosAlert($refusal) { viewModel?.recover($0) }
         .onAppear {
             if viewModel == nil {
                 viewModel = DuplicateSweepViewModel(modelContext: modelContext)
@@ -320,7 +320,7 @@ struct DuplicateSweepView: View {
                         Task {
                             defer { isDeleting = false }
                             let result = await viewModel.batchDelete()
-                            hasUndeletablePhotos = !result.refused.isEmpty
+                            refusal = DeleteRefusal(result)
                             // The .deleteFeedback modifier hides this again by itself.
                             deleteMessage = DeleteFeedback(recording: result.deletedCount, in: modelContext)
                         }
