@@ -36,7 +36,7 @@ class SandboxCase: XCTestCase {
     func open(
         _ library: Library? = .normal, access: String? = nil, galleries: [String] = [], trash: String? = nil,
         day: String? = nil, closed: String? = nil, away: String? = nil, isSlow: Bool = false,
-        asNewUser: Bool = false, withHints: Bool = false, language: String = "es", settings: [String: String] = [:]
+        hasHistory: Bool = false, asNewUser: Bool = false, withHints: Bool = false, language: String = "es", settings: [String: String] = [:]
     ) throws {
         step = "opening the test app"
         words = Words(language: language)
@@ -45,6 +45,7 @@ class SandboxCase: XCTestCase {
         orders["SANDBOX_ACCESS"] = access
         orders["SANDBOX_GALLERIES"] = galleries.isEmpty ? nil : galleries.joined(separator: ",")
         orders["SANDBOX_TRASH"] = trash
+        orders["SANDBOX_HISTORY"] = hasHistory ? "1" : nil
         orders["SANDBOX_DAY"] = day
         orders["SANDBOX_CLOSED"] = closed
         orders["SANDBOX_AWAY"] = away

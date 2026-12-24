@@ -8,9 +8,9 @@
 import XCTest
 
 final class S01_FirstLaunch: SandboxCase {
-    private let stops = ["Pick a day", "Make a gallery", "Start swiping"]
+    private let stops = ["Choose where to start", "Make a gallery", "Start swiping"]
     private let cards = [
-        "Spin the wheel, or tap it for the calendar. Culla starts from that day.",
+        "Drag the timeline to a month, or pick a day in the calendar. Culla starts from there.",
         "Galleries are where photos land when you swipe right. Tap Galleries to make your first one.",
         "Tap Start. The first photos show you how each swipe works.",
     ]
@@ -26,21 +26,20 @@ final class S01_FirstLaunch: SandboxCase {
         let toTour = time(upTo: 8) { isAt(0) }
         check("C1.2", "The tour fades in once, about a second after Home", seconds: toTour, under: 3.5)
 
-        // First stop: the wheel works under the dim, and so does «Siguiente».
+        // First stop: the timeline works under the dim, and so does «Siguiente».
         snap("C1.4", "stop-1")
         var inSpanish = [sees(t(cards[0]))]
         check("C1.10", "«Saltar» and the big button are buttons for VoiceOver",
               app.buttons[t("Skip")].exists && app.buttons[t("Next")].exists)
-        // The year's: any earlier one is there, and later ones aren't.
-        let wheels = app.datePickers.firstMatch.pickerWheels
-        try need(wheels.firstMatch, "the date wheel")
-        let wheel = wheels.element(boundBy: wheels.count - 1)
-        let before = wheel.value as? String
-        wheel.swipeDown()
-        let hasTurned = time(upTo: 3) { (wheel.value as? String) != before } != nil
+        // It starts at the first month, so only the later ones are there.
+        try need(timeline, "the timeline")
+        let before = timeline.value as? String
+        timeline.swipeLeft()
+        let hasMoved = time(upTo: 3) { (timeline.value as? String) != before } != nil
+        let after = timeline.value as? String
         try tap(app.buttons[t("Next")], "«\(t("Next"))»")
         let toSecond = time(upTo: 5) { isAt(1) }
-        check("C1.3", "The date wheel turns during the tour", hasTurned, "From \(before ?? "?") to \(wheel.value as? String ?? "?")")
+        check("C1.3", "The timeline moves during the tour", hasMoved, "From \(before ?? "?") to \(after ?? "?")")
         check("C1.3", "«Siguiente» answers at once", seconds: toSecond, under: 1.5)
 
         // Second stop: a first gallery, from the real button.

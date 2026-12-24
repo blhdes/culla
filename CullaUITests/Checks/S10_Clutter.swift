@@ -100,6 +100,10 @@ final class S10_Clutter: SandboxCase {
             rest(1.5)
             chips.append(try deck().chip)
             try leaveDeck()
+            // Home would go on from the second photo.
+            try openCalendar()
+            try tapDay(Pretend.day(2020, 6, 1))
+            try tap(t("Done"))
             try openSettings()
         }
         check("C10.Q.7", "Off: no labels in the deck. On again: they come back", chips[0] == nil && chips[1] != nil,
@@ -128,11 +132,12 @@ final class S10_Clutter: SandboxCase {
         let hasBadge = try need(row, "the row «\(t("Clutter"))»", within: 15).label.contains("Pro")
         try pullSheetDown()
         try choose(album: t("Clutter"))
-        let wheels = app.datePickers.firstMatch.pickerWheels.allElementsBoundByIndex.compactMap { $0.value as? String }
+        let first = words.shortDate(Pretend.looseDate(1))
+        let isAtFirst = time(upTo: 5) { startDetails == first } != nil
         let filter = app.buttons["home.albumFilter"].firstMatch.label
         snap("C10.Q5.2", "home")
         check("C10.Q5.2", "With Pro there's no badge, and it's picked straight away", !hasBadge && filter.contains(t("Clutter")), "«\(filter)»")
-        check("C10.Q5.2", "… the wheel goes to the first photo", wheels.contains("2016") && wheels.contains("4"), wheels.joined(separator: " "))
+        check("C10.Q5.2", "… Home starts at the first photo, without a count: nobody knows it yet", startTitle == t("From the first photo") && isAtFirst, "«\(startTitle)», «\(startDetails)»")
         check("C10.Q5.2", "… and there's no «Conservar en el álbum / Sacar»", !sees(t("Keep in album")) && !sees(t("Move out")))
 
         try lookAtTheSearch()

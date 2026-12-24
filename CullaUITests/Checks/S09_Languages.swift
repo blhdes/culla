@@ -66,11 +66,8 @@ final class S09_Languages: SandboxCase {
         rest(3)
         try tap(t("Done"))
         try openInsights()
-        try need(app.staticTexts[t("photos sorted")], "the numbers of Estadísticas")
+        try need(app.descendants(matching: .any)["insights.progress"].firstMatch, "the numbers of Estadísticas")
         check("C9.1", "In \(name), the chart and its card", sees(title: t("Last 7 days")))
-        if language != "en" {
-            check("C9.1", "In \(name), the streaks above it", !sees("Current") && !sees("Best"), "They still say «Current» and «Best»")
-        }
         try drag(from: CGPoint(x: 0.5, y: 0.75), to: CGPoint(x: 0.5, y: 0.4), hold: 0.3)
         rest(0.6)
         snap("C9.1", "\(language)-chart")

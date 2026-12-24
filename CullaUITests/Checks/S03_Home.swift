@@ -27,9 +27,10 @@ final class S03_Home: SandboxCase {
         check("C3.1", "… and Sundays are in the last column", !sunday.isEmpty && sunday.allSatisfy { $0 > screenSize.width * 6 / 7 }, "\(sunday.count) Sundays on screen")
         rest(1)
         snap("C3.3", "just-opened")
-        note("C3.3", "After the tour the calendar fills in, newest months first", .review, "Look at «just-opened»")
+        note("C3.3", "After the tour the calendar fills in", .review, "Look at «just-opened»")
 
-        for _ in 0..<6 { app.swipeDown(velocity: .fast) }
+        // It opens on the first photo's month: down from there would close the sheet.
+        for _ in 0..<6 { app.swipeUp(velocity: .fast) }
         rest(1.5)
         snap("C3.2", "after-scrolling-fast")
         note("C3.2", "Scrolling fast leaves no grey tiles", .review, "Look at «after-scrolling-fast»")
@@ -54,7 +55,7 @@ final class S03_Home: SandboxCase {
 
     func test2_whereASessionStarts() throws {
         covers("C3.5")
-        // The wheel is on a day without photos; the fair is on the 6th.
+        // Home is on a day without photos; the fair is on the 6th.
         let fair = Pretend.day(2020, 4, 6)
         try open(day: "2020-04-10")
         try openCalendar()
@@ -67,7 +68,9 @@ final class S03_Home: SandboxCase {
         try leaveDeck()
 
         // From a photo of the grid: the third one of that day leaves two behind.
+        // Nothing was swiped, so Home is back where it was: pick the day again.
         try openCalendar()
+        try tapDay(fair)
         try tap(app.buttons[t("Pick a Photo")], "the photo grid's button")
         try needScreen(t("Pick a Photo"))
         rest(1.5)
@@ -77,11 +80,6 @@ final class S03_Home: SandboxCase {
         try startDeck()
         card = try deck { $0.total != 0 }
         check("C3.5", "… and from a photo of the grid it starts at that photo", card.total == whole - 2, "From the day: \(whole) photos. From its third photo: \(card.total)")
-    }
-
-    private func tapDay(_ date: Date) throws {
-        let name = date.formatted(Date.FormatStyle(date: .complete, time: .omitted).locale(words.locale))
-        try tap(app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", name)).firstMatch, "«\(name)»")
     }
 
     // MARK: - Home itself

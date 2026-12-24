@@ -58,6 +58,7 @@ nonisolated final class SandboxLibrary: @unchecked Sendable {
         case favorite(photo: String, Bool)
         case hidePhotos(Set<String>)
         case deletePhotos(Set<String>)
+        case takePhotos(Int, on: Date)
         case createAlbum(id: String, title: String)
         case renameAlbum(id: String, title: String)
         case addToAlbum(id: String, photos: [String])
@@ -254,6 +255,14 @@ nonisolated final class SandboxLibrary: @unchecked Sendable {
             for (key, album) in state.albums where album.photos.contains(where: ids.contains) {
                 state.albums[key]?.photos.removeAll(where: ids.contains)
                 change.updatedAlbums.insert(key)
+            }
+        case .takePhotos(let count, let date):
+            for place in 1...count {
+                let id = String(format: "nueva-%02d", place)
+                var photo = Photo(id: id, date: date.addingTimeInterval(Double(place)))
+                photo.scene = SandboxPicture.clearScenes[place % SandboxPicture.clearScenes.count]
+                state.photos[id] = photo
+                change.insertedPhotos.insert(id)
             }
         case .createAlbum(let id, let title):
             state.albums[id] = Album(id: id, title: title)

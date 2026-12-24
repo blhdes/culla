@@ -36,12 +36,24 @@ extension SandboxCase {
         try need(app.buttons["galleries.stats"], "the Galleries sheet")
     }
 
-    /// Tapping the date wheel opens the calendar.
     func openCalendar() throws {
         try waitForHome()
-        try tap(app.datePickers.firstMatch, "the date wheel")
+        try tap(app.buttons["home.pickDay"], "«\(t("Pick a day"))»")
         try needScreen(t("Pick a Date"))
     }
+
+    /// In the calendar, with that day on screen.
+    func tapDay(_ date: Date) throws {
+        let name = date.formatted(Date.FormatStyle(date: .complete, time: .omitted).locale(words.locale))
+        try tap(app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", name)).firstMatch, "«\(name)»")
+    }
+
+    /// The big title of Home: where the session starts.
+    var startTitle: String { app.buttons["home.startTitle"].firstMatch.label }
+    /// The line under it: the date, and how many are left.
+    var startDetails: String { app.staticTexts["home.startDetails"].firstMatch.label }
+    var timeline: XCUIElement { app.descendants(matching: .any)["home.timeline"].firstMatch }
+    func preset(_ name: String) -> XCUIElement { app.buttons["home.preset.\(name)"].firstMatch }
 
     func openAlbums() throws {
         try waitForHome()

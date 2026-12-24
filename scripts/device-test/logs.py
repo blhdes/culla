@@ -16,7 +16,8 @@ BOXES = [
     ("C10.C.1", "A first launch goes through everything once", "S10_Cleanup/test1", [r"full scan \(no bookmark yet\): \d+ photos checked"], []),
     ("C10.C.2", "Sorting goes by Photos' own history, without another full scan", "S10_Cleanup/test1", [r"library change #\d+", r"no deletions since last check"], [WHOLE_SCAN]),
     ("C10.C.4", "… and Culla forgets it", "S10_Cleanup/test2", [r"[1-9]\d* photos gone \(.*\), [1-9]\d* records removed"], []),
-    ("C10.C.5", "… and Culla forgets it too", "S10_Cleanup/test2", [r"(?s)photos gone .*[1-9]\d* photos gone \(.*\), [1-9]\d* records removed"], []),
+    # Emptying the trash already forgot it, so there's nothing left to remove.
+    ("C10.C.5", "… and Culla had already forgotten it", "S10_Cleanup/test2", [r"(?s)photos gone .*[1-9]\d* photos gone \(.*\), 0 records removed"], []),
     ("C10.C.6", "Closed and opened again: no full scan", "S03_Home/test1", [AGAIN + "no deletions since last check"], [WHOLE_SCAN]),
     ("C10.B.1", "How long 60,000 photos take", "S02_Import/test4", [r"12 albums, 60000 photos in .*"], []),
     ("C10.B.2", "60,000 photos: iOS lets the import go on outside Culla", "S02_Import/test4", [r"background task submitted", r"background task started"], []),

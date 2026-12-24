@@ -93,13 +93,16 @@ extension SandboxCase {
     /// Taps something that may be further down a list.
     func tapInList(_ text: String) throws {
         step = "looking for «\(text)» in the list"
+        // Only rows that can be tapped: Home, behind the list, can have the same words.
+        let rows = app.buttons.matching(NSPredicate(format: "label == %@ OR label BEGINSWITH %@", text, text + ","))
+        func row() -> XCUIElement? { rows.allElementsBoundByIndex.first(where: \.isHittable) ?? find(text, within: 0.4) }
         for _ in 0..<14 {
             // Not at the very bottom: the search field floats over the last rows.
-            if let found = find(text, within: 0.4), found.isHittable, found.frame.midY < screenSize.height * 0.86 { return found.tap() }
+            if let found = row(), found.isHittable, found.frame.midY < screenSize.height * 0.86 { return found.tap() }
             try drag(from: CGPoint(x: 0.5, y: 0.75), to: CGPoint(x: 0.5, y: 0.45), hold: 0.2)
         }
         // The end of the list, with nowhere further to scroll.
-        if let found = find(text, within: 0.4), found.isHittable { return found.tap() }
+        if let found = row(), found.isHittable { return found.tap() }
         throw lost("«\(text)» isn't in the list")
     }
 

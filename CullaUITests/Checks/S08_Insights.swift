@@ -27,11 +27,11 @@ final class S08_Insights: SandboxCase {
         return last
     }
 
-    /// The number of the «Almacenamiento» card. Nil if the card isn't there.
-    private func reclaimed() throws -> Double? {
-        let texts = try screen().filter { $0.type == .staticText && $0.frame.height > 0 }
-        guard let word = texts.first(where: { $0.label == t("reclaimed") }) else { return nil }
-        return texts.first { $0.frame.maxX <= word.frame.minX && abs($0.frame.maxY - word.frame.maxY) < 24 }.flatMap { megabytes(in: $0.label) }
+    private func figure(_ name: String) -> XCUIElement { app.descendants(matching: .any)["insights.\(name)"].firstMatch }
+
+    /// «14,5 MB liberados». Nil if it isn't there.
+    private func reclaimed() -> Double? {
+        figure("reclaimed").waitForExistence(timeout: 5) ? megabytes(in: figure("reclaimed").label) : nil
     }
 
     // MARK: - What deleting frees
@@ -67,12 +67,9 @@ final class S08_Insights: SandboxCase {
         rest(3)
         try tap(t("Done"))
         try openInsights()
-        let isThere = sees(title: t("Storage"), within: 5)
-        let first = try reclaimed()
-        check("C8.2", "Estadísticas opens, with «Almacenamiento»", isThere && first != nil)
+        let first = reclaimed()
+        check("C8.2", "Estadísticas opens, with the space freed", first != nil)
         check("C10.F.5", "… it has the same number the line said", first == 4.9, "\(first ?? 0) MB\(hasLine ? "" : ". The line is only on iOS 27")")
-        try drag(from: CGPoint(x: 0.5, y: 0.75), to: CGPoint(x: 0.5, y: 0.4), hold: 0.3)
-        rest(0.6)
         snap("C8.1", "chart")
         note("C8.1", "The chart has seven days and the last one is today", .review, "Today is \(Date.now.formatted(.dateTime.weekday(.wide).locale(words.locale)))")
         try closeInsights()
@@ -84,8 +81,8 @@ final class S08_Insights: SandboxCase {
         rest(3)
         try tap(t("Done"))
         try openInsights()
-        let last = try reclaimed()
-        check("C8.3", "«Almacenamiento» grows after deleting photos", last == 14.5, "\(first ?? 0) MB → \(last ?? 0) MB")
+        let last = reclaimed()
+        check("C8.3", "The space freed grows after deleting photos", last == 14.5, "\(first ?? 0) MB → \(last ?? 0) MB")
     }
 
     func test2_aBigTrash() throws {
@@ -140,9 +137,71 @@ final class S08_Insights: SandboxCase {
         try tap(t("Done"))
 
         try openInsights()
-        let row = try value(beside: t("Deleted"))
-        let isSame = try screen().contains { $0.label == t("Freed by deleting %lld photos", 6) }
-        check("C12.17", "… and Estadísticas has the same total", row == "6" && isSame, "«\(t("Deleted"))»: \(row ?? "nothing")")
+        let row = try need(figure("deleted"), "the photos deleted").label
+        check("C12.17", "… and Estadísticas has the same total", row.filter(\.isNumber) == "6", "«\(row)»")
+    }
+
+    // MARK: - After a few weeks
+
+    func test4_afterSixWeeks() throws {
+        covers("C8.4", "C8.5", "C8.6")
+        let galleries = [Pretend.trip, Pretend.dog, Pretend.home, Pretend.long].map(\.id) + Pretend.small.prefix(3).map(\.id)
+        try open(galleries: galleries, hasHistory: true)
+        try waitForHome()
+        try tap(preset("oldest"), "the first photo")
+        _ = time(upTo: 5) { startDetails.contains("·") }
+        let left = startDetails.components(separatedBy: "·").last?.filter(\.isNumber) ?? "?"
+        try openInsights()
+        let progress = try need(figure("progress"), "how much is done").label
+        check("C8.4", "The big number says how much is done, with as many photos to go as Home", progress.contains("%") && progress.contains(left), "Home: \(left). Estadísticas: «\(progress)»")
+        rest(1)
+        snap("C8.6", "light")
+
+        // Yesterday's bar: the sixth of the seven.
+        let title = try need(app.staticTexts[t("Last 7 days")].firstMatch, "the last seven days").frame
+        let summary = t("%lld photos reviewed", 72)
+        check("C8.5", "The week adds up", sees(summary), "Expected: «\(summary)»")
+        let bar = CGPoint(x: (20 + (screenSize.width - 40) * 5.5 / 7) / screenSize.width, y: (title.maxY + 110) / screenSize.height)
+        spot(bar).tap()
+        let yesterday = t("%lld sorted", 6) + ", " + t("%lld deleted", 2)
+        check("C8.5", "Touching a bar says its photos", time(upTo: 3) { sees(yesterday) && !sees(summary) } != nil, "Expected: «\(yesterday)»")
+        snap("C8.5", "yesterday")
+        spot(bar).tap()
+        check("C8.5", "… touching it again, the whole week", time(upTo: 3) { sees(summary) } != nil, "Expected: «\(summary)»")
+        try drag(from: CGPoint(x: 0.3, y: bar.y), to: bar)
+        check("C8.5", "… and sliding along the bars stops at the last one", time(upTo: 3) { sees(yesterday) } != nil, "Expected: «\(yesterday)»")
+
+        // From the bars themselves: they mustn't keep the finger.
+        try drag(from: CGPoint(x: 0.5, y: bar.y), to: CGPoint(x: 0.5, y: 0.2), hold: 0.3)
+        rest(1)
+        let scrolls = app.staticTexts[t("Last 7 days")].firstMatch
+        check("C8.5", "The page also scrolls with the finger on the bars", !scrolls.isHittable || scrolls.frame.minY < title.minY - 100)
+        let streak = try need(figure("streak"), "the streak").label
+        check("C8.4", "… the streak is the one of the last days, with the best one beside it", streak.contains("6") && streak.hasSuffix(t("insights.bestStreak", 9)), "«\(streak)»")
+        try tap(app.buttons.matching(NSPredicate(format: "label == %@", Pretend.trip.name)).firstMatch, "the cover of «\(Pretend.trip.name)»")
+        check("C8.5", "… and touching a cover, how many it has", sees(Pretend.trip.name + ": ", within: 3))
+        snap("C8.5", "a-cover")
+
+        let looks: [(language: String, look: String, size: String?)] = [
+            ("es", "dark", nil), ("de", "light", nil), ("ja", "dark", nil),
+            ("es", "light", "XXXL"), ("de", "dark", "AccessibilityXXXL"),
+        ]
+        for (language, look, size) in looks {
+            var settings = ["appColorScheme": look]
+            settings["UIPreferredContentSizeCategoryName"] = size.map { "UICTContentSizeCategory" + $0 }
+            try open(galleries: galleries, hasHistory: true, language: language, settings: settings)
+            try openInsights()
+            try need(figure("progress"), "how much is done")
+            rest(1)
+            let name = [language, look, size].compactMap(\.self).joined(separator: "-")
+            snap("C8.6", "\(name)-top")
+            for place in 1...(size == nil ? 1 : 3) {
+                try drag(from: CGPoint(x: 0.5, y: 0.85), to: CGPoint(x: 0.5, y: 0.15), hold: 0.3)
+                rest(0.6)
+                snap("C8.6", "\(name)-\(place)")
+            }
+        }
+        note("C8.6", "It looks as in the workshop, and nothing is cut off", .review, "Look at every frame")
     }
 
     /// Deletes what's marked on this screen, and reads the message: how many, and how many in all.
