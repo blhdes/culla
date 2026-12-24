@@ -12,14 +12,14 @@ app record. ✅ = already done in the repo. 👉 = you do it.
 - ✅ Version `3.5.0`, build `7`; portrait-locked; **universal (iPhone + iPad)**.
 - ✅ App icon present (1024).
 - ✅ App localized into 8 languages in-app.
-- ✅ Listing text ready in `store/METADATA.md` (English) and `store/METADATA-es.md` (Spanish).
+- ✅ Listing text written in 8 languages in `store/metadata/` (see `store/METADATA.md`), not sent yet.
 - ✅ Website live at `culla.app` (the `culla-web` project) — privacy policy at `culla.app/#privacy`.
 - ✅ RevenueCat is not in the app (kept in `archive/revenuecat`) → no third-party code, no network calls → **Data Not Collected** (matches the policy).
 - ⚠️ Paywall is **dormant** this release — everyone is unlocked. The listing is written as a free app.
 
 ## 1. Confirm the website is live 👉
 
-URLs already wired into both `METADATA.md` files:
+URLs already in `store/metadata/`:
 
 - **Privacy Policy**: `https://culla.app/#privacy`
 - **Support**: `https://culla.app`  •  **Marketing**: `https://culla.app`
@@ -47,10 +47,8 @@ the exact pixels.)
 ## 4. Update the listing 👉 (appstoreconnect.apple.com)
 
 1. Open the existing **Culla** app → **(+) Version or Platform** → new iOS version **3.5.0**.
-2. Paste from `store/METADATA.md` (English, U.S.): subtitle, promotional text, description,
-   keywords, **What's New** (trim it to what's genuinely new since your last public build).
-3. **Add Spanish:** in the version's localization dropdown, add **Spanish** (and/or Spanish
-   (Spain)), then paste everything from `store/METADATA-es.md`.
+2. Send the words of the 8 languages with `asc`, from `store/metadata/`. First as a dry run.
+3. The seven languages other than English are new in the Store: check that each one was created.
 4. Set/confirm **Support URL** and **Privacy Policy URL** (from step 1).
 5. Category: **Photo & Video**. Re-confirm the age rating questionnaire → **4+**.
 6. **App Privacy**: answer **No** to data collection → label becomes **Data Not Collected**,
@@ -82,5 +80,5 @@ the exact pixels.)
 - Devices: iPhone + iPad • Orientation: Portrait • Min iOS: 18.0
 - Category: Photo & Video • Age: 4+ • Price: Free (paywall dormant)
 - Privacy: **Data Not Collected** • Tracking: No • RevenueCat not in the app
-- Languages in listing: English (U.S.) + Spanish
+- Languages in listing: English (U.S.) live; the other 7 ready in `store/metadata/`
 - App Store ID: `6761316914` (existing record — this is an update)
