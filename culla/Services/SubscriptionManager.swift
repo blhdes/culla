@@ -27,7 +27,7 @@ final class SubscriptionManager {
     // `archive/revenuecat/SubscriptionManager.swift`.
 
     var isPro: Bool {
-        #if DEBUG
+        #if DEBUG || CULLA_SANDBOX
         // The device test's free-user check (Q5) launches with
         // `-DeviceTestFreeUser YES`. It only looks at the Pro badge: there's
         // no paywall to open while it's switched off.

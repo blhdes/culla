@@ -17,10 +17,14 @@ struct CullaApp: App {
     @AppStorage("statusBarVisible") private var statusBarVisible = false
 
     init() {
-        #if DEBUG
+        #if DEBUG || CULLA_SANDBOX
         // Copies every print to a file on the phone for the device test
-        // script (scripts/device-test). Debug builds only.
+        // script (scripts/device-test). Never in the App Store build.
         DeviceTestLog.start()
+        #endif
+        #if CULLA_SANDBOX
+        // The test app «Culla pruebas»: a pretend photo library (culla/Sandbox).
+        SandboxStart.run()
         #endif
         _container = State(initialValue: CullaStore.open())
         // MARK: - FREEMIUM HIDDEN — restore in vNext

@@ -1,8 +1,8 @@
-#if DEBUG
+#if DEBUG || CULLA_SANDBOX
 import Foundation
 import Darwin
 
-/// Debug builds only: everything the app prints also goes to
+/// Debug builds and the test app only: everything the app prints also goes to
 /// `Library/Caches/device-test.log` on the iPhone, and still to Xcode's
 /// console. `scripts/device-test/device-test.sh collect` copies that file to
 /// the Mac and pulls out the lines the fresh-install test pass asks for

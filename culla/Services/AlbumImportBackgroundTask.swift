@@ -18,9 +18,13 @@ final class AlbumImportBackgroundTask {
     /// 20,000 photos went from 51 s to 1.4 s on the Mac (2026-12-23).
     static let minimumPhotos = 25_000
 
-    /// Must match `BGTaskSchedulerPermittedIdentifiers` (`agu.culla.import.*`)
-    /// in Info.plist.
+    /// Must match `BGTaskSchedulerPermittedIdentifiers` in Info.plist, which
+    /// is the app's own identifier plus `.import.*`.
+    #if CULLA_SANDBOX
+    private static let identifierPrefix = "agu.culla.pruebas.import."
+    #else
     private static let identifierPrefix = "agu.culla.import."
+    #endif
 
     /// Called when iOS (or he) stops the task. The sheet cancels the import.
     var onExpire: (() -> Void)?
