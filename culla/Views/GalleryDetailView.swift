@@ -23,7 +23,7 @@ struct GalleryDetailView: View {
     var body: some View {
         Group {
             if !hasSynced {
-                ProgressView()
+                PhotoGridSkeleton().skeleton()
             } else {
                 VStack(spacing: 0) {
                     VStack(spacing: 8) {
@@ -302,7 +302,6 @@ struct PhotoThumbnailView: View {
                     } else {
                         Rectangle()
                             .fill(Color(.systemGray5))
-                            .overlay { ProgressView() }
                     }
                 }
             }

@@ -117,10 +117,8 @@ struct SwipeView: View {
             Color(.systemBackground)
                 .ignoresSafeArea()
 
-            if let viewModel {
-                if viewModel.isLoading {
-                    ProgressView("Loading photos...")
-                } else if viewModel.isEmpty {
+            if let viewModel, !viewModel.isLoading {
+                if viewModel.isEmpty {
                     SwipeEmptyStateView(
                         dismissedCount: viewModel.dismissedCount,
                         isDeleting: isDeleting,
@@ -138,7 +136,9 @@ struct SwipeView: View {
                     swipeContent(viewModel: viewModel)
                 }
             } else {
-                ProgressView()
+                PhotoSkeleton()
+                    .skeleton("Loading photos...")
+                    .ignoresSafeArea()
             }
 
         }

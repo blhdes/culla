@@ -55,7 +55,7 @@ struct CalendarView: View {
                     monochrome: monochrome
                 )
             } else {
-                ProgressView()
+                CalendarSkeleton()
             }
         }
         .onDisappear { viewData = nil }

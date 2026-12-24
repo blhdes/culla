@@ -110,6 +110,22 @@ struct AlbumImportCell: View {
     }
 }
 
+// MARK: - Before the albums are ready
+
+/// Where an album will be: its cover, its name and how many photos it has.
+struct AlbumImportCellSkeleton: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .fill(Skeleton.fill)
+                .aspectRatio(1, contentMode: .fit)
+            SkeletonLine(width: 104, font: .system(.subheadline, design: .rounded))
+            SkeletonLine(width: 60, font: .system(.caption2, design: .rounded))
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
 // MARK: - Progress Badge
 
 /// A small ring in the corner of the album being imported, filling as

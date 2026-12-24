@@ -30,9 +30,8 @@ struct DuplicateSweepView: View {
                 case .idle:
                     // Picker is presented as a sheet
                     Color.clear
-                case .scanning:
-                    scanningView
-                case .comparing:
+                case .scanning, .comparing:
+                    // One view for both, so the photo you picked doesn't load twice.
                     comparingView(viewModel: viewModel)
                 case .done:
                     doneView(viewModel: viewModel)
@@ -88,26 +87,16 @@ struct DuplicateSweepView: View {
         }
     }
 
-    // MARK: - Scanning
-
-    private var scanningView: some View {
-        VStack(spacing: 16) {
-            ProgressView()
-                .controlSize(.large)
-            Text("Finding duplicates...")
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-        }
-    }
-
     // MARK: - Comparing
 
-    @ViewBuilder
+    /// While it's still looking, your photo waits beside the empty place of the other one.
     private func comparingView(viewModel: DuplicateSweepViewModel) -> some View {
-        VStack(spacing: 0) {
+        let isScanning = viewModel.phase == .scanning
+
+        return VStack(spacing: 0) {
             // Counter
-            if viewModel.totalDuplicatesFound > 0 {
-                Text("\(viewModel.currentIndex) of \(viewModel.totalDuplicatesFound) duplicates")
+            if isScanning || viewModel.totalDuplicatesFound > 0 {
+                counter(viewModel: viewModel, isScanning: isScanning)
                     .font(.caption)
                     .fontWeight(.medium)
                     .foregroundStyle(.secondary)
@@ -132,7 +121,7 @@ struct DuplicateSweepView: View {
                         label: "Original",
                         isKept: keptID == refID,
                         action: {
-                            guard keptID == nil else { return }
+                            guard keptID == nil, !isScanning else { return }
                             keptID = refID
                             Haptics.keepPhoto()
                             DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) {
@@ -146,7 +135,9 @@ struct DuplicateSweepView: View {
                 }
 
                 // Duplicate (right / bottom)
-                if let dupID = viewModel.currentDuplicateIdentifier {
+                if isScanning {
+                    duplicateSkeleton(aspectRatio: viewModel.referenceAspectRatio)
+                } else if let dupID = viewModel.currentDuplicateIdentifier {
                     comparisonCard(
                         identifier: dupID,
                         label: "Duplicate",
@@ -198,12 +189,39 @@ struct DuplicateSweepView: View {
                 .disabled(viewModel.lastAction == nil)
             }
             .padding(.bottom, 32)
+            .opacity(isScanning ? 0 : 1)
+            .disabled(isScanning)
+            .accessibilityHidden(isScanning)
         }
+        .animation(.easeOut(duration: 0.3), value: isScanning)
         // The photos change by themselves, so say where we are.
         .onChange(of: viewModel.currentIndex) { _, index in
             guard viewModel.phase == .comparing else { return }
             VoiceOver.announce(String(localized: "\(index) of \(viewModel.totalDuplicatesFound) duplicates"))
         }
+    }
+
+    private func counter(viewModel: DuplicateSweepViewModel, isScanning: Bool) -> Text {
+        isScanning
+            ? Text("Finding duplicates...")
+            : Text("\(viewModel.currentIndex) of \(viewModel.totalDuplicatesFound) duplicates")
+    }
+
+    /// The place of the photo it's looking for, as big as `comparisonCard`.
+    private func duplicateSkeleton(aspectRatio: CGFloat) -> some View {
+        VStack(spacing: 6) {
+            RoundedRectangle(cornerRadius: 12)
+                .fill(Skeleton.fill)
+                .aspectRatio(aspectRatio, contentMode: .fit)
+            VStack(spacing: 2) {
+                SkeletonLine(width: 50, font: .caption2)
+                SkeletonLine(width: 40, font: .caption2)
+            }
+        }
+        .padding(.horizontal, 4)
+        .skeleton()
+        // The line above already says it's looking.
+        .accessibilityHidden(true)
     }
 
     @ViewBuilder

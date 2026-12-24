@@ -146,9 +146,7 @@ struct DatePickerView: View {
                 )
                 Spacer()
             } else {
-                Spacer()
-                ProgressView("Loading your library...")
-                Spacer()
+                HomeSkeleton()
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)

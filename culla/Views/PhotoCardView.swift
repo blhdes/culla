@@ -86,7 +86,7 @@ struct PhotoCardView: View {
         .task { await loadUntilShown() }
         .task {
             do {
-                try await Task.sleep(for: .seconds(1))
+                try await Task.sleep(for: .milliseconds(400))
                 isSlow = true
             } catch {
                 return // The card left first.
@@ -130,8 +130,8 @@ struct PhotoCardView: View {
                         .padding(.horizontal, 32)
                 }
             } else if isSlow {
-                ProgressView()
-                    .controlSize(.large)
+                PhotoSkeleton(aspectRatio: photoService.assetInfo(for: assetIdentifier)?.aspectRatio ?? 3 / 4)
+                    .skeleton()
             }
         }
     }

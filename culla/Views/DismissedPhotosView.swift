@@ -99,7 +99,7 @@ struct DismissedPhotosView: View {
                     }
                 }
             } else {
-                ProgressView()
+                PhotoGridSkeleton().skeleton()
             }
         }
         .navigationTitle("Dismissed Photos")

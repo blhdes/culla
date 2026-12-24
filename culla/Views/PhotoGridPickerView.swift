@@ -34,8 +34,9 @@ struct PhotoGridPickerView: View {
     @ViewBuilder
     private var content: some View {
         if isLoading {
-            ProgressView()
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            PhotoGridSkeleton(columns: 4, spacing: 2, hasHeader: false)
+                .padding(.horizontal, 2)
+                .skeleton()
                 .task { await load() }
         } else if items.isEmpty {
             ContentUnavailableView(

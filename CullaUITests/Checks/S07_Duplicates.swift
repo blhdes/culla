@@ -155,7 +155,7 @@ final class S07_Duplicates: SandboxCase {
         let start = Date()
         try pickForSweep("feria-30")
         clip("C10.V.6", "looking", since: start)
-        note("C10.V.6", "«Buscando duplicados…» moves smoothly while it looks", .review, "Watch the piece of video: the wheel must never stop")
+        note("C10.V.6", "«Buscando duplicados…» moves smoothly while it looks", .review, "Watch the piece of video: the photo you picked is there, the empty place beside it breathes without stopping, and nothing jumps when the pair comes")
 
         // The burst twice without leaving: the log says how much of it was already looked at.
         for place in 1...2 {

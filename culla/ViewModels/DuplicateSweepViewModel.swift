@@ -24,6 +24,8 @@ final class DuplicateSweepViewModel {
 
     /// True when the reference photo is landscape (wider than tall).
     private(set) var isLandscape: Bool = false
+    /// The shape of the reference photo, width by height.
+    private(set) var referenceAspectRatio: CGFloat = 3 / 4
 
     // MARK: - Private
 
@@ -200,6 +202,7 @@ final class DuplicateSweepViewModel {
             withLocalIdentifiers: [assetIdentifier], options: nil
         ).firstObject {
             isLandscape = asset.pixelWidth > asset.pixelHeight
+            referenceAspectRatio = CGFloat(max(asset.pixelWidth, 1)) / CGFloat(max(asset.pixelHeight, 1))
         } else {
             isLandscape = false
         }

@@ -41,7 +41,7 @@ struct AlbumImportSheet: View {
         NavigationStack {
             Group {
                 if isLoading {
-                    ProgressView("Loading albums…")
+                    albumsSkeleton
                 } else if availableAlbums.isEmpty {
                     ContentUnavailableView(
                         "No Albums to Import",
@@ -125,6 +125,7 @@ struct AlbumImportSheet: View {
                     .searchable(text: $searchText, prompt: "Search albums")
                 }
             }
+            .animation(.easeOut(duration: 0.25), value: isLoading)
             .navigationTitle("Import Albums")
             .navigationBarTitleDisplayMode(.inline)
             // Closing mid-import would still create the galleries a moment later.
@@ -187,6 +188,22 @@ struct AlbumImportSheet: View {
                 isLoading = false
             }
         }
+    }
+
+    /// The grid before the albums are ready, with its line of buttons above.
+    private var albumsSkeleton: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 12) {
+                SkeletonLine(width: 150, font: .system(.footnote, design: .rounded))
+                LazyVGrid(columns: columns, spacing: 20) {
+                    ForEach(0..<8, id: \.self) { _ in AlbumImportCellSkeleton() }
+                }
+            }
+            .padding(.horizontal)
+            .padding(.vertical, 8)
+        }
+        .scrollDisabled(true)
+        .skeleton("Loading albums…")
     }
 
     // MARK: - Selection

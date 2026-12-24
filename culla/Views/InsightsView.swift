@@ -26,9 +26,10 @@ struct InsightsView: View {
                         stats(snapshot)
                     }
                 } else {
-                    ProgressView()
+                    InsightsSkeleton()
                 }
             }
+            .animation(.easeOut(duration: 0.3), value: viewModel.snapshot == nil)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(Color(.systemBackground).ignoresSafeArea())
             .navigationTitle("Insights")

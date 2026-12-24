@@ -5,6 +5,7 @@
 - Every identifier it looks for must be in the app's code.
 - It may only open «Culla pruebas», and look at the iPhone's Home Screen and
   Settings. Never the real Culla, never Photos, never another permission.
+- Culla has no spinning wheels: what loads shows its shape in grey (Skeleton.swift).
 
 Usage: check.py <repo root>
 """
@@ -56,6 +57,11 @@ def problems(repo):
         for word in FORBIDDEN:
             if word in source:
                 yield f"{file.name}: it uses {word}"
+
+    for file in sorted((repo / "culla").rglob("*.swift")):
+        source = re.sub(r"//.*$", "", file.read_text(), flags=re.M)
+        if re.search(r"\bProgressView\((?!value)|UIActivityIndicatorView", source):
+            yield f"{file.name}: it has a spinning wheel. Use a skeleton (Helpers/Skeleton.swift)"
 
     print(f"   {texts} texts and their translations looked up")
 

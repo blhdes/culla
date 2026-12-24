@@ -40,8 +40,9 @@ struct PhotoPreviewOverlay: View {
                     .font(.largeTitle)
                     .foregroundStyle(.tertiary)
             } else {
-                ProgressView()
-                    .tint(.white)
+                PhotoSkeleton(aspectRatio: photoService.assetInfo(for: identifier)?.aspectRatio ?? 3 / 4)
+                    .skeleton()
+                    .environment(\.colorScheme, .dark)
             }
         }
         .overlay(alignment: .topTrailing) {

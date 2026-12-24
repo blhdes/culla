@@ -119,6 +119,7 @@ extension PhotoLibraryService {
         let isFavorite: Bool
         let isVideo: Bool
         let duration: TimeInterval   // 0 for images
+        let aspectRatio: CGFloat     // width by height
     }
 
     /// Cheap single-asset metadata fetch (one PHAsset lookup).
@@ -129,7 +130,8 @@ extension PhotoLibraryService {
             creationDate: asset.creationDate,
             isFavorite: asset.isFavorite,
             isVideo: asset.mediaType == .video,
-            duration: asset.duration
+            duration: asset.duration,
+            aspectRatio: CGFloat(max(asset.pixelWidth, 1)) / CGFloat(max(asset.pixelHeight, 1))
         )
     }
 
