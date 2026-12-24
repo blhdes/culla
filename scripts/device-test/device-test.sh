@@ -197,6 +197,9 @@ run_robot() {
     -test-timeouts-enabled YES -default-test-execution-time-allowance 900 -maximum-test-execution-time-allowance 900 \
     2>&1 | tee "$run/xcodebuild.log" | grep -E "error:|Test Case .*(passed|failed)|\*\* TEST" || true
   [ -d "$run/run.xcresult" ] || stop "Xcode left no results: $run/xcodebuild.log says why"
+  if grep -q "Timed out while enabling automation mode" "$run/xcodebuild.log"; then
+    stop "the robot didn't start: the iPhone was locked, or asked for its code and nobody typed it within a minute"
+  fi
   xcrun xcresulttool get test-results tests --path "$run/run.xcresult" >"$run/tests.json"
   xcrun xcresulttool export attachments --path "$run/run.xcresult" --output-path "$run/attachments" >/dev/null
   copy_log "$bundle" "$run/sandbox.log"
@@ -205,7 +208,7 @@ run_robot() {
 # The photos of the screenshots, from this Mac to the test app's own folder.
 copy_photos() {
   local there
-  echo "== copying the photos to «$scheme»"
+  echo "== copying the photos to «${scheme}»"
   xcrun devicectl device install app --device "$udid" "$products/culla.app" >/dev/null
   xcrun devicectl device copy to --device "$udid" --domain-type appDataContainer --domain-identifier "$bundle" \
     --source "$shotPhotos" --destination Documents/StorePhotos >/dev/null
@@ -282,6 +285,7 @@ case "$mode" in
     fi
     git check-ignore -q "$shotsFolder/x" || stop "$shotsFolder/ has to be in .gitignore first: the photos are his, and the repo is public"
     run="build/shots"
+    if pgrep -f "xcodebuild (test|test-without-building) " >/dev/null; then stop "another robot is using an iPhone from this Mac: wait for it"; fi
     rm -rf "$run"
     mkdir -p "$run"
     build -destination "platform=iOS,id=$udid" -allowProvisioningUpdates

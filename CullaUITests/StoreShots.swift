@@ -49,7 +49,6 @@ final class StoreShots: SandboxCase {
         }
 
         try shot("1-deck", .light, hold: "90 5", holdOverTheSea)
-        try shot("1-deck-half", .light, hold: "38 5", holdOverTheSea)
         try shot("2-home", .dark) { try waitForHome() }
         try shot("3-insights", .light) { try openInsights() }
         try shot("4-duplicates", .dark) { try startSweep(from: "rafaga-01") }

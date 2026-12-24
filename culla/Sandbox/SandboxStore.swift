@@ -70,7 +70,7 @@ nonisolated enum SandboxStore {
                 "it": "sale tra i capelli 🌊", "ja": "潮の香り 🌊", "pt-BR": "sal no cabelo 🌊", "zh-Hans": "海的味道 🌊",
             ],
             // Not the beach: that one is the photo being swiped into it.
-            count: 347, color: "#00B4FF", cover: "37", files: ["32", "38", "02"]
+            count: 347, color: "#00AAFF", cover: "37", files: ["32", "38", "02"]
         ),
         Album(
             names: [
