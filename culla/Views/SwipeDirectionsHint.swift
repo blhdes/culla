@@ -5,14 +5,13 @@ struct SwipeDirectionsHint: View {
     var panelEdge: SwipePanelEdge = .right
     var onDismiss: () -> Void
 
-    @Environment(\.appAccent) private var accent
     @State private var isVisible = false
 
     var body: some View {
         VStack(spacing: 20) {
             directionItem(
                 icon: "heart.fill", label: "Favourite",
-                color: .yellow, chevron: "chevron.up", chevronOnTop: true
+                chevron: "chevron.up", chevronOnTop: true
             )
 
             HStack(spacing: 36) {
@@ -27,7 +26,7 @@ struct SwipeDirectionsHint: View {
 
             directionItem(
                 icon: "square.and.arrow.up.fill", label: "Share",
-                color: .blue, chevron: "chevron.down", chevronOnTop: false
+                chevron: "chevron.down", chevronOnTop: false
             )
         }
         .padding(.horizontal, 28)
@@ -54,16 +53,15 @@ struct SwipeDirectionsHint: View {
     /// on the inner side, so the map reads as a cross around its centre.
     private func sideItem(_ action: SideAction, pointsLeft: Bool) -> some View {
         let icon = action == .sort ? "rectangle.stack.fill" : "trash.fill"
-        let color: Color = action == .sort ? accent : .red
         let label: LocalizedStringKey = action == .sort ? "Sort" : "Dismiss"
         return HStack(spacing: 10) {
             if pointsLeft {
                 chevronImage("chevron.left")
-                iconBubble(icon: icon, color: color)
+                iconBubble(icon)
                 sideLabel(label)
             } else {
                 sideLabel(label)
-                iconBubble(icon: icon, color: color)
+                iconBubble(icon)
                 chevronImage("chevron.right")
             }
         }
@@ -84,7 +82,7 @@ struct SwipeDirectionsHint: View {
     // Top / bottom direction items (chevron above or below)
     private func directionItem(
         icon: String, label: LocalizedStringKey,
-        color: Color, chevron: String, chevronOnTop: Bool
+        chevron: String, chevronOnTop: Bool
     ) -> some View {
         VStack(spacing: 5) {
             if chevronOnTop {
@@ -93,7 +91,7 @@ struct SwipeDirectionsHint: View {
                     .foregroundStyle(.tertiary)
             }
             HStack(spacing: 8) {
-                iconBubble(icon: icon, color: color)
+                iconBubble(icon)
                 Text(label)
                     .font(.caption.weight(.medium))
                     .foregroundStyle(.secondary)
@@ -106,14 +104,14 @@ struct SwipeDirectionsHint: View {
         }
     }
 
-    private func iconBubble(icon: String, color: Color) -> some View {
+    private func iconBubble(_ icon: String) -> some View {
         Circle()
-            .fill(color.opacity(0.15))
+            .fill(.quaternary)
             .frame(width: 36, height: 36)
             .overlay(
                 Image(systemName: icon)
                     .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(color)
+                    .foregroundStyle(.primary)
             )
     }
 

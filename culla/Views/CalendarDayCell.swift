@@ -1,3 +1,4 @@
+import SwiftUI
 import UIKit
 
 // MARK: - Day Cell
@@ -24,6 +25,15 @@ final class CalendarDayCell: UICollectionViewCell {
         contentView.addSubview(numberLabel)
 
         contentView.addSubview(mosaicView)
+
+        // A layer's colour doesn't change with the theme on its own.
+        registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (cell: CalendarDayCell, _: UITraitCollection) in
+            cell.colorTodayRing()
+        }
+    }
+
+    private func colorTodayRing() {
+        todayRingView.layer.borderColor = UIColor.label.resolvedColor(with: traitCollection).cgColor
     }
 
     required init?(coder: NSCoder) { fatalError() }
@@ -63,16 +73,16 @@ final class CalendarDayCell: UICollectionViewCell {
         if !day.isEnabled {
             numberLabel.textColor = UIColor.gray.withAlphaComponent(0.3)
         } else if isSelected {
-            numberLabel.textColor = .white
-        } else if day.isToday {
-            numberLabel.textColor = .tintColor
+            // On dark the accents are bright: white on yellow can't be read.
+            let isDark = traitCollection.userInterfaceStyle == .dark
+            numberLabel.textColor = isDark ? UIColor(Color(tintColor).labelOnSolidFill(in: .dark)) : .white
         } else {
             numberLabel.textColor = .label
         }
 
         circleView.backgroundColor = isSelected ? .tintColor : .clear
         todayRingView.isHidden = !day.isToday || isSelected
-        todayRingView.layer.borderColor = UIColor.tintColor.cgColor
+        colorTodayRing()
 
         if !thumbnailIDs.isEmpty {
             mosaicView.configure(thumbnailIDs: thumbnailIDs, photoCount: photoCount, monochrome: monochrome)

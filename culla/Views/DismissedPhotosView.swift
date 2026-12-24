@@ -5,6 +5,7 @@ struct DismissedPhotosView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
     @Environment(\.appAccent) private var accent
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     @State private var viewModel: DismissedPhotosViewModel?
     @State private var deleteMessage: DeleteFeedback?
@@ -40,17 +41,16 @@ struct DismissedPhotosView: View {
                                     viewModel.deselectAll()
                                 }
                                 .font(.system(.subheadline, design: .rounded).weight(.medium))
-                                .foregroundStyle(accent)
                             } else {
                                 Button("Select All") {
                                     viewModel.selectAll()
                                 }
                                 .font(.system(.subheadline, design: .rounded).weight(.medium))
-                                .foregroundStyle(accent)
                             }
                         }
                         .padding(.horizontal)
                         .padding(.vertical, 8)
+                        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
 
                         // Grid
                         ScrollView {
@@ -65,14 +65,14 @@ struct DismissedPhotosView: View {
                                     .overlay(alignment: .topTrailing) {
                                         Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
                                             .font(.title3)
-                                            .foregroundStyle(isSelected ? .white : .white.opacity(0.7))
+                                            .foregroundStyle(.white.opacity(isSelected ? 1 : 0.7), isSelected ? accent : .clear)
                                             .shadow(radius: 2)
                                             .padding(6)
                                             .accessibilityHidden(true)
                                     }
                                     .overlay {
                                         if isSelected {
-                                            Color.accentColor.opacity(0.2)
+                                            Color.black.opacity(0.25)
                                         }
                                     }
                                     .onTapGesture {
@@ -147,11 +147,17 @@ struct DismissedPhotosView: View {
                         .font(.system(.footnote, design: .rounded).weight(.medium))
                         .monospacedDigit()
                         .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
                         .accessibilityIdentifier("trash.frees")
+                        .padding(.horizontal)
                         .padding(.top, 10)
                         .transition(.opacity)
                 }
-                HStack(spacing: 12) {
+                // Side by side, the largest text would cut both.
+                let layout = typeSize.isAccessibilitySize
+                    ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(spacing: 12))
+                layout {
                     if viewModel.hasSelection {
                         recoverButton("Recover (\(viewModel.selectedCount))") {
                             withAnimation { viewModel.recoverSelected() }
@@ -188,7 +194,10 @@ struct DismissedPhotosView: View {
         Button(action: action) {
             Text(title)
                 .font(.system(.headline, design: .rounded).weight(.semibold))
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
                 .foregroundStyle(.primary)
+                .padding(.horizontal, 12)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 15)
                 .glassSurface(in: Capsule())
@@ -198,7 +207,7 @@ struct DismissedPhotosView: View {
     }
 
     private func deleteButton(_ title: LocalizedStringKey, disabled: Bool, action: @escaping () -> Void) -> some View {
-        GradientCapsuleButton(title: title, icon: "trash", tint: .red, action: action)
+        CapsuleButton(title: title, icon: "trash", tint: .red, action: action)
             .disabled(disabled)
             .opacity(disabled ? 0.5 : 1)
     }

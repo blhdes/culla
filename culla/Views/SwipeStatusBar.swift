@@ -75,6 +75,16 @@ struct SwipeBottomBar: View {
     let onDateTap: () -> Void
     let onUndo: () -> Void
 
+    @Environment(\.dynamicTypeSize) private var typeSize
+    /// How tall «Manage» is, with some air.
+    @ScaledMetric(relativeTo: .subheadline) private var buttonHeight: CGFloat = 40
+
+    /// The date goes between «Delete N» and «Manage». With text bigger than
+    /// the normal one there's no room there, so it goes above them.
+    private var bottomSpace: CGFloat {
+        typeSize > .large ? 20 + min(buttonHeight, 60) : 32
+    }
+
     var body: some View {
         VStack(spacing: 10) {
             if let photoDate {
@@ -112,5 +122,8 @@ struct SwipeBottomBar: View {
                 .transition(.move(edge: .bottom).combined(with: .opacity))
             }
         }
+        .lineLimit(1)
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        .padding(.bottom, bottomSpace)
     }
 }

@@ -3,7 +3,7 @@ import SwiftUI
 /// The stops of the first-launch tour, in order.
 enum TourStep: Int, CaseIterable {
     case welcome      // optional opening card, no spotlight
-    case pickDate
+    case startPoint
     case galleries
     case start
 
@@ -25,7 +25,7 @@ enum TourStep: Int, CaseIterable {
     var icon: String {
         switch self {
         case .welcome:   return "hand.wave.fill"
-        case .pickDate:  return "calendar"
+        case .startPoint: return "calendar"
         case .galleries: return "plus.rectangle.on.rectangle"
         case .start:     return "bolt.fill"
         }
@@ -34,7 +34,7 @@ enum TourStep: Int, CaseIterable {
     var title: String {
         switch self {
         case .welcome:   return String(localized: "Welcome to Culla")
-        case .pickDate:  return String(localized: "Pick a day")
+        case .startPoint: return String(localized: "Choose where to start")
         case .galleries: return String(localized: "Make a gallery")
         case .start:     return String(localized: "Start swiping")
         }
@@ -43,7 +43,7 @@ enum TourStep: Int, CaseIterable {
     var body: String {
         switch self {
         case .welcome:   return String(localized: "Sort your photos, one swipe at a time.")
-        case .pickDate:  return String(localized: "Spin the wheel, or tap it for the calendar. Culla starts from that day.")
+        case .startPoint: return String(localized: "Drag the timeline to a month, or pick a day in the calendar. Culla starts from there.")
         case .galleries:
             // Follows Settings → Galleries panel: the panel can open from either side.
             return SwipePanelEdge.current == .left
@@ -66,7 +66,7 @@ enum TourStep: Int, CaseIterable {
     var spotlightTarget: TourTarget? {
         switch self {
         case .welcome:   return nil
-        case .pickDate:  return .datePicker
+        case .startPoint: return .startPoint
         case .galleries: return .galleriesButton
         case .start:     return .startButton
         }
@@ -75,7 +75,7 @@ enum TourStep: Int, CaseIterable {
     var spotlightCornerRadius: CGFloat {
         switch self {
         case .welcome:   return 12
-        case .pickDate:  return 16
+        case .startPoint: return 16
         case .galleries: return 22
         case .start:     return 26   // the Start button is a capsule on iOS 26
         }

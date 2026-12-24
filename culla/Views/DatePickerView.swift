@@ -8,6 +8,8 @@ enum CullaMode: String, CaseIterable {
     case duplicates
 }
 
+/// Home. Its middle changes with the mode: where to start in Cullaing, today's
+/// date in This Day, and the entry to the sweep in Duplicates.
 struct DatePickerView: View {
     @Binding var selectedDate: Date?
     @Binding var selectedAlbum: PhoneAlbum?
@@ -21,11 +23,10 @@ struct DatePickerView: View {
 
     @Environment(\.appAccent) private var accent
     @Environment(SubscriptionManager.self) private var subscriptions
+    @Environment(\.modelContext) private var modelContext
 
     @State private var showPaywall = false
 
-    @AppStorage("lastSelectedDate") private var pickerDate = Date()
-    @AppStorage("lastSelectedAlbumID") private var lastSelectedAlbumID: String = ""
     @AppStorage("showCullaEyes") private var showCullaEyes = false
     @AppStorage("includeVideos") private var includeVideos = true
     @AppStorage(OnboardingKey.walkthroughComplete) private var hasCompletedWalkthrough = false
@@ -53,15 +54,9 @@ struct DatePickerView: View {
     @State private var permissionDenied = false
     @State private var noPhotosAvailable = false
     @State private var limitedBannerDismissed = false
-    /// Exact date of the photo last tapped in the photo grid. Lets a session start at
-    /// that very photo instead of at the beginning of its day.
-    @State private var pickedPhotoDate: Date?
-
-    private var pickerIsToday: Bool {
-        guard let earliest = earliestDate, let latest = latestDate else { return true }
-        let target = min(max(Date.now, earliest), latest)
-        return Calendar.current.isDate(pickerDate, inSameDayAs: target)
-    }
+    @State private var start = HomeStartPoint()
+    /// The day the calendar opens on. Only a tap there makes it the start.
+    @State private var calendarDate = Date.now
 
     @Query(filter: #Predicate<SortedPhoto> { !$0.isImported }) private var sortedPhotos: [SortedPhoto]
     @Query private var dismissedPhotos: [DismissedPhoto]
@@ -70,7 +65,7 @@ struct DatePickerView: View {
 
     var body: some View {
         VStack(spacing: 28) {
-            if let earliestDate, let latestDate {
+            if earliestDate != nil, latestDate != nil {
                 // MARK: - CULLA EYES HIDDEN — restore in vNext
                 // if showCullaEyes {
                 //     CullaEyes()
@@ -81,38 +76,9 @@ struct DatePickerView: View {
                 Spacer()
 
                 ZStack {
-                    VStack(spacing: 12) {
-                        DatePicker(
-                            "Date",
-                            selection: $pickerDate,
-                            in: earliestDate...latestDate,
-                            displayedComponents: .date
-                        )
-                        .datePickerStyle(.wheel)
-                        .labelsHidden()
-                        .tint(accent)
-                        .onChange(of: pickerDate) { Haptics.dateWheelTick() }
-                        .simultaneousGesture(
-                            TapGesture()
-                                .onEnded { _ in
-                                    showFullCalendar = true
-                                }
-                        )
-                        .tourTarget(.datePicker)
-
-                        Button {
-                            let today = Date.now
-                            pickerDate = min(max(today, earliestDate), latestDate)
-                        } label: {
-                            Label("Today", systemImage: "play.fill")
-                                .font(.subheadline)
-                        }
-                        .opacity(pickerIsToday ? 0 : 1)
-                        .allowsHitTesting(!pickerIsToday)
-                        .animation(.easeInOut(duration: 0.25), value: pickerIsToday)
-                    }
-                    .opacity(selectedMode == .cullaing ? 1 : 0)
-                    .allowsHitTesting(selectedMode == .cullaing)
+                    startPoint
+                        .opacity(selectedMode == .cullaing ? 1 : 0)
+                        .allowsHitTesting(selectedMode == .cullaing)
 
                     thisDayHeader
                         .opacity(selectedMode == .thisDay ? 1 : 0)
@@ -138,7 +104,6 @@ struct DatePickerView: View {
                             onClear: {
                                 selectedAlbum = nil
                                 sortMode = .copy
-                                if let latest = self.latestDate { pickerDate = latest }
                             }
                         )
                     }
@@ -165,7 +130,6 @@ struct DatePickerView: View {
                         )
                     }
                 }
-                .tint(accent)
 
             } else if permissionDenied {
                 Spacer()
@@ -225,20 +189,18 @@ struct DatePickerView: View {
                 } label: {
                     HStack(spacing: 4) {
                         Image(systemName: "rectangle.stack")
-                            .foregroundStyle(accent)
                         Text("Galleries")
-                            .foregroundStyle(.primary)
                     }
                 }
                 .tourTarget(.galleriesButton)
             }
-            ToolbarItem(placement: .bottomBar) {
-                Picker("Mode", selection: $selectedMode) {
-                    Text("Cullaing").tag(CullaMode.cullaing)
-                    Text("This Day").tag(CullaMode.thisDay)
-                    Text("Duplicates").tag(CullaMode.duplicates)
-                }
-                .pickerStyle(.segmented)
+            if #available(iOS 26, *) {
+                // The picker brings its own glass: the bar's would be a second
+                // balloon around it.
+                ToolbarItem(placement: .bottomBar) { modePicker }
+                    .sharedBackgroundVisibility(.hidden)
+            } else {
+                ToolbarItem(placement: .bottomBar) { modePicker }
             }
             if !dismissedPhotos.isEmpty {
                 ToolbarItem(placement: .bottomBar) {
@@ -252,9 +214,9 @@ struct DatePickerView: View {
                             .overlay(alignment: .topTrailing) {
                                 Text("\(dismissedPhotos.count)")
                                     .font(.system(size: min(max(trashBadgeSize, 8), 13), weight: .bold))
-                                    .foregroundStyle(.white)
+                                    .foregroundStyle(Color(.systemBackground))
                                     .padding(3)
-                                    .background(.red, in: Circle())
+                                    .background(Color.ink, in: Circle())
                                     .offset(x: 6, y: -6)
                             }
                     }
@@ -267,16 +229,20 @@ struct DatePickerView: View {
         }
         .sheet(isPresented: $showSettings) {
             SettingsView()
-                .tint(accent)
         }
         .sheet(isPresented: $showFullCalendar) {
             HomeCalendarSheet(
-                selectedDate: $pickerDate,
+                selectedDate: Binding {
+                    calendarDate
+                } set: { date in
+                    calendarDate = date
+                    start.pick(.day(date))
+                },
                 earliest: earliestDate,
                 latest: latestDate,
                 albumIdentifier: selectedAlbum?.collectionIdentifier,
                 onPhotoPicked: { photoDate in
-                    pickedPhotoDate = photoDate
+                    start.pick(.photo(photoDate))
                     showFullCalendar = false
                 },
                 onDone: { showFullCalendar = false }
@@ -286,12 +252,7 @@ struct DatePickerView: View {
         .sheet(isPresented: $showAlbumPicker) {
             NavigationStack {
                 AlbumPickerView(albums: albums, unsortedCount: unsortedCount, favoritesCount: favoritesCount) { album in
-                    lastSelectedAlbumID = album.collectionIdentifier
                     selectedAlbum = album
-                    if let earliest = photoService.earliestPhotoDate(inAlbum: album.collectionIdentifier),
-                       let bound = latestDate, let floor = earliestDate {
-                        pickerDate = min(max(earliest, floor), bound)
-                    }
                 }
                 .toolbar {
                     ToolbarItem(placement: .topBarLeading) {
@@ -320,11 +281,10 @@ struct DatePickerView: View {
         .onAppear {
             ReviewManager.shared.checkAndRequestReview(sortedCount: sortedPhotos.count)
         }
-        .onChange(of: selectedAlbum?.collectionIdentifier) { _, newID in
-            if newID != lastSelectedAlbumID {
-                pickerDate = newID == nil ? (latestDate ?? Date()) : Date()
-                lastSelectedAlbumID = newID ?? ""
-            }
+        .task(id: countKey) { await countWhatIsLeft() }
+        .onChange(of: selectedAlbum?.collectionIdentifier, initial: true) { _, album in
+            // Home is a new view after each session, with the album still picked.
+            if start.album != album { start.startOver(inAlbum: album) }
         }
         .onChange(of: includeVideos) {
             Task { await loadLibrary() }
@@ -332,6 +292,15 @@ struct DatePickerView: View {
         .onChange(of: hasCompletedWalkthrough) { _, done in
             if done { scheduleCalendarWarmUp() }
         }
+    }
+
+    private var modePicker: some View {
+        Picker("Mode", selection: $selectedMode) {
+            Text("Cullaing").tag(CullaMode.cullaing)
+            Text("This Day").tag(CullaMode.thisDay)
+            Text("Duplicates").tag(CullaMode.duplicates)
+        }
+        .pickerStyle(.segmented)
     }
 
     // MARK: - Actions
@@ -346,25 +315,56 @@ struct DatePickerView: View {
         Haptics.startCullaing()
         switch selectedMode {
         case .cullaing:
-            selectedDate = sessionStartDate
-            lastSelectedAlbumID = selectedAlbum?.collectionIdentifier ?? ""
+            StartPointMemory.nextSession(keepsPlace: start.keepsPlace)
+            selectedDate = start.startDate
         case .thisDay:
             isOnThisDay = true
-            selectedDate = pickerDate
+            selectedDate = .now
         case .duplicates:
             showDuplicateSweep = true
         }
     }
 
-    /// Where a Cullaing session begins. A photo picked in the grid starts at that exact
-    /// photo; every other choice (wheel, calendar, Today, defaults) starts at midnight of
-    /// that day, so the whole day is included rather than only photos after a clock time.
-    private var sessionStartDate: Date {
-        // `pickerDate` is persisted, so allow sub-second drift when comparing.
-        if let pickedPhotoDate, abs(pickerDate.timeIntervalSince(pickedPhotoDate)) < 1 {
-            return pickedPhotoDate
+    // MARK: - Start Point
+
+    private var startPoint: some View {
+        HomeStartPointView(start: start) {
+            calendarDate = min(max(start.startDate, earliestDate ?? .distantPast), latestDate ?? .distantFuture)
+            showFullCalendar = true
         }
-        return Calendar.current.startOfDay(for: pickerDate)
+        .tourTarget(.startPoint)
+    }
+
+    /// When any of this changes, what's left has to be counted again.
+    private struct CountKey: Equatable {
+        let isLoaded: Bool
+        let album: String?
+        let includesVideos: Bool
+        let libraryChanges: Int
+        let sorted: Int
+        let dismissed: Int
+    }
+
+    private var countKey: CountKey {
+        CountKey(
+            isLoaded: earliestDate != nil,
+            album: selectedAlbum?.collectionIdentifier,
+            includesVideos: includeVideos,
+            libraryChanges: photoService.libraryChangeCount,
+            sorted: sortedPhotos.count,
+            dismissed: dismissedPhotos.count
+        )
+    }
+
+    private func countWhatIsLeft() async {
+        guard earliestDate != nil else { return }
+        let album = selectedAlbum?.collectionIdentifier
+        if start.album != album { start.startOver(inAlbum: album) }
+        if start.timeline != nil {
+            // Changes arrive in bursts: the next one cancels this wait.
+            do { try await Task.sleep(for: .milliseconds(300)) } catch { return }
+        }
+        await start.count(with: modelContext.container, photoService: photoService)
     }
 
     // MARK: - Sort Mode Picker
@@ -389,7 +389,7 @@ struct DatePickerView: View {
     // MARK: - This Day Header
 
     /// This Day always looks at today's date in past years, so it shows that
-    /// date where Cullaing shows the wheel.
+    /// date where Cullaing shows where to start.
     private var thisDayHeader: some View {
         VStack(spacing: 8) {
             Text(Date.now, format: .dateTime.day().month(.wide))

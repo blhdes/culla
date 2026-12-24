@@ -75,7 +75,6 @@ struct AccentPalettePicker: View {
                     .stroke(.primary, lineWidth: isSelected ? 2 : 0)
                     .padding(-4)
             }
-            .shadow(color: isSelected ? color.opacity(0.5) : .clear, radius: 6)
             .frame(maxWidth: .infinity)
             .contentShape(Circle())
             .onTapGesture { select(index: index, hex: hex) }

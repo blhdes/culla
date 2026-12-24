@@ -6,9 +6,9 @@ import UIKit
 
 enum Haptics {
 
-    // MARK: Date Picker Screen
+    // MARK: Home
     static func startCullaing()  { impact(.medium) }
-    static func dateWheelTick()  { impact(.light)  }
+    static func monthTick()      { impact(.light)  }  // a month goes by, or a start is picked
 
     // MARK: Swipe Screen
     static func swipeLeft()      { impact(.light)  }  // dismiss

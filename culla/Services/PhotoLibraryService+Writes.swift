@@ -253,8 +253,8 @@ extension PhotoLibraryService {
 
     // MARK: - Reclaimed storage tracking
 
-    /// Accumulates freed bytes into the running total the Insights "Storage"
-    /// card reads. Stored in UserDefaults so it survives relaunch, mirroring
+    /// Accumulates freed bytes into the running total Insights
+    /// reads. Stored in UserDefaults so it survives relaunch, mirroring
     /// `totalDeletedPhotos`. The photo count itself comes from
     /// `totalDeletedPhotos`, so the two never desync.
     private static func recordReclaimed(bytes: Int64) {

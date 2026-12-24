@@ -29,16 +29,12 @@ struct GalleriesStatsHeader: View {
                 if currentStreak > 0 {
                     HStack(spacing: 5) {
                         Image(systemName: "flame.fill")
-                            .foregroundStyle(.orange)
                             .symbolEffect(.bounce, value: currentStreak)
                         Text("\(currentStreak)")
                             .font(.system(.headline, design: .rounded).weight(.bold))
                             .monospacedDigit()
                             .contentTransition(.numericText())
                     }
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 7)
-                    .glassSurface(in: Capsule())
                 }
 
                 Image(systemName: isPro ? "chevron.right" : "lock.fill")

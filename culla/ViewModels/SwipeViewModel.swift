@@ -352,6 +352,7 @@ final class SwipeViewModel {
         // One fewer found photo is waiting: the clutter search may go on.
         defer { clutterSearch?.resume() }
         processedCount += 1
+        let passedDate = currentPhotoDate
         currentIdentifier = nextIdentifier
 
         if let current = currentIdentifier {
@@ -359,6 +360,8 @@ final class SwipeViewModel {
         } else {
             showDetails(nil)
         }
+        // After the last card, the place is right behind it.
+        rememberPlace(currentPhotoDate ?? passedDate?.addingTimeInterval(0.001))
 
         if identifierQueue.isEmpty {
             nextIdentifier = nil
@@ -461,7 +464,15 @@ final class SwipeViewModel {
         nextIdentifier = currentIdentifier
         currentIdentifier = identifier
         showDetails(info)
+        rememberPlace(currentPhotoDate)
         isEmpty = false
+    }
+
+    /// Home offers to go on from here next time. This Day has no place to go
+    /// back to, and just opening a deck doesn't move it: only swiping does.
+    private func rememberPlace(_ date: Date?) {
+        guard !isOnThisDay, let date else { return }
+        StartPointMemory.remember(place: date, inAlbum: albumIdentifier)
     }
 
     /// What the screen and VoiceOver say about the photo on top.

@@ -105,14 +105,14 @@ struct SettingsView: View {
     private var appearanceCard: some View {
         SettingsCard(title: "Appearance") {
             labeledControl("Theme") {
-                GlassChipPicker.theme(selection: $colorSchemeString)
+                ChipPicker.theme(selection: $colorSchemeString)
             }
 
             rowDivider
 
             labeledControl("Accent colour") {
                 VStack(spacing: 14) {
-                    GlassChipPicker(selection: $accentMode, options: [
+                    ChipPicker(selection: $accentMode, options: [
                         .init(id: "random", label: "Random", icon: "dice.fill"),
                         .init(id: "custom", label: "Custom", icon: "paintpalette.fill")
                     ])
@@ -127,7 +127,7 @@ struct SettingsView: View {
             rowDivider
 
             labeledControl("Sidebar colour") {
-                GlassChipPicker(selection: $sidebarTintMode, options: [
+                ChipPicker(selection: $sidebarTintMode, options: [
                     .init(id: "gallery", label: "Per gallery"),
                     .init(id: "accent",  label: "Accent")
                 ])
@@ -139,7 +139,7 @@ struct SettingsView: View {
             // it spells out the swap, since Dismiss moves to the other side.
             labeledControl("Galleries panel") {
                 VStack(alignment: .leading, spacing: 8) {
-                    GlassChipPicker(selection: $panelEdgeRaw, options: [
+                    ChipPicker(selection: $panelEdgeRaw, options: [
                         .init(id: SwipePanelEdge.right.rawValue, label: "Right", icon: SwipePanelEdge.right.systemImage),
                         .init(id: SwipePanelEdge.left.rawValue, label: "Left", icon: SwipePanelEdge.left.systemImage)
                     ])
@@ -174,7 +174,7 @@ struct SettingsView: View {
     private var dynamicBackgroundCard: some View {
         SettingsCard(title: "Dynamic background") {
             labeledControl("Mode") {
-                GlassChipPicker(selection: $backgroundMode, options: [
+                ChipPicker(selection: $backgroundMode, options: [
                     .init(id: "off",        label: "Off"),
                     .init(id: "gallery",    label: "Gallery"),
                     .init(id: "favourites", label: "Favourites")
@@ -184,7 +184,7 @@ struct SettingsView: View {
             if backgroundMode != "off" {
                 rowDivider
                 labeledControl("Style") {
-                    GlassChipPicker(selection: $backgroundStyle, options: [
+                    ChipPicker(selection: $backgroundStyle, options: [
                         .init(id: "stream", label: "Stream"),
                         .init(id: "mosaic", label: "Mosaic")
                     ])
@@ -264,7 +264,7 @@ struct SettingsView: View {
             HStack(spacing: 12) {
                 Image(systemName: icon)
                     .font(.system(size: 14, weight: .semibold))
-                    .foregroundStyle(accent)
+                    .foregroundStyle(.secondary)
                 Text(title)
                     .font(.system(.body, design: .rounded))
                     .foregroundStyle(.primary)

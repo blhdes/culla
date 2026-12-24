@@ -31,16 +31,8 @@ struct ContentView: View {
                     focusDuration: focusDuration,
                     isOnThisDay: isOnThisDay,
                     sidebarGalleryIDs: $sidebarGalleryIDs,
-                    onBack: {
-                        self.startDate = nil
-                        self.focusDuration = nil
-                        self.isOnThisDay = false
-                    },
-                    onSessionEnd: {
-                        self.startDate = nil
-                        self.focusDuration = nil
-                        self.isOnThisDay = false
-                    }
+                    onBack: endSession,
+                    onSessionEnd: endSession
                 )
                 .navigationBarHidden(true)
             } else {
@@ -60,5 +52,12 @@ struct ContentView: View {
         .sheet(isPresented: $showGalleries) {
             GalleriesView(sidebarGalleryIDs: $sidebarGalleryIDs, maxSidebarGalleries: maxSidebarGalleries)
         }
+    }
+
+    private func endSession() {
+        if !isOnThisDay { StartPointMemory.sessionEnded() }
+        startDate = nil
+        focusDuration = nil
+        isOnThisDay = false
     }
 }

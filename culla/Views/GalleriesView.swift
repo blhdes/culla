@@ -197,7 +197,6 @@ struct GalleriesView: View {
                     sidebarGalleryIDs.insert(id)
                 }
             }
-            .tint(accent)
         }
         .alert("New Gallery", isPresented: $showCreateAlert) {
             TextField("Name", text: $newGalleryName)

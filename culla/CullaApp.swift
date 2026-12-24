@@ -191,7 +191,7 @@ private struct SplashGate: View {
         // Several events can ask for the tour at once. Only the last request counts.
         tourStartTask?.cancel()
         tourStartTask = Task {
-            // Let the splash fade out (0.4 s) and the date wheel finish drawing.
+            // Let the splash fade out (0.4 s) and Home finish drawing.
             try? await Task.sleep(for: .seconds(0.9))
             guard !Task.isCancelled, !showWalkthrough else { return }
             currentTourStep = TourStep.flow[0]

@@ -7,7 +7,6 @@ struct AlbumPickerView: View {
     let onSelect: (PhoneAlbum) -> Void
 
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.appAccent) private var accent
     @Environment(SubscriptionManager.self) private var subscriptions
     @State private var showPaywall = false
     @State private var searchText = ""
@@ -53,7 +52,7 @@ struct AlbumPickerView: View {
                         } label: {
                             HStack(spacing: 14) {
                                 Image(systemName: "heart.fill")
-                                    .foregroundStyle(.red)
+                                    .foregroundStyle(.primary)
                                     .frame(width: 10)
 
                                 VStack(alignment: .leading, spacing: 3) {
@@ -135,7 +134,7 @@ struct AlbumPickerView: View {
         } label: {
             HStack(spacing: 14) {
                 Image(systemName: "sparkles")
-                    .foregroundStyle(accent)
+                    .foregroundStyle(.primary)
                     .frame(width: 10)
 
                 VStack(alignment: .leading, spacing: 3) {
@@ -153,10 +152,10 @@ struct AlbumPickerView: View {
                 if !subscriptions.isPro {
                     Label("Pro", systemImage: "lock.fill")
                         .font(.caption.weight(.semibold))
-                        .foregroundStyle(accent)
+                        .foregroundStyle(.secondary)
                         .padding(.horizontal, 9)
                         .padding(.vertical, 4)
-                        .background(accent.opacity(0.15), in: Capsule())
+                        .background(.quaternary, in: Capsule())
                 }
             }
             .padding(.vertical, 4)

@@ -9,7 +9,6 @@ struct GallerySelectionSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
     @Environment(\.appAccent) private var accent
-    @Environment(\.colorScheme) private var colorScheme
     @Environment(SubscriptionManager.self) private var subscriptions
     @AppStorage("sidebarTintMode") private var sidebarTintMode = "gallery"
 
@@ -87,7 +86,8 @@ struct GallerySelectionSheet: View {
                             .textFieldStyle(.roundedBorder)
                             .onSubmit { createGallery() }
                         Button("Add") { createGallery() }
-                            .buttonStyle(.borderedProminent)
+                            .buttonStyle(.ink)
+                            .controlSize(.small)
                             .disabled(newGalleryName.trimmingCharacters(in: .whitespaces).isEmpty)
                     }
                     .padding(.horizontal, 32)
@@ -99,8 +99,7 @@ struct GallerySelectionSheet: View {
                         Label("Create New Gallery", systemImage: "plus")
                             .frame(maxWidth: .infinity)
                     }
-                    .buttonStyle(.borderedProminent)
-                    .tint(accent)
+                    .buttonStyle(.ink)
                     .controlSize(.large)
                     .padding(.horizontal, 32)
                 }
@@ -168,7 +167,6 @@ struct GallerySelectionSheet: View {
                         isFieldFocused = true
                     }
                     .font(.system(.body, design: .rounded).weight(.medium))
-                    .foregroundStyle(accent)
                 }
 
                 Button {
@@ -206,56 +204,27 @@ struct GallerySelectionSheet: View {
                 showPaywall = true
             }
         } label: {
-            // Dark light-mode hues (deep teal/purple) become unreadable when
-            // .primary text sits on the tinted glass — flip to white only when
-            // luminance is low enough to need it.
-            let labelColor: Color = isSelected
-                ? color.foregroundOnTintedGlass(in: colorScheme)
-                : .primary
-
             HStack(spacing: 14) {
-                Circle()
-                    .fill(color)
-                    .frame(width: 12, height: 12)
-                    .shadow(color: color.opacity(0.6), radius: 5)
-
                 Text(gallery.name)
                     .font(.system(.body, design: .rounded).weight(.semibold))
-                    .foregroundStyle(labelColor)
+                    .foregroundStyle(isSelected ? .primary : .secondary)
 
                 Spacer()
 
                 Text("\(gallery.sortedPhotos.count)")
                     .font(.system(.caption, design: .rounded).weight(.medium))
                     .monospacedDigit()
-                    .foregroundStyle(isSelected ? labelColor.opacity(0.7) : .secondary)
+                    .foregroundStyle(.secondary)
                     .accessibilityLabel("\(gallery.sortedPhotos.count) photos")
 
-                // Multi-select idiom: empty circle ↔ filled check, swapping with
-                // a bounce so toggling feels landed. The check picks up the tint
-                // colour, but flips to the label color when the tint is dark so
-                // it stays visible against the wash.
-                Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
-                    .foregroundStyle(
-                        isSelected
-                            ? (labelColor == .white ? labelColor : color)
-                            : Color.secondary.opacity(0.4)
-                    )
-                    .font(.title3)
-                    .contentTransition(.symbolEffect(.replace))
-                    .symbolEffect(.bounce, value: isSelected)
+                GalleryCheck(isOn: isSelected, color: color)
                     .accessibilityHidden(true)
             }
             .padding(.vertical, 14)
             .padding(.horizontal, 16)
             .frame(maxWidth: .infinity)
-            .glassSurface(in: shape, tint: isSelected ? color : nil)
-            .overlay(
-                shape.strokeBorder(
-                    isSelected ? color.opacity(0.5) : .white.opacity(0.06),
-                    lineWidth: isSelected ? 1.4 : 1
-                )
-            )
+            .glassSurface(in: shape)
+            .overlay(shape.strokeBorder(.white.opacity(0.06), lineWidth: 1))
             .contentShape(shape)
         }
         .buttonStyle(.plain)

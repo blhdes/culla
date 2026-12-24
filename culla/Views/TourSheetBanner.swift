@@ -14,7 +14,7 @@ struct TourSheetBanner: View {
         HStack(spacing: 12) {
             Image(systemName: isDone ? "checkmark.circle.fill" : step.icon)
                 .font(.system(size: 20, weight: .semibold))
-                .foregroundStyle(isDone ? .green : accent)
+                .foregroundStyle(accent)
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(isDone ? String(localized: "Done!") : step.title)
@@ -38,20 +38,16 @@ struct TourSheetBanner: View {
                     .font(.caption.weight(.semibold))
                     .padding(.horizontal, 12)
                     .padding(.vertical, 7)
-                    .background(Color.green, in: RoundedRectangle(cornerRadius: 8))
-                    .foregroundStyle(.white)
+                    .background(Color.ink, in: Capsule())
+                    .foregroundStyle(Color(.systemBackground))
                 }
                 .buttonStyle(.plain)
             }
         }
         .padding(14)
         .background(
-            (isDone ? Color.green : accent).opacity(0.08),
+            .quaternary.opacity(0.5),
             in: RoundedRectangle(cornerRadius: 14)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: 14)
-                .strokeBorder((isDone ? Color.green : accent).opacity(0.18), lineWidth: 1)
         )
         .animation(.easeInOut(duration: 0.3), value: isDone)
     }

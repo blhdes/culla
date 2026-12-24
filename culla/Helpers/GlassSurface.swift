@@ -15,22 +15,16 @@ import SwiftUI
 /// older OSes it's just a passthrough VStack-equivalent.
 extension View {
     /// Applies a glass background on iOS 26+, falls back to `.thinMaterial` on
-    /// older OSes. `tint` is optional — when set, the glass picks up a wash of
-    /// that color (used to mark a selected tile on iOS 26).
+    /// older OSes. Never tinted: colour goes in small pieces (a box, a word).
     @ViewBuilder
     func glassSurface<S: Shape>(
         in shape: S,
-        tint: Color? = nil,
         interactive: Bool = false
     ) -> some View {
         if #available(iOS 26.0, *) {
-            self.modifier(GlassSurfaceModifier(shape: shape, tint: tint, interactive: interactive))
+            self.modifier(GlassSurfaceModifier(shape: shape, interactive: interactive))
         } else {
-            self.background {
-                shape
-                    .fill(.thinMaterial)
-                    .overlay(shape.fill(tint?.opacity(0.18) ?? .clear))
-            }
+            self.background(.thinMaterial, in: shape)
         }
     }
 }
@@ -38,17 +32,10 @@ extension View {
 @available(iOS 26.0, *)
 private struct GlassSurfaceModifier<S: Shape>: ViewModifier {
     let shape: S
-    let tint: Color?
     let interactive: Bool
 
     func body(content: Content) -> some View {
-        // `glassEffect(_:in:)` takes a `Glass` value. We start from `.regular`
-        // and layer modifiers (tint, interactive) only when requested — tinting
-        // every surface would wash the screen, so it's opt-in per tile.
-        var effect: Glass = .regular
-        if let tint { effect = effect.tint(tint) }
-        if interactive { effect = effect.interactive() }
-        return content.glassEffect(effect, in: shape)
+        content.glassEffect(interactive ? .regular.interactive() : .regular, in: shape)
     }
 }
 

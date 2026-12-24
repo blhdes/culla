@@ -7,6 +7,9 @@ struct HomeActionButtons: View {
     @Binding var focusDuration: TimeInterval?
     let onStart: () -> Void
 
+    @Environment(\.appAccent) private var accent
+    @Environment(\.colorScheme) private var colorScheme
+
     var body: some View {
         if #available(iOS 26, *) {
             // Not inside a GlassEffectContainer: there, the start button takes the
@@ -27,6 +30,7 @@ struct HomeActionButtons: View {
         HStack(spacing: 12) {
             if selectedMode == .cullaing {
                 timerMenu
+                    .modifier(TimerButtonStyle())
             }
             Button {
                 onStart()
@@ -36,15 +40,20 @@ struct HomeActionButtons: View {
                         Image(systemName: icon).imageScale(.medium)
                     }
                     Text(startLabel)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
                 }
                 .frame(maxWidth: .infinity)
                 .foregroundStyle(.primary)
             }
             .controlSize(.large)
+            .tint(accent.forText(in: colorScheme))
             .accessibilityIdentifier("home.start")
             .animation(.easeInOut(duration: 0.2), value: selectedMode)
         }
         .tourTarget(.startButton)
+        // Bigger than this, the words of the button don't fit beside the timer.
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 
     private var startLabel: String {
@@ -98,5 +107,17 @@ struct HomeActionButtons: View {
         }
         .accessibilityLabel("Timer")
         .accessibilityValue(focusDuration.map { String(localized: "\(Int($0) / 60) min") } ?? String(localized: "No Timer"))
+    }
+}
+
+/// The timer is the quiet one of the two. Before iOS 26 its icon can't be seen
+/// on a solid button.
+private struct TimerButtonStyle: ViewModifier {
+    func body(content: Content) -> some View {
+        if #available(iOS 26, *) {
+            content.tint(.primary)
+        } else {
+            content.buttonStyle(.bordered).tint(.primary)
+        }
     }
 }

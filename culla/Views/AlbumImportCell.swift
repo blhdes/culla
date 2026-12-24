@@ -39,12 +39,11 @@ struct AlbumImportCell: View {
                     .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
                     .overlay {
                         RoundedRectangle(cornerRadius: 14, style: .continuous)
-                            .strokeBorder(isSelected ? accent : Color.white.opacity(0.08), lineWidth: isSelected ? 3 : 1)
+                            .strokeBorder(.white.opacity(0.08), lineWidth: 1)
                     }
                     .overlay(alignment: .topTrailing) {
                         badge
                     }
-                    .shadow(color: isSelected ? accent.opacity(0.35) : .clear, radius: 12, y: 5)
                     .scaleEffect(isSelected ? 0.96 : 1.0)
                     .opacity(tileOpacity)
                     .saturation(tileSaturation)

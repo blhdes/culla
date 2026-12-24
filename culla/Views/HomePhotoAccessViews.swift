@@ -22,7 +22,7 @@ struct HomePhotoAccessMessage: View {
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 32)
             Button("Open Settings") { openAppSettings() }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.ink)
                 .controlSize(.large)
         }
     }
@@ -37,13 +37,11 @@ struct HomeLimitedAccessBanner: View {
     let onSelectionChanged: @MainActor () async -> Void
     let onDismiss: () -> Void
 
-    @Environment(\.appAccent) private var accent
-
     var body: some View {
         HStack(alignment: .top, spacing: 10) {
             Image(systemName: "photo.badge.exclamationmark")
                 .font(.title3)
-                .foregroundStyle(accent)
+                .foregroundStyle(.secondary)
 
             VStack(alignment: .leading, spacing: 4) {
                 Text("Limited photo access")
@@ -58,9 +56,8 @@ struct HomeLimitedAccessBanner: View {
                     Button("Select More") { presentLimitedPicker() }
                         .font(.caption)
                         .fontWeight(.medium)
-                        .buttonStyle(.borderedProminent)
+                        .buttonStyle(.ink)
                         .controlSize(.small)
-                        .tint(accent)
 
                     Button("Settings") { openAppSettings() }
                         .font(.caption)

@@ -7,7 +7,6 @@ import Photos
 struct AlbumImportSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
-    @Environment(\.appAccent) private var accent
     @Query private var galleries: [Gallery]
 
     /// Called after import with the UUIDs of every newly created gallery.
@@ -62,7 +61,6 @@ struct AlbumImportSheet: View {
                                 } label: {
                                     Text(selectedAlbumIDs.count == sortedAlbums.count ? "Deselect All" : "Select All")
                                         .font(.system(.footnote, design: .rounded).weight(.medium))
-                                        .foregroundStyle(accent)
                                 }
                                 Text("\(selectedAlbumIDs.count) of \(sortedAlbums.count) selected")
                                     .font(.system(.footnote, design: .rounded))

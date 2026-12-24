@@ -13,22 +13,36 @@ extension EnvironmentValues {
 }
 
 extension Color {
-    /// Picks a readable label color for text sitting on a glass surface that
-    /// is tinted with `self`. Several of our light-mode neons are quite dark
-    /// (e.g. #3D00CC, #008877) — `.primary` text on top reads as black-on-dark.
-    /// This flips to white when the tint is too dark for the current scheme,
-    /// otherwise returns `.primary` so the system's adaptive color still wins.
-    func foregroundOnTintedGlass(in scheme: ColorScheme) -> Color {
-        let ui = UIColor(self)
+    /// Solid black on light and white on dark, for the main buttons and chips.
+    ///
+    /// Not `.primary`: as a fill, that one is only as strong as the text around
+    /// it, so it came out grey in Settings, the trash's number and the summary.
+    static let ink = Color(.label)
+
+    /// The accent for words and icons. On dark, the deepest one (#5500FF) can't
+    /// be read as it is, so it's mixed with just enough white.
+    func forText(in scheme: ColorScheme) -> Color {
+        guard scheme == .dark else { return self }
+        let ui = UIColor(self).resolvedColor(with: UITraitCollection(userInterfaceStyle: .dark))
         var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
-        guard ui.getRed(&r, green: &g, blue: &b, alpha: &a) else { return .primary }
-        let luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b
-        switch scheme {
-        case .dark:
-            return luminance > 0.75 ? .black : .primary
-        default:
-            return luminance < 0.55 ? .white : .primary
+        guard ui.getRed(&r, green: &g, blue: &b, alpha: &a) else { return self }
+        for white in stride(from: 0, through: 0.6, by: 0.1) {
+            let mixed = [r, g, b].map { $0 + (1 - $0) * white }
+            // Three times lighter than the dark glass behind it.
+            if Self.luminance(mixed[0], mixed[1], mixed[2]) >= 0.175 {
+                return white == 0 ? self : Color(red: mixed[0], green: mixed[1], blue: mixed[2])
+            }
         }
+        return self
+    }
+
+    /// WCAG's relative luminance, from 0 to 1.
+    private static func luminance(_ r: CGFloat, _ g: CGFloat, _ b: CGFloat) -> Double {
+        func linear(_ channel: CGFloat) -> Double {
+            let c = Double(channel)
+            return c <= 0.03928 ? c / 12.92 : pow((c + 0.055) / 1.055, 2.4)
+        }
+        return 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b)
     }
 
     /// Black or white, whichever has more contrast on a solid fill of `self`
@@ -41,11 +55,6 @@ extension Color {
         let ui = UIColor(self).resolvedColor(with: traits)
         var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
         guard ui.getRed(&r, green: &g, blue: &b, alpha: &a) else { return .white }
-        func linear(_ channel: CGFloat) -> Double {
-            let c = Double(channel)
-            return c <= 0.03928 ? c / 12.92 : pow((c + 0.055) / 1.055, 2.4)
-        }
-        let luminance = 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b)
-        return luminance > 0.179 ? .black : .white
+        return Self.luminance(r, g, b) > 0.179 ? .black : .white
     }
 }

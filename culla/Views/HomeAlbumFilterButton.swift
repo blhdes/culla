@@ -7,8 +7,6 @@ struct HomeAlbumFilterButton: View {
     let onTap: () -> Void
     let onClear: () -> Void
 
-    @Environment(\.appAccent) private var accent
-
     var body: some View {
         Button {
             onTap()
@@ -16,7 +14,6 @@ struct HomeAlbumFilterButton: View {
             HStack {
                 if selectedAlbum?.isClutter == true {
                     Image(systemName: "sparkles")
-                        .foregroundStyle(accent)
                 } else {
                     Image(systemName: "rectangle.stack")
                 }
@@ -32,12 +29,20 @@ struct HomeAlbumFilterButton: View {
                     .accessibilityLabel("All Photos")
                     .accessibilityIdentifier("home.albumClear")
                 } else {
-                    Text("All Photos")
-                    Spacer()
-                    Text("Filter by album")
-                        .foregroundStyle(.secondary)
+                    // With large text there may only be room for the first one.
+                    ViewThatFits(in: .horizontal) {
+                        HStack {
+                            Text("All Photos")
+                            Spacer()
+                            Text("Filter by album")
+                                .foregroundStyle(.secondary)
+                        }
+                        Text("All Photos")
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
                 }
             }
+            .lineLimit(1)
             .padding(.horizontal, 16)
             .padding(.vertical, 12)
             .modifier(GlassOrQuaternaryRounded())
@@ -51,6 +56,7 @@ struct HomeAlbumFilterButton: View {
             }
         }
         .padding(.horizontal)
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 }
 

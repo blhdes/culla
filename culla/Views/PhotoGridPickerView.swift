@@ -6,13 +6,11 @@ struct PhotoGridPickerView: View {
     let earliest: Date
     let latest: Date
     @Binding var selectedDate: Date
-    /// Called after a photo is picked. The parent uses this to dismiss the
-    /// calendar sheet underneath, so the wheel jumps straight to the new date.
-    /// Called with the exact creation date of the tapped photo.
+    /// Called with the exact creation date of the tapped photo. The parent also
+    /// uses it to dismiss the calendar sheet underneath, straight back to Home.
     let onPick: (Date) -> Void
 
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.appAccent) private var accent
 
     @State private var items: [GridPhoto] = []
     @State private var isLoading = true
@@ -30,7 +28,7 @@ struct PhotoGridPickerView: View {
                     }
                 }
         }
-        .tint(accent)
+        .tint(.primary)
     }
 
     @ViewBuilder
@@ -68,7 +66,7 @@ struct PhotoGridPickerView: View {
     }
 
     private func pick(_ item: GridPhoto) {
-        Haptics.dateWheelTick()
+        Haptics.monthTick()
         selectedDate = item.creationDate
         onPick(item.creationDate)
         dismiss()

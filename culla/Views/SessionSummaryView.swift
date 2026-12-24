@@ -10,7 +10,6 @@ struct SessionSummaryView: View {
     let onKeepGoing: () -> Void
     let onDone: () -> Void
 
-    @Environment(\.appAccent) private var accent
 
     var body: some View {
         ZStack {
@@ -41,9 +40,7 @@ struct SessionSummaryView: View {
 
                 VStack(spacing: 12) {
                     Button("Keep Going", action: onKeepGoing)
-                        .buttonStyle(.borderedProminent)
-                        .controlSize(.regular)
-                        .tint(accent)
+                        .buttonStyle(.ink)
 
                     Button("Done", action: onDone)
                         .font(.subheadline)

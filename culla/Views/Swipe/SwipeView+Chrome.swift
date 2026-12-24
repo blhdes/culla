@@ -21,6 +21,8 @@ extension SwipeView {
         }
         .padding(.trailing, 16)
         .padding(.bottom, 16)
+        // Bigger than this, it and «Delete N» don't fit side by side.
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .opacity(chromeOpacity)
     }
 
@@ -41,6 +43,7 @@ extension SwipeView {
             .disabled(isDeleting)
             .padding(.leading, 16)
             .padding(.bottom, 16)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             .opacity(chromeOpacity)
         }
     }

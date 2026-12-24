@@ -97,12 +97,9 @@ struct GallerySidebarView: View {
                 .background {
                     // One blur behind the whole panel. Each row used to draw
                     // its own material, up to 10 blurs for the same look.
-                    ZStack {
-                        panelTint
-                        Rectangle()
-                            .fill(.ultraThinMaterial)
-                            .opacity(materialOpacity)
-                    }
+                    Rectangle()
+                        .fill(.ultraThinMaterial)
+                        .opacity(materialOpacity)
                 }
             }
         }
@@ -133,17 +130,6 @@ struct GallerySidebarView: View {
         isLongPress ? 0.35 : 0.85 * Double(dragProgress)
     }
 
-    /// Very faint top-to-bottom accent wash behind the rows — ties the panel
-    /// to the app accent without competing with the drop-target highlight.
-    private var panelTint: some View {
-        LinearGradient(
-            colors: [accent.opacity(0.10), accent.opacity(0.04)],
-            startPoint: .top,
-            endPoint: .bottom
-        )
-        .allowsHitTesting(false)
-    }
-
     /// Shown when no gallery is in the sidebar yet. It looks like a button,
     /// but the sidebar ignores touches: letting go past the panel's release
     /// line opens Manage (see `SwipeResolver`), so the finger never has to
@@ -156,11 +142,6 @@ struct GallerySidebarView: View {
                 .symbolEffect(.pulse, options: .repeating, isActive: isDragging)
                 .frame(width: 64, height: 64)
                 .glassSurface(in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 18, style: .continuous)
-                        .strokeBorder(accent.opacity(0.35), lineWidth: 1)
-                )
-                .shadow(color: accent.opacity(0.35), radius: 14, y: 6)
 
             Text("Add galleries")
                 .font(.system(.subheadline, design: .rounded).weight(.semibold))
@@ -201,7 +182,7 @@ struct GallerySidebarItem: View {
 
     var body: some View {
         ZStack {
-            // The row's own colour: a soft wash at rest, half strength under
+            // The row's own colour: a hint of it at rest, a soft wash under
             // the finger, a solid fill once releasing would drop the photo.
             neonColor
                 .opacity(fillOpacity)
@@ -257,13 +238,14 @@ struct GallerySidebarItem: View {
         neonColor.labelOnSolidFill(in: colorScheme)
     }
 
-    /// Resting rows keep a soft tint (25 % at most) so the row under the
-    /// finger stands out.
+    /// Resting rows barely have any colour, so the one under the finger stands
+    /// out, and the one that's ready even more (workshop, 2026-12-24:
+    /// `panelRest: 0.07`, `panelArmed: .solid`).
     private var fillOpacity: Double {
         guard isDragging else { return 0 }
         switch state {
-        case .idle:      return 0.1 + 0.15 * Double(dragProgress)
-        case .candidate: return 0.5
+        case .idle:      return 0.07 * Double(dragProgress)
+        case .candidate: return 0.25
         case .armed:     return 1.0
         }
     }

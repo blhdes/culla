@@ -6,7 +6,6 @@ struct TourCard: View {
     let onNext: () -> Void
     let onSkip: () -> Void
 
-    @Environment(\.appAccent) private var accent
     private let style = TourStyle.current
 
     private var shape: RoundedRectangle {
@@ -39,7 +38,7 @@ struct TourCard: View {
                     .contentTransition(.opacity)
                     .padding(.top, 8)
 
-                GradientCapsuleButton(title: step.buttonLabel, action: onNext)
+                CapsuleButton(title: step.buttonLabel, action: onNext)
                     .padding(.top, 16)
             }
             .padding(.horizontal, 22)
@@ -59,12 +58,12 @@ struct TourCard: View {
         }
     }
 
-    /// One dot per stop. The current one is wider and takes the accent colour.
+    /// One dot per stop. The current one is wider and darker.
     private var dots: some View {
         HStack(spacing: 5) {
             ForEach(TourStep.flow.filter { $0 != .welcome }, id: \.self) { stop in
                 Capsule()
-                    .fill(stop == step ? AnyShapeStyle(accent) : AnyShapeStyle(.tertiary))
+                    .fill(stop == step ? AnyShapeStyle(Color.ink) : AnyShapeStyle(.tertiary))
                     .frame(width: stop == step ? 20 : 6, height: 6)
             }
         }

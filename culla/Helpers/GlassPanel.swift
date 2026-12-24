@@ -6,7 +6,7 @@ import SwiftUI
 /// caller-provided content.
 ///
 /// Sibling helpers in this file: `SettingsToggleRow` for labelled toggles and
-/// `GlassChipPicker` for short option rows (theme, accent mode, background
+/// `ChipPicker` for short option rows (theme, accent mode, background
 /// mode). They live here so the visual family stays in one file.
 
 // MARK: - GlassPanel
@@ -75,16 +75,15 @@ struct SettingsToggleRow: View {
     }
 }
 
-// MARK: - GlassChipPicker
+// MARK: - ChipPicker
 
-/// A row of glass capsules — the glass replacement for `.pickerStyle(.segmented)`.
-/// Each option is `(id, label, optional icon)`; the selected chip picks up the
-/// accent tint + border so it shares the screen's glass vocabulary instead of
-/// dropping to a stock UIKit segmented control.
+/// A row of options inside a panel — our own `.pickerStyle(.segmented)`.
+/// Each option is `(id, label, optional icon)`; the selected chip is black on
+/// light and white on dark, like the shortcuts on Home.
 ///
 /// Used in Settings for Theme (System/Light/Dark), Accent mode (Random/Custom),
 /// and Dynamic background (Off/Gallery/Favourites).
-struct GlassChipPicker: View {
+struct ChipPicker: View {
     struct Option: Identifiable {
         let id: String
         let label: LocalizedStringKey
@@ -94,20 +93,22 @@ struct GlassChipPicker: View {
     @Binding var selection: String
     let options: [Option]
 
-    @Environment(\.appAccent) private var appAccent
-    @Environment(\.colorScheme) private var colorScheme
-
     /// Convenience for the three-way theme selector.
-    static func theme(selection: Binding<String>) -> GlassChipPicker {
-        GlassChipPicker(selection: selection, options: [
+    static func theme(selection: Binding<String>) -> ChipPicker {
+        ChipPicker(selection: selection, options: [
             Option(id: "system", label: "System", icon: "circle.lefthalf.filled"),
             Option(id: "light",  label: "Light",  icon: "sun.max.fill"),
             Option(id: "dark",   label: "Dark",   icon: "moon.fill")
         ])
     }
 
+    @Environment(\.dynamicTypeSize) private var typeSize
+
     var body: some View {
-        HStack(spacing: 8) {
+        // With the largest text, side by side their words would break letter by letter.
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(spacing: 4)) : AnyLayout(HStackLayout(spacing: 8))
+        layout {
             ForEach(options) { option in
                 chip(option)
             }
@@ -117,9 +118,6 @@ struct GlassChipPicker: View {
     @ViewBuilder
     private func chip(_ option: Option) -> some View {
         let isSelected = selection == option.id
-        // When the chip is tinted with a dark accent (e.g. light-mode #3D00CC),
-        // .primary text becomes black-on-dark. Flip to white only if needed.
-        let selectedLabel = appAccent.foregroundOnTintedGlass(in: colorScheme)
         Button {
             withAnimation(.snappy(duration: 0.22)) {
                 selection = option.id
@@ -134,18 +132,12 @@ struct GlassChipPicker: View {
                 Text(option.label)
                     .font(.system(.footnote, design: .rounded).weight(.semibold))
             }
-            .foregroundStyle(isSelected ? selectedLabel : .secondary)
+            .foregroundStyle(isSelected ? Color(.systemBackground) : Color.secondary)
             .frame(maxWidth: .infinity)
             .padding(.vertical, 9)
             .contentShape(Capsule())
-            .glassSurface(in: Capsule(), tint: isSelected ? appAccent : nil, interactive: true)
-            .overlay(
-                Capsule()
-                    .strokeBorder(
-                        isSelected ? appAccent.opacity(0.45) : .white.opacity(0.06),
-                        lineWidth: isSelected ? 1.4 : 1
-                    )
-            )
+            // The panel is glass already: the other options are only their words.
+            .background(isSelected ? Color.ink : .clear, in: Capsule())
         }
         .buttonStyle(.plain)
         .animation(.spring(response: 0.38, dampingFraction: 0.8), value: isSelected)
@@ -156,7 +148,7 @@ struct GlassChipPicker: View {
     ScrollView {
         VStack(spacing: 18) {
             GlassPanel(icon: "paintbrush.fill", title: "Appearance") {
-                GlassChipPicker.theme(selection: .constant("dark"))
+                ChipPicker.theme(selection: .constant("dark"))
             }
             GlassPanel(icon: "slider.horizontal.3", title: "Interface") {
                 SettingsToggleRow(title: "Haptics", isOn: .constant(true))

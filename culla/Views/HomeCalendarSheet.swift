@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The full calendar, opened by tapping the home date wheel. Its toolbar also
+/// The full calendar, opened with Home's «Pick a day». Its toolbar also
 /// opens the photo grid, where picking a photo starts the session at that photo.
 struct HomeCalendarSheet: View {
     @Binding var selectedDate: Date
@@ -34,11 +34,13 @@ struct HomeCalendarSheet: View {
                     } label: {
                         Image(systemName: "photo.on.rectangle")
                     }
+                    .tint(.primary)
                     .accessibilityLabel("Pick a Photo")
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Done") { onDone() }
                         .fontWeight(.semibold)
+                        .tint(.primary)
                 }
             }
             .fullScreenCover(isPresented: $showPhotoGrid) {

@@ -150,7 +150,6 @@ struct GalleryDetailView: View {
                     .fill(gallery.color)
                     .frame(width: 18, height: 18)
                     .overlay(Circle().strokeBorder(.white.opacity(0.5), lineWidth: 1))
-                    .shadow(color: gallery.color.opacity(0.5), radius: 5)
 
                 photoCountLabel
 
@@ -189,7 +188,6 @@ struct GalleryDetailView: View {
                                         .stroke(.primary, lineWidth: gallery.colorHex == hex ? 2 : 0)
                                         .padding(-3)
                                 }
-                                .shadow(color: gallery.colorHex == hex ? Color.adaptiveNeon(hex: hex).opacity(0.5) : .clear, radius: 5)
                         }
                         .accessibilityLabel("Color \(index + 1)")
                         .accessibilityAddTraits(gallery.colorHex == hex ? .isSelected : [])

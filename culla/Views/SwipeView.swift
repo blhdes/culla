@@ -376,7 +376,6 @@ struct SwipeView: View {
                 },
                 onUndo: { performUndo(viewModel: viewModel) }
             )
-            .padding(.bottom, 32)
             .opacity(chromeOpacity)
         }
     }

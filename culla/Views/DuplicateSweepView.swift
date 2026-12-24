@@ -7,6 +7,7 @@ struct DuplicateSweepView: View {
     var onClose: () -> Void
 
     @Environment(\.modelContext) private var modelContext
+    @Environment(\.appAccent) private var accent
     @State private var viewModel: DuplicateSweepViewModel?
     @State private var showPicker = true
     @State private var deleteMessage: DeleteFeedback?
@@ -223,20 +224,15 @@ struct DuplicateSweepView: View {
             .clipShape(RoundedRectangle(cornerRadius: 12))
             .overlay {
                 if isKept {
-                    // Green checkmark on the kept photo
-                    RoundedRectangle(cornerRadius: 12)
-                        .fill(.green.opacity(0.3))
-                        .overlay {
-                            Image(systemName: "checkmark.circle.fill")
-                                .font(.system(size: 40))
-                                .foregroundStyle(.white)
-                                .accessibilityHidden(true)
-                        }
+                    Image(systemName: "checkmark.circle.fill")
+                        .font(.system(size: 40))
+                        .foregroundStyle(.white, accent)
+                        .accessibilityHidden(true)
                         .transition(.opacity)
                 } else if isDismissed {
-                    // Red tint on the dismissed photo
+                    // The other one steps back.
                     RoundedRectangle(cornerRadius: 12)
-                        .fill(.red.opacity(0.3))
+                        .fill(.background.opacity(0.6))
                         .transition(.opacity)
                 }
             }

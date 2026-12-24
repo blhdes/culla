@@ -17,11 +17,9 @@ extension PhotoLibraryService {
     /// Ignores photos with creation dates before 2000-01-01 to filter out corrupted
     /// EXIF dates (e.g. images saved from the web that inherit old embedded metadata).
     nonisolated func photoDateRange() -> (earliest: Date, latest: Date)? {
-        let floorDate = Calendar.current.date(from: DateComponents(year: 2000, month: 1, day: 1))!
-
         let earliestOptions = PHFetchOptions()
         earliestOptions.predicate = Self.mediaPredicate(
-            and: NSPredicate(format: "creationDate >= %@", floorDate as NSDate)
+            and: NSPredicate(format: "creationDate >= %@", Self.oldestPlausibleDate as NSDate)
         )
         earliestOptions.sortDescriptors = [NSSortDescriptor(key: "creationDate", ascending: true)]
         earliestOptions.fetchLimit = 1

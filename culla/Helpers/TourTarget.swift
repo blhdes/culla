@@ -4,7 +4,7 @@ import SwiftUI
 /// TourContainer reads their real frames via anchor preferences, so spotlights
 /// always sit on the actual on-screen element regardless of iOS layout changes.
 enum TourTarget: Hashable {
-    case datePicker
+    case startPoint
     case galleriesButton
     case startButton
 }
