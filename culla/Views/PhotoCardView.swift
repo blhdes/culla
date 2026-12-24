@@ -74,6 +74,9 @@ struct PhotoCardView: View {
 
                 swipeOverlay
             }
+            // The whole card even without a photo: GeometryReader puts anything
+            // smaller, like the notice, in its top corner.
+            .frame(width: geo.size.width, height: geo.size.height)
             .clipped()
             // Docking: the photo shrinks and slides into the strip the
             // galleries panel leaves free.
