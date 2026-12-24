@@ -16,7 +16,10 @@ from recording import cut
 
 CHECKS = Path(__file__).resolve().parents[2] / "CullaUITests/Checks"
 WRITTEN = re.compile(r"^(checks|moments)__")
-PICTURE = re.compile(r"^(C\d+(?:\.\w+)+|lost)__(.+?)(?:_\d+_[0-9A-Fa-f-]{36})?(?:\.\w+)?$")
+PICTURE = re.compile(r"^(C\d+(?:\.\w+)+|lost)__(.+)$")
+# Xcode puts «_0_<UUID>» into each name, before what it takes for its extension. In
+# «C4.6__after» that's «.6__after»: it comes out as «C4_0_<UUID>.6__after.png».
+ADDED = re.compile(r"_\d+_[0-9A-Fa-f]{8}(?:-[0-9A-Fa-f]{4}){3}-[0-9A-Fa-f]{12}")
 
 
 def read_checklist(path):
@@ -53,11 +56,13 @@ def read_attachments(run):
         return written, pictures
     shots = run / "pictures"
     shots.mkdir(exist_ok=True)
+    made = set()
     for test in json.loads((folder / "manifest.json").read_text()):
         name = test["testIdentifier"].removesuffix("()")
         items, moments, last_seen = test.get("attachments", []), [], []
         for item in items:
-            source, title = folder / item["exportedFileName"], item["suggestedHumanReadableName"]
+            source = folder / item["exportedFileName"]
+            title = re.sub(r"\.(?:png|jpe?g|heic|json)$", "", ADDED.sub("", item["suggestedHumanReadableName"]))
             if found := WRITTEN.match(title):
                 things = json.loads(source.read_text())
                 if found[1] == "moments":
@@ -65,7 +70,10 @@ def read_attachments(run):
                 else:
                     written.setdefault(name, []).extend(check | {"test": name} for check in things)
             elif found := PICTURE.match(title):
-                file = shots / (re.sub(r"[^\w.-]+", "-", f"{found[1]}__{found[2]}__{name}")[:120] + ".jpg")
+                stem = re.sub(r"[^\w.-]+", "-", f"{found[1]}__{found[2]}__{name}")[:120]
+                # Two of the same name in one test: both stay.
+                file = next(file for n in range(1, 999) if (file := shots / f"{stem}{f'-{n}' if n > 1 else ''}.jpg").name not in made)
+                made.add(file.name)
                 shrink(source, file)
                 if found[1] == "lost":
                     last_seen.append((found[2], file.name))
