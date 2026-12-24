@@ -59,15 +59,13 @@ extension SandboxCase {
         rest(0.5)
     }
 
-    /// Sets the timer on Home. The choice is touched on its left: where «2 min»
-    /// opens over the start button, that button takes the touch (seen 2026-12-24).
+    /// Sets the timer on Home. «2 min» opens over the start button, which used to take its touch.
     func setTimer(minutes: Int) throws {
-        let choice = t("%lld min", minutes)
         try tap(t("Timer"))
-        let row = try need(app.buttons[choice].firstMatch, "«\(choice)»")
+        let row = try need(app.buttons[t("%lld min", minutes)].firstMatch, "«\(minutes) min»")
         rest(0.5)
-        row.coordinate(withNormalizedOffset: CGVector(dx: 0.15, dy: 0.5)).press(forDuration: 0.1)
-        guard isGone(t("%lld min", 10), within: 3) else { throw lost("The timer's menu didn't close") }
+        try tap(row, "«\(minutes) min»")
+        guard isGone(t("%lld min", 10), within: 3) else { throw lost("The timer's menu didn't close: something under it took the touch") }
     }
 
     /// The ✕ of the album on Home: back to all the photos.

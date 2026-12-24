@@ -181,7 +181,7 @@ final class S04_Deck: SandboxCase {
     // MARK: - The timer, the summary and the end
 
     func test6_theTimer() throws {
-        covers("C4.4", "C4.11")
+        covers("C4.4", "C4.11", "C12.20")
         try open(galleries: [dog], day: Pretend.looseDay)
         try waitForHome()
         try setTimer(minutes: 2)
@@ -209,6 +209,10 @@ final class S04_Deck: SandboxCase {
         snap("C4.11", "summary")
         let numbers = try ["Time", "Reviewed", "Sorted", "summary.dismissed", "Galleries"].map { try value(beside: t($0)) ?? "?" }
         check("C4.11", "The summary has the right numbers", numbers == ["2 min", "4", "2", "1", "1"], "Time, reviewed, sorted, dismissed, galleries: \(numbers.joined(separator: ", "))")
+        // The whole picture of the screen is what VoiceOver can reach.
+        let spoken = Set(try screen().map(\.label))
+        let unread = ["Session Complete", "Time", "Galleries", "Keep Going", "Done"].filter { !spoken.contains(t($0)) }
+        check("C12.20", "… and VoiceOver can read all of it", unread.isEmpty, "It can't reach: \(unread.joined(separator: ", "))")
         try tap(t("Keep Going"))
         let isSameCard = try deck { $0.place == 5 }.place == 5
         check("C4.11", "… and «Seguir» goes back to the same card", isGone(t("Session Complete")) && isSameCard)
@@ -234,6 +238,20 @@ final class S04_Deck: SandboxCase {
         try startDeck()
         snap("C4.11", "with-status-bar")
         note("C4.11", "Summary, empty state, top buttons and status bar look as before", .review, "Look at the four frames")
+    }
+
+    // MARK: - A long name
+
+    func test7_aLongName() throws {
+        covers("C4.1")
+        try open(galleries: [Pretend.long.id], day: Pretend.looseDay)
+        try startDeck()
+        let back = try need(app.buttons["swipe.back"], "the back button").frame
+        try sortCard(into: 1, of: 1)
+        let message = try need(app.staticTexts["→ \(Pretend.long.name)"], "the message", within: 3).frame
+        snap("C4.1", "long-name")
+        check("C4.1", "The message of a very long gallery name leaves the back button alone",
+              !message.intersects(back.insetBy(dx: -4, dy: 0)) && message.maxX < screenSize.width, "Message: \(message.integral). Button: \(back.integral)")
     }
 
     /// The seconds the timer says are left.

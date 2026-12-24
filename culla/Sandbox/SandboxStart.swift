@@ -61,10 +61,14 @@ enum SandboxStart {
 
         let whileAway = edits(from: wanted["SANDBOX_AWAY"])
         guard !whileAway.isEmpty else { return }
-        var isPending = true
+        var hasLeft = false, isPending = true
+        NotificationCenter.default.addObserver(forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main) { _ in
+            MainActor.assumeIsolated { hasLeft = true }
+        }
+        // iOS can also send this one when it opens, so it only counts after leaving.
         NotificationCenter.default.addObserver(forName: UIApplication.willEnterForegroundNotification, object: nil, queue: .main) { _ in
             MainActor.assumeIsolated {
-                guard isPending else { return }
+                guard isPending, hasLeft else { return }
                 isPending = false
                 print("[sandbox] while Culla was away: \(whileAway)")
                 library.fromPhotos(whileAway)

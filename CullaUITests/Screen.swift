@@ -55,8 +55,12 @@ extension SandboxCase {
 
     /// The number at the right of a text, on the same line.
     func value(beside name: String) throws -> String? {
-        // Of any kind: in a card that's modal for VoiceOver, texts aren't «texts».
-        let texts = try screen().filter { !$0.label.isEmpty && $0.frame.height > 0 }
+        var texts = try screen().filter { $0.type == .staticText && $0.frame.height > 0 }.map { (label: $0.label, frame: $0.frame) }
+        // The summary's card is modal for VoiceOver, and the picture of the whole
+        // screen leaves its texts out. Asked for one by one, they're there.
+        if !texts.contains(where: { $0.label == name }) {
+            texts = app.staticTexts.allElementsBoundByIndex.map { (label: $0.label, frame: $0.frame) }
+        }
         // The same words can also be somewhere else, like a chart's legend.
         for row in texts.reversed() where row.label == name {
             let value = texts.first {
@@ -201,8 +205,9 @@ extension SandboxCase {
         try tap(field, what)
         let old = (field.value as? String) ?? ""
         if !old.isEmpty, old != field.placeholderValue {
-            field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: old.count))
+            app.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: old.count))
         }
-        field.typeText(text)
+        // To the app, not to the field: some are found by what they say, and that has just changed.
+        app.typeText(text)
     }
 }

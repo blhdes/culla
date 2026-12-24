@@ -51,7 +51,8 @@ extension SandboxCase {
 
     /// A photo in a grid (calendar, gallery or trash), by its day and time.
     func gridPhoto(_ date: Date) -> XCUIElement {
-        let words = words.photo(date)
-        return app.buttons.matching(NSPredicate(format: "label CONTAINS %@ AND label CONTAINS %@", words[0], words[1])).firstMatch
+        // «4 de enero» is also inside «24 de enero»: no digit may come before.
+        let patterns = words.photo(date).map { "(.*\\D)?" + NSRegularExpression.escapedPattern(for: $0) + ".*" }
+        return app.buttons.matching(NSPredicate(format: "label MATCHES %@ AND label MATCHES %@", patterns[0], patterns[1])).firstMatch
     }
 }

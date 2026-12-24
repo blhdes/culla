@@ -123,11 +123,12 @@ final class S05_Galleries: SandboxCase {
         snap("C5.5", "searching")
         guard found.count >= 2 else { throw lost("Searching «o» should leave at least two galleries, and it leaves \(found.count)") }
         try move(found[0], under: found[1])
-        // Out of the search: the ✕ empties it.
-        field.tap()
-        field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 2))
-        app.swipeUp(velocity: .slow)
-        rest(0.6)
+        // Out of the search with the ✕ beside the field. «Listo» isn't there until then.
+        step = "closing the search"
+        let box = field.frame
+        app.coordinate(withNormalizedOffset: .zero)
+            .withOffset(CGVector(dx: (box.maxX + screenSize.width) / 2, dy: box.midY)).tap()
+        rest(1)
         let kept = try manageRows().map(\.name)
         check("C5.5", "Reordering while searching keeps the order", kept == order, "Before: \(order.joined(separator: ", ")). After: \(kept.joined(separator: ", "))")
 

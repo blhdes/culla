@@ -38,6 +38,20 @@ final class S12_VoiceOver: SandboxCase {
         check("C12.20", "… and whether it's a video", video.contains(t("Video")), "For a video it reads «\(video)»")
         let count = try nameless()
         check("C12.20", "… and every button has a name", count == 0, "\(count) without one")
+        try leaveDeck()
+
+        // The third loose photo is a favorite; the second isn't.
+        try open(galleries: [Pretend.trip.id], day: Pretend.looseDay)
+        try startDeck()
+        var hearts: [Bool] = []
+        for place in 2...3 {
+            try skipCard()
+            try deck { $0.place == place }
+            rest(0.5)
+            let year = try screen().filter { $0.label.contains("2016") && ($0.type == .image || $0.type == .button) }
+            hearts.append(year.count >= 2 && year.allSatisfy { $0.value == t("voiceover.favourite") })
+        }
+        check("C12.20", "… and whether it's a favorite, on the photo and on its date", hearts == [false, true], "Not a favorite: \(hearts[0]). A favorite: \(hearts[1])")
         note("C12.20", "Sorting, dismissing, skipping and undoing from its actions menu", .review, "Only VoiceOver opens that menu: it's C4.29, by hand")
     }
 

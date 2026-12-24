@@ -58,7 +58,8 @@ final class S09_Languages: SandboxCase {
               sees(t("Sweep complete"), within: 4) && sees(t("%lld duplicates found — %lld marked for deletion", 4, 0)) && sees(t("Pick Another Photo")))
         try tap(t("Done"))
 
-        // The chart needs something to show.
+        // The chart needs something to show. Back to Cullaing: «Duplicados» has no start button.
+        try choose(mode: "Cullaing")
         try openTrash()
         try tap(t("Delete All"))
         try answerDelete(true)
@@ -86,7 +87,7 @@ final class S09_Languages: SandboxCase {
         try tap(t("New Gallery"))
         try tap(t("Import from Phone"))
         try needScreen(t("Import Albums"))
-        for album in [Pretend.long, Pretend.trip, Pretend.home] { try tapInList(album.name) }
+        for album in [Pretend.home, Pretend.long, Pretend.trip] { try tapInList(album.name) }
         try tap(t("Import"))
         var texts: [String] = []
         _ = try time(upTo: 20) {
