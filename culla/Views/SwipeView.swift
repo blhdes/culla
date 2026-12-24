@@ -268,6 +268,7 @@ struct SwipeView: View {
                         dragProgress: layout.progress,
                         isLongPress: isLongPressing,
                         rowHeight: layout.rowHeight,
+                        safeArea: geo.safeAreaInsets,
                         memberIDs: memberGalleryIDs
                     )
                     .frame(width: layout.panelWidth)
@@ -277,13 +278,16 @@ struct SwipeView: View {
                         maxHeight: .infinity,
                         alignment: layout.edge == .right ? .trailing : .leading
                     )
-                    .ignoresSafeArea()
-                    .allowsHitTesting(false)
+                    // Before ignoring the safe area: after it, the frame comes
+                    // without the top and bottom margins and the rows don't
+                    // reach the screen's edges.
                     .onGeometryChange(for: PanelGeometry.self) { proxy in
                         PanelGeometry(frame: proxy.frame(in: .global))
                     } action: { geometry in
                         panelGeometry = geometry
                     }
+                    .ignoresSafeArea()
+                    .allowsHitTesting(false)
                 }
                 .overlay { hintOverlay }
                 .overlay { hintDismissLayer }
@@ -476,6 +480,9 @@ struct SwipeView: View {
             panelIsEmpty: sidebarGalleries.isEmpty,
             panelCommit: target.commit
         ))
+        #if CULLA_SANDBOX
+        print("[sandbox] let go at \(value.translation), heading for \(value.predictedEndTranslation): \(outcome)")
+        #endif
         perform(outcome, viewModel: viewModel)
     }
 

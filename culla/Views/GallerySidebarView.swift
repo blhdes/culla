@@ -53,6 +53,8 @@ struct GallerySidebarView: View {
     /// 0 until the panel's container has been measured: rows then share the
     /// height on their own, which comes to the same split.
     var rowHeight: CGFloat = 0
+    /// The rows fill the screen; their covers and names stay out of these margins.
+    var safeArea = EdgeInsets()
     /// Galleries the current photo is already in. Their rows show a check.
     var memberIDs: Set<UUID> = []
 
@@ -82,7 +84,11 @@ struct GallerySidebarView: View {
                             state: rowState(for: gallery),
                             isMember: memberIDs.contains(gallery.id),
                             isDragging: isDragging,
-                            dragProgress: dragProgress
+                            dragProgress: dragProgress,
+                            contentInsets: contentInsets(ofRow: index),
+                            // With many galleries, half of the first row is
+                            // beside the Dynamic Island: one line fits under it.
+                            nameLines: index == 0 && safeArea.top > rowHeight - GallerySidebarItem.contentHeight ? 1 : 2
                         )
                         .frame(height: rowHeight > 0 ? rowHeight : nil)
                     }
@@ -101,6 +107,18 @@ struct GallerySidebarView: View {
             }
         }
         .opacity(Double(dragProgress))
+    }
+
+    /// Room the first row leaves for the notch or the Dynamic Island, and the
+    /// last one for the home bar. Never so much that the cover doesn't fit.
+    private func contentInsets(ofRow index: Int) -> EdgeInsets {
+        let most = max(rowHeight - GallerySidebarItem.contentHeight, 0)
+        return EdgeInsets(
+            top: index == 0 ? min(safeArea.top, most) : 0,
+            leading: 0,
+            bottom: index == galleries.count - 1 ? min(safeArea.bottom / 2, most) : 0,
+            trailing: 0
+        )
     }
 
     private func rowState(for gallery: Gallery) -> PanelRowState {
@@ -172,6 +190,12 @@ struct GallerySidebarItem: View {
     var isMember: Bool = false
     let isDragging: Bool
     let dragProgress: CGFloat
+    /// Room above and below the cover and the name. The colour ignores it.
+    var contentInsets = EdgeInsets()
+    var nameLines = 2
+
+    /// The cover's 44 points and a little air.
+    static let contentHeight: CGFloat = 56
 
     @Environment(\.colorScheme) private var colorScheme
 
@@ -191,7 +215,7 @@ struct GallerySidebarItem: View {
                     )
                     Text(gallery.name)
                         .font(.system(.headline, design: .rounded))
-                        .lineLimit(2)
+                        .lineLimit(nameLines)
                         .multilineTextAlignment(.leading)
                 }
                 // Only the cover and name grow, so the check never pushes
@@ -207,6 +231,7 @@ struct GallerySidebarItem: View {
             .foregroundStyle(textColor)
             .padding(.leading, 16)
             .padding(.trailing, 12)
+            .padding(contentInsets)
             .opacity(textOpacity)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
