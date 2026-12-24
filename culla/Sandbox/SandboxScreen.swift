@@ -9,7 +9,7 @@ enum SandboxScreen {
     private static var scene: UIWindowScene?
     private static var line: UIWindow?
     private static var question: UIWindow?
-    private static var report = ""
+    private static var report: SandboxLibrary.Report?
     /// Waiting for the first window: asked before there was one.
     private static var waiting: [() -> Void] = []
 
@@ -41,18 +41,28 @@ enum SandboxScreen {
 
     // MARK: - The line the robot reads
 
+    /// The library as it is now, and what Culla has said and done with the vibrator.
+    private struct Line: Encodable {
+        var library: SandboxLibrary.Report
+        var senses: SandboxSenses.Notes
+    }
+
     static func show(_ report: SandboxLibrary.Report) {
-        do {
-            let encoder = JSONEncoder()
-            encoder.outputFormatting = .sortedKeys
-            self.report = String(decoding: try encoder.encode(report), as: UTF8.self)
-        } catch {
-            print("[sandbox] couldn't write the library's report: \(error)")
-        }
+        self.report = report
         write()
     }
 
-    private static func write() { line?.rootViewController?.view.accessibilityLabel = report }
+    static func write() {
+        guard let line, let report else { return }
+        do {
+            let encoder = JSONEncoder()
+            encoder.outputFormatting = .sortedKeys
+            let text = try encoder.encode(Line(library: report, senses: SandboxSenses.notes))
+            line.rootViewController?.view.accessibilityLabel = String(decoding: text, as: UTF8.self)
+        } catch {
+            print("[sandbox] couldn't write the line for the robot: \(error)")
+        }
+    }
 
     // MARK: - iOS's messages
 

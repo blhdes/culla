@@ -96,7 +96,7 @@ nonisolated final class PHAssetCollection: NSObject, @unchecked Sendable {
 
     @objc var localIdentifier: String { album.id }
     @objc var title: String? { album.title }
-    @objc var localizedTitle: String? { album.title }
+    @objc var localizedTitle: String? { album.title.isEmpty ? nil : album.title }
     var startDate: Date? { dates.min() }
     var endDate: Date? { dates.max() }
     var estimatedAssetCount: Int { album.isSmart ? NSNotFound : album.photos.count }

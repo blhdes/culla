@@ -56,6 +56,7 @@ nonisolated final class SandboxLibrary: @unchecked Sendable {
     /// Everything that can be asked of the library, small enough to write down.
     enum Edit: Codable {
         case favorite(photo: String, Bool)
+        case hidePhotos(Set<String>)
         case deletePhotos(Set<String>)
         case createAlbum(id: String, title: String)
         case renameAlbum(id: String, title: String)
@@ -203,6 +204,8 @@ nonisolated final class SandboxLibrary: @unchecked Sendable {
                 throw PHPhotosError(code: .accessRestricted)
             }
             try await askToDelete(doomed.count)
+        } else if isSlow {
+            try? await Task.sleep(for: .seconds(1))
         }
         commit(edits)
     }
@@ -216,7 +219,8 @@ nonisolated final class SandboxLibrary: @unchecked Sendable {
         case .fail: throw PHPhotosError(code: .accessRestricted)
         case .ask:
             guard await SandboxScreen.askToDelete(count) else { throw PHPhotosError(code: .userCancelled) }
-            if isSlow { try? await Task.sleep(for: .seconds(1)) }
+            // Long enough for the robot to try something else meanwhile.
+            if isSlow { try? await Task.sleep(for: .seconds(4)) }
         }
     }
 
@@ -242,6 +246,9 @@ nonisolated final class SandboxLibrary: @unchecked Sendable {
         case .favorite(let id, let isFavorite):
             state.photos[id]?.isFavorite = isFavorite
             change.updatedPhotos.insert(id)
+        case .hidePhotos(let ids):
+            ids.forEach { state.photos[$0]?.isHidden = true }
+            change.updatedPhotos.formUnion(ids)
         case .deletePhotos(let ids):
             for id in ids where state.photos.removeValue(forKey: id) != nil { change.deletedPhotos.insert(id) }
             for (key, album) in state.albums where album.photos.contains(where: ids.contains) {

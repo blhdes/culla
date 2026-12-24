@@ -123,6 +123,8 @@ nonisolated enum SandboxRecipe: String, Codable {
                 let theirs = add(plain, 3, from: time(2022, 2, 7 + albums.count), every: 5 * minutes)
                 album("album-\(plain)", name, theirs)
             }
+            // Photos gives no title at all for some albums from a computer.
+            album("album-sin-titulo", "", Array(viaje.suffix(5)), readOnly: true)
             album("smart-capturas", "Capturas de pantalla", photos.values.filter(\.isScreenshot).map(\.id).sorted(), smart: true)
             album("smart-selfis", "Selfis", Array(perro.prefix(4)), smart: true)
         }

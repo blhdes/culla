@@ -55,7 +55,7 @@ final class UIActivityViewController: UIViewController {
 // MARK: - The photo picker
 
 // Apple's shows the real photos even without permission. This one lists the
-// pretend ones, the burst first.
+// pretend ones: the burst first, then one with sixty photos around it.
 
 nonisolated struct PHPickerFilter { static let images = PHPickerFilter() }
 
@@ -78,8 +78,9 @@ final class PHPickerViewController: UITableViewController {
     init(configuration: PHPickerConfiguration) {
         let images = SandboxLibrary.shared.read { $0.photos.values.filter { !$0.isVideo && !$0.isHidden } }
         let burst = images.filter { $0.id.hasPrefix("rafaga") }.sorted { $0.id < $1.id }
-        let others = images.filter { !$0.id.hasPrefix("rafaga") }.sorted { $0.date > $1.date }
-        photos = Array((burst + others).prefix(60))
+        let busy = images.filter { $0.id == "feria-30" }
+        let others = images.filter { !$0.id.hasPrefix("rafaga") && $0.id != "feria-30" }.sorted { $0.date > $1.date }
+        photos = Array((burst + busy + others).prefix(60))
         super.init(style: .plain)
     }
     required init?(coder: NSCoder) { nil }

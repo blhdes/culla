@@ -16,7 +16,8 @@ import UIKit
 /// - `SANDBOX_DAY`: `2020-03-02`, the day the wheel is on.
 /// - `SANDBOX_CLOSED` and `SANDBOX_AWAY`: what someone did in the Photos app while
 ///   Culla was closed, or while it was in the background (see `edits(from:)`).
-/// - `SANDBOX_SLOW`: albums and sizes take as long to read as in a big real library.
+/// - `SANDBOX_SLOW`: albums and sizes take as long to read as in a big real library,
+///   and every change takes a second to be saved.
 enum SandboxStart {
     static let bundleIdentifier = "agu.culla.pruebas"
 
@@ -133,15 +134,28 @@ enum SandboxStart {
 
     // MARK: - What someone did in Photos
 
-    /// `delete playa-01 playa-02; take-out album-viaje viaje-03; delete-album album-viaje`
+    /// `delete playa-01 suelta-*; hide viaje-01; take-out album-viaje viaje-03; delete-album album-viaje`
     private static func edits(from text: String?) -> [SandboxLibrary.Edit] {
         (text ?? "").split(separator: ";").map { order in
             let parts = words(String(order).replacingOccurrences(of: ",", with: " "))
             switch parts.first {
-            case "delete" where parts.count > 1: return .deletePhotos(Set(parts.dropFirst()))
-            case "take-out" where parts.count > 2: return .takeOut(album: parts[1], photos: Set(parts.dropFirst(2)))
+            case "delete" where parts.count > 1: return .deletePhotos(photos(parts.dropFirst()))
+            case "hide" where parts.count > 1: return .hidePhotos(photos(parts.dropFirst()))
+            case "take-out" where parts.count > 2: return .takeOut(album: parts[1], photos: photos(parts.dropFirst(2)))
             case "delete-album" where parts.count > 1: return .deleteAlbums(Array(parts.dropFirst()))
             default: fatalError("[sandbox] don't understand «\(order)»")
+            }
+        }
+    }
+
+    /// `suelta-*` stands for all the photos of that name.
+    private static func photos(_ names: ArraySlice<String>) -> Set<String> {
+        let all = SandboxLibrary.shared.everything { $0.photos.keys }
+        return names.reduce(into: Set<String>()) { found, name in
+            if name.hasSuffix("*") {
+                found.formUnion(all.filter { $0.hasPrefix(name.dropLast()) })
+            } else {
+                found.insert(name)
             }
         }
     }

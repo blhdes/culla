@@ -9,9 +9,8 @@ import Darwin
 /// (`[storage]`, `[dupes]`, `[quality]`, `[cleanup]`, `[import]`, `[video]`,
 /// `[shared]`, `[suggest]`), so nobody copies them by hand.
 ///
-/// Each launch appends under a `── launch … ──` line. A launch with
-/// `-DeviceTestFreshLog YES` (the UI tests' first launch) starts a new file,
-/// and the file never grows past 20 MB.
+/// Each launch appends under a `── launch … ──` line, and past 20 MB the next
+/// one starts a new file.
 nonisolated enum DeviceTestLog {
     static let fileName = "device-test.log"
     private static let maximumBytes = 20_000_000
@@ -28,7 +27,7 @@ nonisolated enum DeviceTestLog {
         }
         let url = caches.appendingPathComponent(fileName)
         let size = (try? files.attributesOfItem(atPath: url.path)[.size] as? Int) ?? 0
-        if UserDefaults.standard.bool(forKey: "DeviceTestFreshLog") || size > maximumBytes {
+        if size > maximumBytes {
             try? files.removeItem(at: url)
         }
         if !files.fileExists(atPath: url.path) {
