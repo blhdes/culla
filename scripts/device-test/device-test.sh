@@ -180,7 +180,7 @@ run_robot() {
 write_report() {
   echo "== the report"
   python3 -B "$here/report.py" "$1"
-  echo "   $1/REPORT.html"
+  echo "   $1/REPORT.html (test-results/ takes $(du -sh test-results | cut -f1 | tr -d ' '): the recordings are in there)"
   if [ -t 1 ]; then open "$1/REPORT.html"; fi
 }
 
@@ -195,7 +195,10 @@ case "$mode" in
 
   build) build -destination "generic/platform=iOS" CODE_SIGNING_ALLOWED=NO ;;
 
-  report) write_report "$(last_run)" ;;
+  report)
+    run="$(last_run)"
+    write_report "$run"
+    ;;
 
   collect)
     run="$(last_run)"
