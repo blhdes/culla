@@ -60,8 +60,9 @@ extension SandboxCase {
 
     /// 40 in «Viaje, 40 fotos».
     func photoCount(in label: String) -> Int? {
-        let word = t("%lld photos", 7).replacingOccurrences(of: "7", with: "")
-        guard label.hasSuffix(word) else { return nil }
+        // One photo has its own word: «1 foto», «7 fotos».
+        let words = [7, 1].map { t("%lld photos", $0).filter { !$0.isNumber } }
+        guard let word = words.first(where: label.hasSuffix) else { return nil }
         let digits = label.dropLast(word.count).reversed().prefix { $0.isNumber || $0 == "." || $0 == "," }.filter(\.isNumber)
         return Int(String(digits.reversed()))
     }
