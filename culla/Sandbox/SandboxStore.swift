@@ -302,10 +302,11 @@ nonisolated enum SandboxStore {
         defaults.set(freed, forKey: "totalReclaimedBytes")
         defaults.set(skipped, forKey: "totalSkippedPhotos")
         defaults.set(favorited, forKey: "totalFavouritedPhotos")
-        StartPointMemory.remember(place: date(place), inAlbum: nil)
         // The last ones came after it.
         let dates = state.photos.values.filter { $0.id.hasPrefix("tienda-0") }.map(\.date).sorted()
         StartPointMemory.sessionEnded(at: dates[dates.count - new].addingTimeInterval(-1))
+        // After it: this one also writes down when, and the first date stays.
+        StartPointMemory.remember(place: date(place), inAlbum: nil)
     }
 
     // MARK: - The files

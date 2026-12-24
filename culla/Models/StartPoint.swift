@@ -57,6 +57,8 @@ nonisolated enum StartPointMemory {
         var dates = dates(list)
         dates[key(album)] = place
         store.set(dates, forKey: list)
+        // In case Culla closes with the deck open: photos taken after this one are new too.
+        sessionEnded()
     }
 
     /// Set before each session. A look at the new photos mustn't lose the place
@@ -76,7 +78,7 @@ nonisolated enum StartPointMemory {
         if store.object(forKey: newSinceKey) == nil { store.set(date, forKey: newSinceKey) }
     }
 
-    /// Photos from this date on are new. Nil until a first session has ended.
+    /// Photos from this date on are new. Nil until a first photo has been gone through.
     /// Going through some of the new ones moves it forward; a session anywhere
     /// else doesn't, so the rest stay new.
     static func newSince(inAlbum album: String?) -> Date? {

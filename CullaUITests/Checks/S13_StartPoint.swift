@@ -87,6 +87,25 @@ final class S13_StartPoint: SandboxCase {
         check("C13.3", "Once seen they aren't new any more, and the old place wasn't lost", isKept && !preset("newPhotos").exists, "Before: «\(place)». Now: «\(startTitle)», «\(startDetails)»")
     }
 
+    func test7_newPhotosAfterClosingInsideTheDeck() throws {
+        covers("C13.11")
+        try open(day: Pretend.looseDay)
+        try startDeck()
+        try skipCard()
+        try deck { $0.place == 2 }
+
+        // Closed with the deck open: nobody goes back to Home with the arrow.
+        try open(nil, day: Pretend.looseDay, away: "take 2")
+        try waitForHome()
+        check("C13.11", "Closing Culla with the deck open: on Home again, nothing is new yet", !preset("newPhotos").exists)
+        try leaveAndComeBack()
+        let chip = preset("newPhotos")
+        let isThere = time(upTo: 8) { chip.exists } != nil
+        check("C13.11", "… and two photos taken after that are new", isThere && chip.label.contains("2"), isThere ? "«\(chip.label)»" : "They never showed up")
+        rest(0.6)
+        snap("C13.11", "new-after-closing")
+    }
+
     // MARK: - The timeline and the calendar
 
     func test3_monthsAndDays() throws {
