@@ -158,15 +158,16 @@ extension SandboxCase {
     func answerAccess(_ answer: String) throws {
         let question = try need(app.alerts.firstMatch, "the question about photo access", within: 15)
         let words = ["full": "Permitir acceso completo", "limited": "Limitar el acceso…", "none": "No permitir"]
-        let known = question.buttons["sandbox.access.\(answer)"]
-        try tap(known.exists ? known : question.buttons[words[answer] ?? answer], "the answer about photo access")
+        // iOS puts each button inside another with the same name.
+        let known = question.buttons["sandbox.access.\(answer)"].firstMatch
+        try tap(known.exists ? known : question.buttons[words[answer] ?? answer].firstMatch, "the answer about photo access")
     }
 
     /// Answers the pretend «¿Permitir que «Culla pruebas» elimine…?».
     func answerDelete(_ allow: Bool) throws {
         let question = try need(app.alerts.firstMatch, "iOS's question before deleting", within: 10)
-        let known = question.buttons[allow ? "sandbox.delete.allow" : "sandbox.delete.deny"]
-        try tap(known.exists ? known : question.buttons[allow ? "Eliminar" : "No permitir"], "iOS's answer")
+        let known = question.buttons[allow ? "sandbox.delete.allow" : "sandbox.delete.deny"].firstMatch
+        try tap(known.exists ? known : question.buttons[allow ? "Eliminar" : "No permitir"].firstMatch, "iOS's answer")
     }
 
     /// Goes to the Home Screen and comes back, as if someone looked at another app.

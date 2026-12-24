@@ -76,10 +76,21 @@ last_run() {
 
 # Its ID, what it is, and what's missing to use it, one per line. Nothing if there's none.
 find_iphone() {
-  local list
+  local list id
   list="$(mktemp)"
   xcrun devicectl list devices --json-output "$list" >/dev/null
-  python3 - "$list" "${UDID:-}" <<'PY'
+  # The list can be old (it said there was no Developer Mode when there was):
+  # asking the iPhone itself brings it up to date.
+  id="$(read_iphone "$list" | head -1)"
+  if [ -n "$id" ] && xcrun devicectl device info details --device "$id" >/dev/null 2>&1; then
+    xcrun devicectl list devices --json-output "$list" >/dev/null
+  fi
+  read_iphone "$list"
+  rm -f "$list"
+}
+
+read_iphone() {
+  python3 - "$1" "${UDID:-}" <<'PY'
 import json, sys
 wanted = sys.argv[2]
 for device in json.load(open(sys.argv[1]))["result"]["devices"]:
@@ -97,7 +108,6 @@ for device in json.load(open(sys.argv[1]))["result"]["devices"]:
         print("without Developer Mode: Settings → Privacy & Security → Developer Mode")
     break
 PY
-  rm -f "$list"
 }
 
 # Copies the log an app keeps while it's a test or a Debug build. It only reads.

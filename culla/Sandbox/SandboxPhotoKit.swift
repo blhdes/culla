@@ -82,7 +82,10 @@ nonisolated final class PHAsset: NSObject, @unchecked Sendable {
     static func fetchAssets(in collection: PHAssetCollection, options: PHFetchOptions?) -> PHFetchResult<PHAsset> {
         // Reading a whole album takes a moment when it has thousands of photos. Its cover doesn't.
         let wantsWholeAlbum = (options?.fetchLimit ?? 0) == 0 && !collection.album.isSmart
-        if SandboxLibrary.shared.isSlow, wantsWholeAlbum, !Thread.isMainThread { Thread.sleep(forTimeInterval: 1.2) }
+        if SandboxLibrary.shared.isSlow, wantsWholeAlbum {
+            // On the screen's thread it can't wait: the screen would stop. The log says so.
+            if Thread.isMainThread { print("[sandbox] «\(collection.album.title)» is read on the screen's thread") } else { Thread.sleep(forTimeInterval: 1.2) }
+        }
         // The album as it is now, not as it was when it was looked up.
         return result(SandboxLibrary.shared.read { state in
             (state.albums[collection.localIdentifier]?.photos ?? []).compactMap { state.photos[$0] }

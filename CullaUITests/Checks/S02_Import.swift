@@ -49,6 +49,10 @@ final class S02_Import: SandboxCase {
         snap("C2.6", "halfway")
         note("C2.6", "A ring on the one being imported, a check on the finished ones, the rest faded", .review, "Look at «halfway»")
 
+        // Slow only works away from the screen's thread (see the log). Going on
+        // without an import would close the Galleries sheet and blame the rest.
+        guard isImporting else { throw lost("The import ended before there was time to look") }
+
         let during = try screen()
         let isLocked = during.contains { $0.label == t("Cancel") && !$0.isEnabled }
         try tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Bici'")).firstMatch, "an album during the import")
