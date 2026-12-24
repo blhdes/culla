@@ -87,23 +87,27 @@ final class S13_StartPoint: SandboxCase {
         check("C13.3", "Once seen they aren't new any more, and the old place wasn't lost", isKept && !preset("newPhotos").exists, "Before: «\(place)». Now: «\(startTitle)», «\(startDetails)»")
     }
 
-    func test7_newPhotosAfterClosingInsideTheDeck() throws {
+    func test7_newPhotosAfterClosing() throws {
         covers("C13.11")
-        try open(day: Pretend.looseDay)
-        try startDeck()
-        try skipCard()
-        try deck { $0.place == 2 }
-
-        // Closed with the deck open: nobody goes back to Home with the arrow.
-        try open(nil, day: Pretend.looseDay, away: "take 2")
+        func newOnes(_ count: Int, _ what: String) throws {
+            try waitForHome()
+            let chip = preset("newPhotos")
+            let isThere = time(upTo: 8) { chip.exists && chip.label.contains("\(count)") } != nil
+            check("C13.11", what, isThere, chip.exists ? "«\(chip.label)»" : "They never showed up")
+        }
+        // Only opened, without starting any session.
+        try open()
         try waitForHome()
-        check("C13.11", "Closing Culla with the deck open: on Home again, nothing is new yet", !preset("newPhotos").exists)
-        try leaveAndComeBack()
-        let chip = preset("newPhotos")
-        let isThere = time(upTo: 8) { chip.exists } != nil
-        check("C13.11", "… and two photos taken after that are new", isThere && chip.label.contains("2"), isThere ? "«\(chip.label)»" : "They never showed up")
+        guard time(upTo: 8, until: { startDetails.contains("·") }) != nil else { throw lost("Home never counted its photos") }
+        try open(nil, closed: "take 2")
+        try newOnes(2, "Two photos taken with Culla closed, after only opening it, are new")
         rest(0.6)
         snap("C13.11", "new-after-closing")
+
+        // Closed with the deck open: nobody goes back to Home with the arrow.
+        try startDeck()
+        try open(nil, closed: "take 1")
+        try newOnes(3, "… and one more, after closing it with the deck open, joins them")
     }
 
     // MARK: - The timeline and the calendar

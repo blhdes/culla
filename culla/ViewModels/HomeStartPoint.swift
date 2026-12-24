@@ -104,6 +104,8 @@ final class HomeStartPoint {
     /// Counts what's left in the background, on its own database context.
     func count(with container: ModelContainer, photoService: PhotoLibraryService) async {
         let album = album
+        // Before counting: a photo taken meanwhile is new.
+        StartPointMemory.homeOpened()
         let count = Task.detached(priority: .userInitiated) {
             photoService.timeline(inAlbum: album, excluding: Self.alreadyDone(in: container))
         }
