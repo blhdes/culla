@@ -5,8 +5,8 @@
 - `app-info/<language>.json`: name, subtitle, privacy policy address
 - `version/<number>/<language>.json`: description, keywords, promotional text, what's new, addresses
 
-Eight languages: `en-US`, `es-ES`, `de-DE`, `fr-FR`, `it`, `ja`, `pt-BR`, `zh-Hans`. The folder `4.0.0` is
-provisional: rename it once the version number is decided. Nothing in it has been sent.
+Eight languages: `en-US`, `es-ES`, `de-DE`, `fr-FR`, `it`, `ja`, `pt-BR`, `zh-Hans`. The next version is
+4.0.0 (decided 2026-12-24). Nothing in the folder has been sent.
 Check with `asc metadata validate --dir store/metadata` (reads only, sends nothing).
 
 Rules for the words: no long dashes, no price, no "Pro" (the paywall is asleep), nothing the app doesn't do,
