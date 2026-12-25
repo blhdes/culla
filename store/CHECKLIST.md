@@ -1,4 +1,4 @@
-# Culla — submission runbook (version 3.5.0, build 7)
+# Culla: submission runbook (version 4.0.0, build 8)
 
 This is an **update** to an app that's already on the Store (builds 1–2 shipped as a paid
 app). You're uploading a new build and refreshing the existing listing — not creating a new
@@ -9,7 +9,7 @@ app record. ✅ = already done in the repo. 👉 = you do it.
 - ✅ App builds green in Release and passes Xcode's store validation.
 - ✅ Privacy manifest (`culla/PrivacyInfo.xcprivacy`) — UserDefaults required-reason (`CA92.1`), tracking off.
 - ✅ `ITSAppUsesNonExemptEncryption = false` (in `Info.plist`) — export-compliance auto-exempt.
-- ✅ Version `3.5.0`, build `7`; portrait-locked; **universal (iPhone + iPad)**.
+- ✅ Version `4.0.0`, build `8` (the App Store has `3.5.0`, build `7`); portrait-locked; **universal (iPhone + iPad)**.
 - ✅ App icon present (1024).
 - ✅ App localized into 8 languages in-app.
 - ✅ Listing text written in 8 languages in `store/metadata/` (see `store/METADATA.md`), not sent yet.
@@ -30,13 +30,12 @@ updated policy (`culla-web`, branch `fix/privacidad`) together with the next ver
 
 ## 2. Screenshots 👉
 
-Follow `store/SCREENSHOTS.md`. Because Culla is **universal**, App Store Connect needs **two**
-sets: **iPhone 6.9"** and **iPad 13"**. Capture on your devices. (Offer: I can resize them to
-the exact pixels.)
+✅ Made in 8 languages, for iPhone and iPad: `store/screenshots/final/` (out of git). Sizes and how to
+make them again: `store/SCREENSHOTS.md`.
 
 ## 3. Build & upload 👉 (on your Mac)
 
-1. Open `culla.xcodeproj`. Confirm version `3.5.0`, build `7` (bump the build number if `7`
+1. Open `culla.xcodeproj`. Confirm version `4.0.0`, build `8` (bump the build number if `8`
    was already uploaded once — every upload needs a higher build number).
 2. Signing team is `56BK7T2JG7`, automatic signing.
 3. Destination: **Any iOS Device (arm64)**.
@@ -46,7 +45,7 @@ the exact pixels.)
 
 ## 4. Update the listing 👉 (appstoreconnect.apple.com)
 
-1. Open the existing **Culla** app → **(+) Version or Platform** → new iOS version **3.5.0**.
+1. Open the existing **Culla** app → **(+) Version or Platform** → new iOS version **4.0.0**.
 2. Send the words of the 8 languages with `asc`, from `store/metadata/`. First as a dry run.
 3. The seven languages other than English are new in the Store: check that each one was created.
 4. Set/confirm **Support URL** and **Privacy Policy URL** (from step 1).
@@ -54,8 +53,8 @@ the exact pixels.)
 6. **App Privacy**: answer **No** to data collection → label becomes **Data Not Collected**,
    **tracking = No** (RevenueCat is not in the app, see the Privacy section in `METADATA.md`).
    Set the Privacy Policy URL (`https://culla.app/#privacy`) here too.
-7. Upload the **iPhone 6.9"** and **iPad 13"** screenshots.
-8. **Build**: select build `7` once it finishes processing (~15 min after upload).
+7. Upload the **iPhone** (1206 × 2622) and **iPad 13"** screenshots of each language.
+8. **Build**: select build `8` once it finishes processing (~15 min after upload).
 9. Pricing: **Free**.
 
 ## 5. Submit 👉
@@ -76,7 +75,7 @@ the exact pixels.)
 ---
 
 ### Quick reference
-- Bundle ID: `agu.culla` • Team: `56BK7T2JG7` • Version/build: `3.5.0 (7)`
+- Bundle ID: `agu.culla` • Team: `56BK7T2JG7` • Version/build: `4.0.0 (8)`
 - Devices: iPhone + iPad • Orientation: Portrait • Min iOS: 18.0
 - Category: Photo & Video • Age: 4+ • Price: Free (paywall dormant)
 - Privacy: **Data Not Collected** • Tracking: No • RevenueCat not in the app

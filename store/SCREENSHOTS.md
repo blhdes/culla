@@ -1,59 +1,24 @@
-# App Store screenshots — Culla
+# App Store screenshots: Culla
 
-Culla is **universal** (`TARGETED_DEVICE_FAMILY = 1,2`), so App Store Connect needs **two**
-screenshot sets: one **iPhone** and one **iPad**. Both are required to submit.
+Seven screens, eight languages, iPhone and iPad: 112 pictures in `store/screenshots/final/`
+(out of git, the photos are his). Made on 2026-12-24, checked against 4.0.0 on 2026-12-25.
+Nothing has been uploaded.
 
-## Required sizes (portrait)
+| | Size | |
+|---|---|---|
+| iPhone | 1206 × 2622 | the size Apple requires. VILLE is live with only this one |
+| iPad 13" | 2064 × 2752 | required, because Culla runs on iPad |
 
-**iPhone — 6.9" slot** (one of):
-- **1320 × 2868** (iPhone 16 Pro Max), or
-- **1290 × 2796** (iPhone 15/16 Pro Max) — either is accepted.
+No transparency, 1 to 10 per size. From April 2027 Apple also asks for iPhone Duo screenshots,
+for apps built with the iOS 27.1 SDK or later. Sizes change: read Apple's
+[screenshot specifications](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/)
+before each version.
 
-**iPad — 13" slot** (one of):
-- **2064 × 2752** (iPad Pro 13", M4), or
-- **2048 × 2732** (iPad Pro 12.9") — either is accepted.
+## Making them again
 
-- **Count**: 1–10 per set. Aim for **5–6** each.
-- A single 6.9" iPhone set covers all smaller iPhones; a single 13" iPad set covers smaller iPads.
+Never the simulator. The robot takes them on the iPhone, with «Culla pruebas» and invented data:
 
-> Don't have a 6.9" iPhone or a 13" iPad? Capture on whatever you have and resize to the exact
-> pixels above — tell me your shots' sizes and I'll resize them for you.
+1. `scripts/device-test/device-test.sh shots --go` (or `shots --go es-ES` for one language) → `store/screenshots/raw/`
+2. `store/screenshots/compose/compose.sh` (or with languages after it) → `store/screenshots/final/`
 
-## How to capture (on your devices — no Simulator)
-
-1. Open Culla, set up the shot (gallery colors, mode, background).
-2. Press **Side button + Volume Up** together → it lands in Photos.
-3. AirDrop / sync to your Mac.
-
-> Tip: stage a few colorful galleries first — the sidebar's per-gallery colors and the dynamic
-> mosaic background are what make Culla look alive in a thumbnail.
-
-## Suggested 6-shot list (works for both iPhone and iPad)
-
-1. **Hero — the swipe** — a photo mid-drag toward a brightly colored gallery, gallery names
-   revealed, the dynamic mosaic glowing behind. Your most important shot.
-2. **Galleries are real albums** — the galleries screen with several colorful galleries and the
-   sort pill visible.
-3. **Duplicate Sweep** — the side-by-side near-identical comparison.
-4. **Insights** — the stats dashboard: totals, streak, the 7-day chart, reclaimed storage.
-5. **On This Day / calendar** — the photo-mosaic calendar or the On This Day view.
-6. **Make it yours** — Settings showing the accent palette / dynamic background, or a bold
-   theme, to show the Living-Glass look.
-
-(Optional: add a short caption above each shot in App Store Connect's media editor. Raw
-screenshots are perfectly acceptable.)
-
-## Caption copy (overlay text) — optional
-
-One idea per screen, 2–4 words. English / Español:
-
-1. Hero → **Swipe to sort.** / **Ordena deslizando.**
-2. Galleries → **Real Photos albums.** / **Álbumes reales de Fotos.**
-3. Duplicates → **Spot the doubles.** / **Encuentra duplicados.**
-4. Insights → **See your progress.** / **Ve tu progreso.**
-5. On This Day → **Revisit any day.** / **Revive cualquier día.**
-6. Themes → **Make it yours.** / **Hazla tuya.**
-
-### Design notes
-- Same size, weight, and y-position on every shot in a set — reads as one family.
-- Keep iPhone and iPad caption styling consistent.
+The captions, the order and the look are in `store/screenshots/compose/shots.js`.

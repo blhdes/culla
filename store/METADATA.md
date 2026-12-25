@@ -56,7 +56,7 @@ device").
 
 ## Build / version
 
-- **Marketing version**: `3.5.0`  •  **Build**: `7`  (Xcode → target → General)
+- **Marketing version**: `4.0.0`  •  **Build**: `8`  (Xcode → target → General)
 - **Min iOS**: `18.0`  •  **Devices**: Universal (iPhone + iPad)  •  **Orientation**: Portrait
 - **Encryption**: `ITSAppUsesNonExemptEncryption = false` is in the build, so the export-compliance question is auto-answered as exempt.
 - **Team**: `56BK7T2JG7` (automatic signing).
