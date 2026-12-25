@@ -5,20 +5,19 @@ import Foundation
 /// case below that applies.
 nonisolated enum ClutterFlag: String, Sendable {
     case screenshot
-    case document
     case dirtyLens
     case lowQuality
+    case document
 
     /// The Settings switch. On by default.
     static let settingKey = "showsClutterChip"
 
-    // Set with the scores of 63 real photos (2026-12-25).
+    // Set with the scores of about 75 real photos (2026-12-25).
 
-    /// A photo Vision scores from here up is never clutter, even if it also
-    /// takes it for a document or sees a smudge: in real photos that caught
-    /// sharp ones worth keeping. The photos dismissed by hand as documents
-    /// were all below.
-    static let goodFrom: Float = 0.35
+    /// Only below this score is a document marked, or a dirty lens: from there
+    /// up, real photos were sharp ones worth keeping.
+    static let documentBelow: Float = 0.35
+    static let dirtyLensBelow: Float = 0
     /// Vision's overall score (−1…1) below this counts as a low-quality shot.
     static let lowQualityBelow: Float = -0.3
     /// Lens-smudge confidence (0…1) from this up counts as a dirty lens.
@@ -28,12 +27,16 @@ nonisolated enum ClutterFlag: String, Sendable {
     /// Screenshots are known exactly from Photos, so they need no scores.
     static func strongest(isScreenshot: Bool, quality: PhotoQuality?) -> ClutterFlag? {
         if isScreenshot { return .screenshot }
-        guard let quality, quality.score < goodFrom else { return nil }
-        if quality.isUtility { return .document }
-        if let smudge = quality.smudge, smudge >= dirtyLensFrom { return .dirtyLens }
+        guard let quality else { return nil }
+        if let smudge = quality.smudge, smudge >= dirtyLensFrom, quality.score < dirtyLensBelow { return .dirtyLens }
         if quality.score < lowQualityBelow { return .lowQuality }
+        if quality.isUtility, quality.score < documentBelow { return .document }
         return nil
     }
+
+    /// Whether the clutter deck takes it: only photos that came out badly. A
+    /// screenshot or a page of a book reads well, so it just gets its label.
+    var isClutter: Bool { self == .dirtyLens || self == .lowQuality }
 
     var systemImage: String {
         switch self {

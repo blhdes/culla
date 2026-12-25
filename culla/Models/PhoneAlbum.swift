@@ -31,7 +31,7 @@ nonisolated struct PhoneAlbum: Identifiable, Hashable {
     var isFavorites: Bool { collectionIdentifier == Self.favoritesIdentifier }
 
     /// Sentinel identifier for the clutter deck (Part Q5 of the iOS 27 kits
-    /// plan): documents, blurry shots and a dirty lens.
+    /// plan): blurry shots, bad ones and a dirty lens.
     nonisolated static let clutterIdentifier = "__culla_clutter__"
 
     /// Whether this represents the clutter deck.

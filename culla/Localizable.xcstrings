@@ -597,6 +597,53 @@
         }
       }
     },
+    "Blurry or badly taken shots" : {
+      "comment" : "Subtitle of the clutter deck in the album list.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unscharfe oder misslungene Fotos"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotos borrosas o fallidas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photos floues ou ratées"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foto sfocate o venute male"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ぼやけた写真や写りの悪い写真"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotos borradas ou mal tiradas"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "模糊或拍得不好的照片"
+          }
+        }
+      }
+    },
     "Can't show this photo" : {
       "localizations" : {
         "de" : {
@@ -738,7 +785,7 @@
       }
     },
     "Clutter" : {
-      "comment" : "Name of the deck of clutter photos (documents, blurry shots), shown in the album list and on the home screen's album button.",
+      "comment" : "Name of the deck of clutter photos (blurry or badly taken shots), shown in the album list and on the home screen's album button.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6440,53 +6487,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已忽略的照片"
-          }
-        }
-      }
-    },
-    "Documents and blurry shots" : {
-      "comment" : "Subtitle of the clutter deck in the album list.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dokumente und unscharfe Fotos"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Documentos y fotos borrosas"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Documents et photos floues"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Documenti e foto sfocate"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "書類、ぼやけた写真"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Documentos e fotos borradas"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "文稿和模糊照片"
           }
         }
       }

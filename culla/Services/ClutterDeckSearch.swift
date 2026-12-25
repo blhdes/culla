@@ -123,7 +123,7 @@ final class ClutterDeckSearch {
                     switch await PhotoQualityService.shared.check(candidate, mayDownload: mayDownload) {
                     case .scored(let quality):
                         let flag = ClutterFlag.strongest(isScreenshot: false, quality: quality)
-                        return (index, flag == nil ? .clean : .flagged)
+                        return (index, flag?.isClutter == true ? .flagged : .clean)
                     case .notDownloaded: return (index, .notDownloaded)
                     case .unavailable: return (index, .clean)
                     }
