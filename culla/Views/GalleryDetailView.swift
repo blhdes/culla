@@ -290,7 +290,8 @@ struct PhotoThumbnailView: View {
         self._loader = State(initialValue: PhotoImageLoader(
             service: photoService,
             assetIdentifier: assetIdentifier,
-            targetSize: targetSize
+            targetSize: targetSize,
+            showsPreview: true
         ))
     }
 

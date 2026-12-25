@@ -14,11 +14,14 @@ final class PhotoImageLoader {
     private let service: PhotoLibraryService
     private let assetIdentifier: String
     private let targetSize: CGSize
+    /// Shows a small copy until the good one arrives. For grids: on a card it would look blurry.
+    private let showsPreview: Bool
 
-    init(service: PhotoLibraryService, assetIdentifier: String, targetSize: CGSize) {
+    init(service: PhotoLibraryService, assetIdentifier: String, targetSize: CGSize, showsPreview: Bool = false) {
         self.service = service
         self.assetIdentifier = assetIdentifier
         self.targetSize = targetSize
+        self.showsPreview = showsPreview
     }
 
     @MainActor
@@ -26,7 +29,11 @@ final class PhotoImageLoader {
         guard image == nil, !isLoading else { return }
         isLoading = true
         loadAttempted = true
-        image = await service.loadImage(for: assetIdentifier, targetSize: targetSize)
+        image = await service.loadImage(
+            for: assetIdentifier,
+            targetSize: targetSize,
+            onPreview: showsPreview ? { [weak self] in self?.image = $0 } : nil
+        )
         hasFailed = image == nil
         isLoading = false
     }

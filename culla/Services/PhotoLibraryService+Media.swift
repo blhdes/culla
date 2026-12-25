@@ -89,9 +89,12 @@ extension PhotoLibraryService {
     }
 
     /// Loads a display-quality UIImage for the given asset identifier.
+    /// `onPreview` gets the small copy the iPhone keeps of a photo that's in
+    /// iCloud, to show something while the good one downloads.
     func loadImage(
         for assetIdentifier: String,
-        targetSize: CGSize
+        targetSize: CGSize,
+        onPreview: ((UIImage) -> Void)? = nil
     ) async -> UIImage? {
         guard let asset = PHAsset.fetchAssets(
             withLocalIdentifiers: [assetIdentifier],
@@ -101,6 +104,8 @@ extension PhotoLibraryService {
         }
 
         let options = Self.displayImageOptions()
+        // The high quality mode never hands over a preview.
+        if onPreview != nil { options.deliveryMode = .opportunistic }
 
         // Flinging to the end of a grid fires many requests at once on the
         // shared caching manager, which can answer some with a cancelled/empty
@@ -110,7 +115,7 @@ extension PhotoLibraryService {
         for attempt in 0..<3 {
             if Task.isCancelled { return nil }
 
-            switch await requestImageOnce(for: asset, targetSize: targetSize, options: options) {
+            switch await requestImageOnce(for: asset, targetSize: targetSize, options: options, onPreview: onPreview) {
             case .image(let image):
                 return image
             case .unavailable:
@@ -128,7 +133,8 @@ extension PhotoLibraryService {
     private func requestImageOnce(
         for asset: PHAsset,
         targetSize: CGSize,
-        options: PHImageRequestOptions
+        options: PHImageRequestOptions,
+        onPreview: ((UIImage) -> Void)?
     ) async -> ImageRequestOutcome {
         await withCheckedContinuation { continuation in
             // Holds a degraded preview received while waiting for the iCloud download.
@@ -149,6 +155,7 @@ extension PhotoLibraryService {
                 if isDegraded {
                     // Save as fallback; keep waiting for the high-quality version.
                     degradedFallback = image
+                    if let image { onPreview?(image) }
                     return
                 }
 
