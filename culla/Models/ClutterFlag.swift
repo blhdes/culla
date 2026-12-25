@@ -12,9 +12,13 @@ nonisolated enum ClutterFlag: String, Sendable {
     /// The Settings switch. On by default.
     static let settingKey = "showsClutterChip"
 
-    // Provisional cut-offs: the device session's `[quality]` spike summary
-    // sets the real ones.
+    // Set with the scores of 63 real photos (2026-12-25).
 
+    /// A photo Vision scores from here up is never clutter, even if it also
+    /// takes it for a document or sees a smudge: in real photos that caught
+    /// sharp ones worth keeping. The photos dismissed by hand as documents
+    /// were all below.
+    static let goodFrom: Float = 0.35
     /// Vision's overall score (−1…1) below this counts as a low-quality shot.
     static let lowQualityBelow: Float = -0.3
     /// Lens-smudge confidence (0…1) from this up counts as a dirty lens.
@@ -24,7 +28,7 @@ nonisolated enum ClutterFlag: String, Sendable {
     /// Screenshots are known exactly from Photos, so they need no scores.
     static func strongest(isScreenshot: Bool, quality: PhotoQuality?) -> ClutterFlag? {
         if isScreenshot { return .screenshot }
-        guard let quality else { return nil }
+        guard let quality, quality.score < goodFrom else { return nil }
         if quality.isUtility { return .document }
         if let smudge = quality.smudge, smudge >= dirtyLensFrom { return .dirtyLens }
         if quality.score < lowQualityBelow { return .lowQuality }
