@@ -738,7 +738,7 @@
       }
     },
     "Clutter" : {
-      "comment" : "Name of the deck of clutter photos (screenshots, documents, blurry shots), shown in the album list and on the home screen's album button.",
+      "comment" : "Name of the deck of clutter photos (documents, blurry shots), shown in the album list and on the home screen's album button.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1989,53 +1989,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "截屏"
-          }
-        }
-      }
-    },
-    "Screenshots, documents, blurry shots" : {
-      "comment" : "Subtitle of the clutter deck in the album list.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bildschirmfotos, Dokumente, unscharfe Fotos"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Capturas, documentos, fotos borrosas"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Captures d'écran, documents, photos floues"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Screenshot, documenti, foto sfocate"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "スクリーンショット、書類、ぼやけた写真"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Capturas de tela, documentos, fotos borradas"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "截屏、文稿、模糊照片"
           }
         }
       }
@@ -6487,6 +6440,53 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已忽略的照片"
+          }
+        }
+      }
+    },
+    "Documents and blurry shots" : {
+      "comment" : "Subtitle of the clutter deck in the album list.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dokumente und unscharfe Fotos"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Documentos y fotos borrosas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Documents et photos floues"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Documenti e foto sfocate"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "書類、ぼやけた写真"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Documentos e fotos borradas"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文稿和模糊照片"
           }
         }
       }

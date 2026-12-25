@@ -120,7 +120,7 @@ struct AlbumPickerView: View {
 
     // MARK: - Clutter Deck
 
-    /// The clutter deck (Part Q5): screenshots, documents and poor shots,
+    /// The clutter deck (Part Q5): documents and poor shots,
     /// found while swiping. Pro only, like Duplicates: everyone else gets
     /// the paywall.
     private var clutterRow: some View {
@@ -142,7 +142,7 @@ struct AlbumPickerView: View {
                         .font(.system(.body, design: .rounded).weight(.medium))
                         .foregroundStyle(.primary)
 
-                    Text("Screenshots, documents, blurry shots")
+                    Text("Documents and blurry shots")
                         .font(.system(.caption, design: .rounded))
                         .foregroundStyle(.tertiary)
                 }

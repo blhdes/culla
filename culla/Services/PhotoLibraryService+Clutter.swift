@@ -5,13 +5,13 @@ extension PhotoLibraryService {
     // MARK: - Clutter Deck
 
     /// The photos the clutter deck may show, oldest first from `startDate`:
-    /// every still image not yet sorted or dismissed, each marked when Photos
-    /// already knows it's a screenshot. Videos never count as clutter, so the
-    /// "Include videos" setting doesn't apply here.
+    /// every still image not yet sorted or dismissed. Screenshots stay out: they
+    /// read well, and they have their own iPhone album in the list. Videos never
+    /// count as clutter, so the "Include videos" setting doesn't apply here.
     nonisolated func clutterCandidates(
         from startDate: Date,
         excluding excludedIDs: Set<String>
-    ) -> [ClutterCandidate] {
+    ) -> [String] {
         let options = PHFetchOptions()
         options.predicate = NSPredicate(
             format: "mediaType == %d AND creationDate >= %@",
@@ -20,14 +20,12 @@ extension PhotoLibraryService {
         options.sortDescriptors = [NSSortDescriptor(key: "creationDate", ascending: true)]
         let result = PHAsset.fetchAssets(with: options)
 
-        var candidates: [ClutterCandidate] = []
+        var candidates: [String] = []
         candidates.reserveCapacity(result.count)
         result.enumerateObjects { asset, _, _ in
-            guard !excludedIDs.contains(asset.localIdentifier) else { return }
-            candidates.append(ClutterCandidate(
-                identifier: asset.localIdentifier,
-                isScreenshot: asset.mediaSubtypes.contains(.photoScreenshot)
-            ))
+            guard !asset.mediaSubtypes.contains(.photoScreenshot),
+                  !excludedIDs.contains(asset.localIdentifier) else { return }
+            candidates.append(asset.localIdentifier)
         }
         return candidates
     }

@@ -122,7 +122,7 @@ final class S10_Clutter: SandboxCase {
         let favorites = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", t("Favorites"))).firstMatch
         snap("C10.Q5.1", "without-pro")
         check("C10.Q5.1", "Without Pro, under «Favoritos» there's «Prescindibles» with its «Pro» badge",
-              label.contains(t("Screenshots, documents, blurry shots")) && label.contains("Pro") && favorites.exists && favorites.frame.minY < row.frame.minY, "«\(label)»")
+              label.contains(t("Documents and blurry shots")) && label.contains("Pro") && favorites.exists && favorites.frame.minY < row.frame.minY, "«\(label)»")
     }
 
     func test5_fromStartToEnd() throws {
@@ -144,8 +144,13 @@ final class S10_Clutter: SandboxCase {
         let cards = try goThroughIt()
         let kinds = Dictionary(grouping: cards.compactMap(\.chip)) { $0 }.map { "\($0.value.count) \($0.key)" }.sorted().joined(separator: ", ")
         check("C10.Q5.5", "Every photo is clutter and has its label, so there are no videos either", !cards.isEmpty && cards.allSatisfy { $0.chip != nil }, kinds)
-        if cards.count != 19 {
-            note("C10.Q5.5", "… and they're the 19 of the pretend library", .review, "There were \(cards.count): on this iPhone, Vision sees some of the drawings in another way")
+        if let shot = cards.first(where: { $0.chip?.contains(t("Screenshot")) == true }) {
+            check("C10.Q5.5", "… and none is a screenshot", false, "Photo \(shot.place)")
+        } else {
+            check("C10.Q5.5", "… and none is a screenshot", !cards.isEmpty)
+        }
+        if cards.count != 16 {
+            note("C10.Q5.5", "… and they're the 16 of the pretend library", .review, "There were \(cards.count): on this iPhone, Vision sees some of the drawings in another way")
         }
         check("C10.Q5.6", "The counter has a «+» while it looks, and not on the last one", cards.first?.isGrowing == true && cards.last?.isGrowing == false,
               "First: «\(cards.first?.counter ?? "")». Last: «\(cards.last?.counter ?? "")»")
@@ -160,7 +165,7 @@ final class S10_Clutter: SandboxCase {
         check("C10.Q5.12", "✕ goes back to «Todas las fotos», and the deck works as usual", try deck(until: { $0.place == 1 }).place == 1 && isBack)
     }
 
-    /// The first screenshot is the 30th photo, so there's a moment to see it look.
+    /// The first receipt is the 25th photo, so there's a moment to see it look.
     private func lookAtTheSearch() throws {
         let start = Date()
         try tap(startButton, "the start button")

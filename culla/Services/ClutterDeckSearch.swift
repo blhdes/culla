@@ -1,21 +1,13 @@
 import Foundation
 import Observation
 
-/// One photo the clutter deck may show, in date order.
-nonisolated struct ClutterCandidate: Sendable {
-    let identifier: String
-    /// Photos already knows it's a screenshot, so it needs no scoring.
-    let isScreenshot: Bool
-}
-
 /// Fills the clutter deck while the user swipes (Part Q5 of the iOS 27 kits
 /// plan). It walks the photos forward from the deck's start date and pauses
 /// once a few found photos are waiting, so a session that ends after five
 /// cards never scores the whole library.
 ///
-/// Screenshots count at once. Every other photo is scored by
-/// `PhotoQualityService`, which keeps the scores on disk, so a second pass
-/// over the same photos is instant. Photos that are only in iCloud are
+/// Each photo is scored by `PhotoQualityService`, which keeps the scores on
+/// disk, so a second pass over the same photos is instant. Photos that are only in iCloud are
 /// downloaded on Wi-Fi only (see `ConnectionCost`). The flag rule is `ClutterFlag.strongest`,
 /// the same one the swipe card's chip uses.
 @Observable
@@ -33,7 +25,8 @@ final class ClutterDeckSearch {
     /// True once every candidate was looked at.
     private(set) var isFinished = false
 
-    @ObservationIgnored private let candidates: [ClutterCandidate]
+    /// Photos the deck may show, in date order.
+    @ObservationIgnored private let candidates: [String]
     @ObservationIgnored private var nextIndex = 0
     @ObservationIgnored private var foundCount = 0
     @ObservationIgnored private var loop: Task<Void, Never>?
@@ -49,7 +42,7 @@ final class ClutterDeckSearch {
     ///   - onFound: called with each flagged photo, in date order.
     ///   - onFinished: called once, after the last candidate.
     init(
-        candidates: [ClutterCandidate],
+        candidates: [String],
         wantsMore: @escaping () -> Bool,
         onFound: @escaping (String) -> Void,
         onFinished: @escaping () -> Void
@@ -92,7 +85,7 @@ final class ClutterDeckSearch {
                 switch result {
                 case .flagged:
                     foundCount += 1
-                    onFound(candidate.identifier)
+                    onFound(candidate)
                 case .notDownloaded:
                     notDownloadedCount += 1
                     continue
@@ -123,14 +116,11 @@ final class ClutterDeckSearch {
     /// main thread. A photo that couldn't be scored counts as clean (the
     /// service already logged why).
     @concurrent
-    private nonisolated static func results(for batch: [ClutterCandidate], mayDownload: Bool) async -> [Result] {
+    private nonisolated static func results(for batch: [String], mayDownload: Bool) async -> [Result] {
         await withTaskGroup(of: (Int, Result).self) { group in
             for (index, candidate) in batch.enumerated() {
                 group.addTask {
-                    if candidate.isScreenshot {
-                        return (index, .flagged)
-                    }
-                    switch await PhotoQualityService.shared.check(candidate.identifier, mayDownload: mayDownload) {
+                    switch await PhotoQualityService.shared.check(candidate, mayDownload: mayDownload) {
                     case .scored(let quality):
                         let flag = ClutterFlag.strongest(isScreenshot: false, quality: quality)
                         return (index, flag == nil ? .clean : .flagged)

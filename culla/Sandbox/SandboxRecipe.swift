@@ -70,6 +70,7 @@ nonisolated enum SandboxRecipe: String, Codable {
                 photo.isFavorite = place % 12 == 3
                 photo.isLandscape = place % 5 == 2
                 if place % 30 == 0 { photo.look = .screenshot }
+                if place % 30 == 25 { photo.look = .document }
             }
 
             // The days the robot works on.
