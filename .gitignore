@@ -34,3 +34,6 @@ test-results/
 # The App Store screenshots: the photos in them are his, and this repo is public
 store/screenshots/raw/
 store/screenshots/final/
+
+# Python cache of the test scripts
+__pycache__/
