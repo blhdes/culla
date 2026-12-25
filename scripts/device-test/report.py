@@ -79,7 +79,7 @@ def page(name, checks, worst, pictures, boxes, log):
     for status, title, text in [
         ("fail", "Wrong", ""),
         ("lost", "It didn't get there", "The robot stopped before these. The last picture is what it had in front."),
-        ("review", "To look at", "No machine can tell if these are right. A strip is four moments of one gesture, from the recording."),
+        ("review", "To look at", "No machine can tell if these are right. A strip is six moments of one gesture, from the recording."),
     ]:
         if having[status]:
             out.append(f"<h2>{title}</h2>" + (f"<p>{text}</p>" if text else ""))

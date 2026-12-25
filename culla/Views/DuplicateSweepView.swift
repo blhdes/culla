@@ -303,7 +303,7 @@ struct DuplicateSweepView: View {
                 Text("Sweep complete")
                     .font(.title3)
                     .fontWeight(.semibold)
-                Text("\(viewModel.totalDuplicatesFound) duplicates found — \(viewModel.markedForDeletion) marked for deletion")
+                Text("\(viewModel.totalDuplicatesFound) duplicates found · \(viewModel.markedForDeletion) marked for deletion")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)

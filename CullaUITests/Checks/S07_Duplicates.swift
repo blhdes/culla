@@ -31,7 +31,7 @@ final class S07_Duplicates: SandboxCase {
     /// «2 de 4 duplicados».
     private func isAt(_ place: Int) -> Bool { sees(t("%lld of %lld duplicates", place, 4), within: 4) }
 
-    private func ending(marked: Int) -> String { t("%lld duplicates found — %lld marked for deletion", 4, marked) }
+    private func ending(marked: Int) -> String { t("%lld duplicates found · %lld marked for deletion", 4, marked) }
 
     // MARK: - From the first pair to the last
 

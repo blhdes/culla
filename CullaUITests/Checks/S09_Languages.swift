@@ -55,7 +55,7 @@ final class S09_Languages: SandboxCase {
             rest(0.4)
         }
         check("C9.1", "In \(name), the end of the duplicates",
-              sees(t("Sweep complete"), within: 4) && sees(t("%lld duplicates found — %lld marked for deletion", 4, 0)) && sees(t("Pick Another Photo")))
+              sees(t("Sweep complete"), within: 4) && sees(t("%lld duplicates found · %lld marked for deletion", 4, 0)) && sees(t("Pick Another Photo")))
         try tap(t("Done"))
 
         // The chart needs something to show. Back to Cullaing: «Duplicados» has no start button.

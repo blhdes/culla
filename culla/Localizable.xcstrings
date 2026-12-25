@@ -2696,12 +2696,12 @@
     "·" : {
       "shouldTranslate" : false
     },
-    "\"Remove from Culla\" just hides it here — your iPhone album stays intact." : {
+    "\"Remove from Culla\" just hides it here: your iPhone album stays intact." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "„Aus Culla entfernen“ blendet sie nur hier aus — dein iPhone-Album bleibt unverändert."
+            "value" : "„Aus Culla entfernen“ blendet sie nur hier aus: dein iPhone-Album bleibt unverändert."
           }
         },
         "es" : {
@@ -2713,7 +2713,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "« Retirer de Culla » la masque uniquement ici — votre album iPhone reste intact."
+            "value" : "« Retirer de Culla » la masque uniquement ici : votre album iPhone reste intact."
           }
         },
         "it" : {
@@ -2731,13 +2731,13 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“Remover do Culla” apenas a oculta aqui — seu álbum do iPhone permanece intacto."
+            "value" : "“Remover do Culla” apenas a oculta aqui: seu álbum do iPhone permanece intacto."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“从 Culla 中移除”只会在此处隐藏它——你的 iPhone 相册保持不变。"
+            "value" : "“从 Culla 中移除”只会在此处隐藏它，你的 iPhone 相册保持不变。"
           }
         }
       }
@@ -3038,12 +3038,12 @@
         }
       }
     },
-    "%lld duplicates found — %lld marked for deletion" : {
+    "%lld duplicates found · %lld marked for deletion" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%#@found@ — %#@marked@"
+            "value" : "%#@found@ · %#@marked@"
           },
           "substitutions" : {
             "found" : {
@@ -3091,7 +3091,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%#@found@ — %#@marked@"
+            "value" : "%#@found@ · %#@marked@"
           },
           "substitutions" : {
             "found" : {
@@ -3139,7 +3139,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%#@found@ — %#@marked@"
+            "value" : "%#@found@ · %#@marked@"
           },
           "substitutions" : {
             "found" : {
@@ -3187,7 +3187,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%#@found@ — %#@marked@"
+            "value" : "%#@found@ · %#@marked@"
           },
           "substitutions" : {
             "found" : {
@@ -3235,7 +3235,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%#@found@ — %#@marked@"
+            "value" : "%#@found@ · %#@marked@"
           },
           "substitutions" : {
             "found" : {
@@ -3283,13 +3283,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "重複%1$lld件を検出 — %2$lld件を削除対象に設定"
+            "value" : "重複%1$lld件を検出 · %2$lld件を削除対象に設定"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%#@found@ — %#@marked@"
+            "value" : "%#@found@ · %#@marked@"
           },
           "substitutions" : {
             "found" : {
@@ -3337,7 +3337,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "找到 %1$lld 个重复项 — %2$lld 个已标记删除"
+            "value" : "找到 %1$lld 个重复项 · %2$lld 个已标记删除"
           }
         }
       }

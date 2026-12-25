@@ -41,7 +41,7 @@ extension View {
                 DeleteGalleryConfirmation.answer(closing: isPresented, then: onUnlink)
             }
         } message: {
-            Text("\"Remove from Culla\" just hides it here — your iPhone album stays intact.")
+            Text("\"Remove from Culla\" just hides it here: your iPhone album stays intact.")
         }
     }
 }

@@ -2,7 +2,7 @@
 
 Halfway through a gesture there's no way to take a picture, so the robot writes
 down when it was holding its finger still, and this cuts those moments out of
-Xcode's recording of the test: four of them side by side, or a piece of video.
+Xcode's recording of the test: a few of them side by side, or a piece of video.
 """
 
 import json
@@ -17,6 +17,9 @@ from pathlib import Path
 # the robot notices the end of a gesture a little late: together, about a second.
 OFFSET = float(os.environ.get("VIDEO_OFFSET", -1))
 LONGEST = 20
+# Seconds more around each piece, and how many frames a strip has.
+SPARE = 1
+FRAMES = 6
 
 
 def describe(video):
@@ -55,13 +58,15 @@ def cut(folder, items, moments, target, test):
         if (start := start_of(video, item.get("timestamp"), moments)) is None:
             continue
         for moment in moments:
-            where = max(moment["from"] - start + OFFSET, 0)
-            length = min(max(moment["to"] - moment["from"], 0.4), LONGEST)
+            # The second isn't exact: with one more on each side, what happens is always in the piece.
+            before, after = SPARE, SPARE if moment["isClip"] else 0
+            where = max(moment["from"] - start + OFFSET - before, 0)
+            length = min(max(moment["to"] - moment["from"], 0.4) + before + after, LONGEST)
             name = re.sub(r"[^\w.-]+", "-", f"{moment['id']}__{moment['name']}")
             if moment["isClip"]:
                 file, how = target / f"{name}.mp4", ["-vf", "scale=-2:900", "-an", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-movflags", "+faststart"]
             else:
-                file, how = target / f"{name}.strip.jpg", ["-vf", f"fps={4 / length},scale=-2:900,tile=4x1:padding=12", "-frames:v", "1"]
+                file, how = target / f"{name}.strip.jpg", ["-vf", f"fps={FRAMES / length},scale=-2:900,tile={FRAMES}x1:padding=12", "-frames:v", "1"]
             made = subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", str(where), "-t", str(length), "-i", video, *how, file], capture_output=True, text=True)
             if made.returncode or not file.exists():
                 print(f"   couldn't cut «{moment['name']}» out of {test}: {made.stderr.strip()[-200:]}")

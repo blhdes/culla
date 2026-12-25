@@ -196,8 +196,12 @@ final class S10_Clutter: SandboxCase {
                 return try isOver || deck().place == next
             }
             if isOver { break }
-            let card = try deck(within: 3) { $0.place == next && $0.chip != nil }
+            var card = try deck(within: 3) { $0.place == next && $0.chip != nil }
             guard card.place == next else { throw lost("Photo \(next) of Prescindibles never came") }
+            // Caught up with the search: it's the last one only once the search is over.
+            if card.place == card.total, card.isGrowing {
+                card = try deck(within: 10) { $0.place == next && $0.chip != nil && (!$0.isGrowing || $0.total > next) }
+            }
             cards.append(card)
             try skipCard()
         }
