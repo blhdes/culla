@@ -2,7 +2,7 @@
 
 Seven screens, eight languages, iPhone and iPad: 112 pictures in `store/screenshots/final/`
 (out of git, the photos are his). Made on 2026-12-24, checked against 4.0.0 on 2026-12-25.
-Nothing has been uploaded.
+Uploaded to the 4.0.0 draft that day.
 
 | | Size | |
 |---|---|---|

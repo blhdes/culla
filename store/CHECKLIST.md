@@ -40,7 +40,9 @@ make them again: `store/SCREENSHOTS.md`.
 2. Signing team is `56BK7T2JG7`, automatic signing.
 3. Destination: **Any iOS Device (arm64)**.
 4. **Product → Archive**.
-5. **Organizer** → select the archive → **Distribute App → App Store Connect → Upload**.
+5. From the terminal instead: `PATH=/usr/bin:/bin:/usr/sbin:/sbin xcodebuild -exportArchive … -exportOptionsPlist store/ExportOptions.plist`
+   (that PATH matters: Homebrew's rsync makes the export stop with "Copy failed").
+   Or **Organizer** → select the archive → **Distribute App → App Store Connect → Upload**.
    - The export-compliance question won't appear (handled by the encryption flag).
 
 ## 4. Update the listing 👉 (appstoreconnect.apple.com)
