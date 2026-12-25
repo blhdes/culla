@@ -6,7 +6,7 @@
 - `version/<number>/<language>.json`: description, keywords, promotional text, what's new, addresses
 
 Eight languages: `en-US`, `es-ES`, `de-DE`, `fr-FR`, `it`, `ja`, `pt-BR`, `zh-Hans`. The next version is
-4.0.0 (decided 2026-12-24). Sent to the 4.0.0 draft on 2026-12-25; not submitted for review.
+4.0.0 (decided 2026-12-24). Sent to the 4.0.0 draft on 2026-12-25 and submitted for review the same day (build 8, manual release).
 Check with `asc metadata validate --dir store/metadata` (reads only, sends nothing).
 
 Rules for the words: no long dashes, no price, no "Pro" (the paywall is asleep), nothing the app doesn't do,
